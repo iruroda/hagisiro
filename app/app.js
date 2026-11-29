@@ -220,7 +220,7 @@
   /* 화면 설정 (이 기기에만 저장) */
   const PFK = 'hagisiro:pf';
   const IS_WIDGET = /[?&]widget/.test(location.search);
-  const PF_DEF = { cal: 'month', weeks: 4, past: 1, lunar: false, terms: false, hol: true, theme: 'auto', opacity: 100, sortDone: true, meal: false, school: null, neisKey: '', anim: true, mgap: false, pastdd: true, tsz: '', tfg: '', tbg: '', tlh: 2, autoDel: false, tbl: '', ab: true, cons: true, hide: [], show: [], mwe: true, mk: ['중식'] };
+  const PF_DEF = { cal: 'month', weeks: 4, past: 1, lunar: false, lunar15: false, terms: false, hol: true, theme: 'auto', opacity: 100, sortDone: true, meal: false, school: null, neisKey: '', anim: true, mgap: false, pastdd: true, tsz: '', tfg: '', tbg: '', tlh: 2, autoDel: false, tbl: '', ab: true, cons: true, hide: [], show: [], mwe: true, mk: ['중식'] };
   const PF = Object.assign(JSON.parse(JSON.stringify(PF_DEF)),
     (() => { try { return JSON.parse(ls.get(PFK) || '{}') || {}; } catch (e) { return {}; } })());
   function normPf() {
@@ -1374,7 +1374,7 @@
       const ds = ymd(d);
       const list = itemsOn(ds);
       const hn = holName(ds, d);
-      const lu = PF.lunar && window.Lunar ? Lunar.lunarLabel(d) : '';
+      const lu = window.Lunar && (PF.lunar || (PF.lunar15 && [1, 15].includes((Lunar.lunarOf(d) || {}).d))) ? Lunar.lunarLabel(d) : '';
       const tm = PF.terms && window.Lunar ? Lunar.termOf(d) : '';
       const cls = 'cell' + (!weekMode() && d.getMonth() !== S.m ? ' other' : '') + (hn ? ' hol' : '') + (ds === todayS ? ' today' : '') + (ds === S.sel ? ' sel' : '') + (row.gap ? ' mgap' : '') +
         (d.getDay() === 0 ? ' sun' : d.getDay() === 6 ? ' sat' : '');
@@ -1685,7 +1685,21 @@
     if (drag && drag.box) drag.box.remove();
     drag = null;
   }
+  /* 글자 입력 중에 버튼을 눌러도 입력창 포커스를 빼앗지 않아요 (한/영 입력 상태가 풀리지 않게) */
+  document.addEventListener('mousedown', (e) => {
+    const a = document.activeElement;
+    if (!a || !/^(INPUT|TEXTAREA)$/.test(a.tagName) || (a.type && !/^(text|search|tel|url|email|number|password)$/.test(a.type))) return;
+    const t = e.target.closest && e.target.closest('button, .ib, .ghost, .sg-b');
+    if (t && !t.closest('select')) e.preventDefault();
+  }, true);
   const viewTarget = (id) => ({ id, get: () => getItem(id) || {}, set: (p) => patchItem(id, p) });
+  document.addEventListener('keydown', (e) => { // 끌어서 고른 할 일은 지우기 키로 바로 삭제
+    if ((e.key !== 'Backspace' && e.key !== 'Delete') || e.isComposing) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) return;
+    const ids = [...document.querySelectorAll('#cal .td.picked')].map((r) => r.dataset.id);
+    if (!ids.length) return;
+    e.preventDefault(); clearPicked(); ids.forEach(deleteItem); render();
+  });
   function showBar(x, y) {
     if (!document.querySelector('#cal .td.picked')) return;
     const pickedIds = () => [...document.querySelectorAll('#cal .td.picked')].map((r) => r.dataset.id);
@@ -1880,6 +1894,15 @@
       inp.addEventListener('keydown', (e) => {
         if (e.isComposing) return;
         const rs = rows(); const i = rs.indexOf(row);
+        if ((e.key === 'Backspace' || e.key === 'Delete') && rs.some((r) => r.classList.contains('picked'))) { // 끌어서 고른 줄은 지우기 키로 바로 삭제
+          e.preventDefault();
+          const keep = rs.filter((r) => !r.classList.contains('picked'));
+          const at = keep.find((r) => rs.indexOf(r) > i) || keep[keep.length - 1];
+          rs.forEach((r) => { if (r.classList.contains('picked')) r.remove(); });
+          if (!keep.length) { const nr = mkRow({ text: '' }); box.append(nr); focusEnd(nr); } else focusEnd(at);
+          if (bar && bar.isConnected && opt.barHost) live();
+          return;
+        }
         if (e.key === 'Backspace' && inp.value === '' && rs.length > 1) {
           e.preventDefault();
           const prev = rs[i - 1] || rs[i + 1];
@@ -2024,11 +2047,12 @@
       if (!startIn.value) startIn.value = st.start;
       st.start = startIn.value;
       if (st.end && st.end < st.start) { st.end = st.start; endIn.value = st.end; }
-      limits(); sync();
+      sync();
     });
+    startIn.addEventListener('blur', limits); endIn.addEventListener('blur', limits); // 입력 도중에 min·max를 바꾸면 칸 편집이 끊겨서 칸을 벗어날 때 적용
     endIn.addEventListener('change', () => {
       if (endIn.value && endIn.value < st.start) endIn.value = st.start;
-      st.end = endIn.value; limits(); sync();
+      st.end = endIn.value; sync();
     });
     cbForever.addEventListener('change', () => {
       endIn.disabled = cbForever.checked;
@@ -3144,6 +3168,7 @@
           el('div', { class: 'pfs' }, '날짜에 함께 표시'),
           tog('hol', '공휴일', '', 'ghol'),
           tog('lunar', '음력 날짜'),
+          tog('lunar15', '음력 날짜(1·15일)', '', '', PF.lunar),
           tog('terms', '24절기'),
           el('div', { class: 'pfs' }, '미니 버튼'),
           tog('ab', '출결', '', 'render'),
@@ -3217,7 +3242,7 @@
     }
     const resetBtn = el('button', { class: 'ghost sm preset', type: 'button', onclick: async () => {
           if (!(await ask('모든 설정을 기본으로 되돌릴까요?', '확인', false))) return;
-          ['cal', 'weeks', 'past', 'mgap', 'lunar', 'terms', 'hol', 'ab', 'cons', 'meal', 'pastdd', 'ddtop', 'tsz', 'tfg', 'tbg', 'tlh', 'tbl', 'autoDel', 'sortDone', 'theme', 'anim', 'hide', 'show', 'opacity']
+          ['cal', 'weeks', 'past', 'mgap', 'lunar', 'lunar15', 'terms', 'hol', 'ab', 'cons', 'meal', 'pastdd', 'ddtop', 'tsz', 'tfg', 'tbg', 'tlh', 'tbl', 'autoDel', 'sortDone', 'theme', 'anim', 'hide', 'show', 'opacity']
             .forEach((k) => { if (k in PF_DEF) PF[k] = JSON.parse(JSON.stringify(PF_DEF[k])); else delete PF[k]; });
           if (W && W.setZ) { try { S.zmode = await W.setZ('normal'); } catch (e) { /* 창 순서는 그대로 */ } }
           if (W && W.setAutoStart && S.autoStart) { try { S.autoStart = await W.setAutoStart(false); } catch (e) { /* 시작 설정은 그대로 */ } } // 기본값은 꺼짐
