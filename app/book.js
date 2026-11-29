@@ -25,7 +25,7 @@ function modal(...kids) {
   m.replaceChildren(el('div', { class: 'back', onclick: close }), el('div', { class: 'dlg' }, kids));
   return close;
 }
-const backIcon = () => { const i = el('span', { class: 'ic' }); i.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>'; return i; };
+const backIcon = () => { const i = el('span', { class: 'ic' }); i.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12h-15M11 5.5L4.5 12 11 18.5"/></svg>'; return i; };
 const msg = (t) => { root.replaceChildren(el('p', { class: 'mut' }, t)); };
 
 if (!cid || !(window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey)) { msg('올바르지 않은 링크예요.'); throw new Error('no cid'); }
@@ -131,7 +131,7 @@ function onFree(sid) {
   if (closed()) return;
   const v = readForm(); if (!v) return;
   const ask = () => {
-    const close = modal(el('b', {}, '이 시간으로 신청할까요?'), el('div', {}, label(sid)),
+    const close = modal(el('div', {}, '이 시간으로 신청할까요?'), el('div', {}, label(sid)),
       el('div', { class: 'row' }, el('button', { class: 'ghost', onclick: () => close() }, '취소'),
         el('button', { class: 'pri', onclick: async (e) => { e.target.disabled = true; await book(sid, v); close(); } }, '신청')));
   };

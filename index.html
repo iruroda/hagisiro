@@ -46,6 +46,11 @@ img { max-width: 100%; height: auto; display: block; }
 .btn.alt:hover { box-shadow: inset 0 0 0 1px var(--mut); }
 .cta .btn { height: auto; }
 .cta .btn.alt:not(.m) { font-size: 15px; }
+.btn .tip { position: relative; display: inline-flex; color: var(--mut); cursor: help; }
+.btn .tip svg { width: 17px; height: 17px; }
+.btn .tip::after { content: attr(data-tip); position: absolute; top: calc(100% + 12px); right: -6px; padding: 7px 11px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 500; white-space: nowrap; opacity: 0; z-index: 5; pointer-events: none; transition: opacity .12s; }
+.btn .tip:hover::after, .btn .tip:focus-visible::after { opacity: 1; }
+a, button { -webkit-tap-highlight-color: transparent; }
 .cta .m { grid-column: 2; grid-row: 1 / span 2; }
 
 .desk { position: relative; margin-top: 52px; overflow: hidden; aspect-ratio: 16 / 11; background:
@@ -255,7 +260,7 @@ img, svg { -webkit-user-drag: none; user-drag: none; }
     <p class="name"><img src="app/icons/icon.svg" alt="">Hagisiro</p>
     <div class="cta">
       <a class="btn pri" href="https://github.com/iruroda/hagisiro/releases/download/widget-latest/Hagisiro-Setup.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Windows용 다운로드</a>
-      <a class="btn alt" href="https://github.com/iruroda/hagisiro/releases/download/widget-latest/Hagisiro.exe">무설치(포터블 버전) 다운로드</a>
+      <a class="btn alt" href="https://github.com/iruroda/hagisiro/releases/download/widget-latest/Hagisiro.exe">무설치(포터블 버전) 다운로드<span class="tip" tabindex="0" role="img" aria-label="일부 기능이 제대로 작동하지 않을 수 있습니다." data-tip="일부 기능이 제대로 작동하지 않을 수 있습니다."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.127" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 13v3.2M12 7.8v1.3"/></svg></span></a>
       <a class="btn alt m" href="app/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>모바일에서 사용하기</a>
     </div>
     <p class="fine sync">Google 로그인을 통해 여러 기기에서 동기화하여 사용할 수 있습니다.</p>

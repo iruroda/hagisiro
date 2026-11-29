@@ -1283,7 +1283,8 @@ input[type=date].empty { color: var(--mut); }
 .absw .docchk input:checked { border-color: var(--accent); background-color: var(--accent); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.8l4.6 4.6L19 7.4'/%3E%3C/svg%3E"); }
 .wi.wdoc { display: flex; align-items: center; gap: 6px; }
 .wi.wdoc .wtx { flex: 1; min-width: 0; }
-.wi.wdoc .docchk { flex: none; }
+.wi.wdoc .docchk { flex: none; position: relative; }
+.docchk::after { content: ''; position: absolute; inset: -9px; } /* 체크 칸이 작아서 둘레까지 눌러도 체크되게 */
 .mk .docok { position: relative; display: inline-block; isolation: isolate; }
 .mk .docok::before { content: ''; z-index: -1; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%); background: currentColor; opacity: .38; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.8l4.6 4.6L19 7.4'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.8l4.6 4.6L19 7.4'/%3E%3C/svg%3E") center/contain no-repeat; }
 
@@ -1435,8 +1436,8 @@ button:disabled { pointer-events: none; }
   body:not(.widget) #top .tab { flex-direction: column; justify-content: center; width: auto; min-width: 0; justify-self: stretch; gap: 3px; height: 46px; font-size: 11.5px; border-radius: var(--r-md); }
   body:not(.widget) #top .tab .ic svg { width: 21px; height: 21px; }
   body:not(.widget) #top .tab.on { color: var(--accent); }
-  body:not(.widget) #top .tabs .pill { display: none; }
-  body:not(.widget) #top .tabs > .tab.on { background: var(--sel) !important; }
+  body:not(.widget) #top .tabs .pill { background: var(--sel); box-shadow: none; border-radius: var(--r-md); }
+  body:not(.widget) #top .tabs:not(.has-pill) > .tab.on { background: var(--sel) !important; }
   body:not(.widget) #top .right { margin-left: auto; }
   body:not(.widget) .wt th.c1 { width: 26px; } body:not(.widget) .wt th.c2 { width: 54px; }
   body:not(.widget) .wt th.wcol { width: 58px; font-size: 11px; }

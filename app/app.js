@@ -249,7 +249,25 @@
     if (PF.tfg) h.style.setProperty('--tfg-d', PF.tfg); else h.style.removeProperty('--tfg-d');
     if (PF.tbg) h.style.setProperty('--tbg-d', PF.tbg); else h.style.removeProperty('--tbg-d');
   }
-  function savePf() { applyPf(); ls.set(PFK, JSON.stringify(PF)); }
+  function savePf() { applyPf(); ls.set(PFK, JSON.stringify(PF)); pushSchool(); }
+  /* 급식 학교(학교 목록·인증키)는 로그인했을 때 계정에도 저장해서, 모바일에서 정한 학교가 데스크톱에도 보이게 해요 */
+  const schoolKey = (o) => JSON.stringify([o.school || null, o.schools || [], o.neisKey || '']);
+  function pushSchool() {
+    if (!S.cloud || !S.setLoaded) return; // 계정 쪽 값을 아직 받기 전이면 덮어쓰지 않아요
+    const cur = (S.settings || []).find((x) => x.id === 'meal');
+    const mine = { school: PF.school || null, schools: PF.schools || [], neisKey: PF.neisKey || '' };
+    if (cur && schoolKey(cur) === schoolKey(mine)) return;
+    if (!cur && !mine.school && !mine.schools.length && !mine.neisKey) return;
+    Data.put('settings', { id: 'meal', ...mine });
+  }
+  function pullSchool() { // 계정에 저장된 학교 설정을 이 기기에 반영 (없으면 이 기기의 설정을 올려요)
+    const cur = (S.settings || []).find((x) => x.id === 'meal');
+    if (!cur) { pushSchool(); return false; }
+    if (schoolKey(cur) === schoolKey(PF)) return false;
+    PF.school = cur.school || null; PF.schools = cur.schools || []; PF.neisKey = cur.neisKey || '';
+    normPf(); ls.set(PFK, JSON.stringify(PF));
+    return true;
+  }
   applyPf();
   const weekMode = () => S.view === 'cal' && PF.cal === 'week';
 
@@ -389,10 +407,10 @@
     S.unsubStatic.push(() => { un(); bw.forEach((v) => v.un()); bw.clear(); }); // S.cbk는 비우지 않아요(새로고침 때 상담 버튼이 잠깐 사라졌다 나타나지 않게)
   }
   function watchStatic() {
-    S.unsubStatic.forEach((f) => f()); S.unsubStatic = [];
+    S.unsubStatic.forEach((f) => f()); S.unsubStatic = []; S.setLoaded = false;
     S.clsLoaded = false;
     S.unsubStatic.push(S.cloud.watch('classes', null, (d) => { S.classes = d.sort(byOrd); S.clsLoaded = true; renderSoon(); }, cloudErr));
-    S.unsubStatic.push(S.cloud.watch('settings', null, (d) => { S.settings = d; renderSoon(); }, cloudErr));
+    S.unsubStatic.push(S.cloud.watch('settings', null, (d) => { S.settings = d; S.setLoaded = true; if (pullSchool()) { S.meal = {}; loadMeal(); } renderSoon(); }, cloudErr));
     S.unsubStatic.push(S.cloud.watchDday((d) => { S.ddays = d; renderSoon(); }, cloudErr));
     S.unsubStatic.push(S.cloud.watchAlarm((d) => { S.alms = d; if (!$('#modal .sdlg')) renderSoon(); }, cloudErr));
     S.unsubStatic.push(S.cloud.watch('repeats', null, (d) => { S.repeats = d; renderSoon(); }, cloudErr));
@@ -2313,7 +2331,11 @@
   /* 결석 서류 제출 확인 (일별·주별 공용, 눌러서 바로 저장) */
   function docChk(rec, mode) {
     const cb = el('input', { type: 'checkbox', checked: !!rec.doc, 'aria-label': '서류 제출 확인' });
-    cb.addEventListener('change', () => { Data.put('att', { ...rec, doc: cb.checked }); render(); });
+    cb.addEventListener('change', () => {
+      const w = cb.closest('.mwrap'), st = w ? [w.scrollTop, w.scrollLeft] : null; // 다시 그린 뒤에도 보던 자리에 머물러요
+      Data.put('att', { ...rec, doc: cb.checked }); render();
+      if (st) { const back = () => { const n = $('#main .mwrap'); if (n) { n.scrollTop = st[0]; n.scrollLeft = st[1]; } }; back(); requestAnimationFrame(back); setTimeout(back, 80); setTimeout(back, 300); }
+    });
     return el('label', { class: 'docchk rchk', title: mode === 'nolabel' ? '서류 제출 확인' : null }, cb, mode === 'nolabel' ? null : el('span', {}, '서류 제출 확인'));
   }
 
