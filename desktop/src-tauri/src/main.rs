@@ -237,7 +237,9 @@ fn menu(app: &AppHandle) -> tauri::Result<(Menu<Wry>, IconMenuItem<Wry>, IconMen
     let (scale, dark) = app.get_webview_window("main")
         .map(|w| (w.scale_factor().unwrap_or(1.0), matches!(w.theme(), Ok(tauri::Theme::Dark))))
         .unwrap_or((1.0, false));
-    let want = (16.0 * scale).round() as u32; // Windows 메뉴는 아이콘 칸을 16px×배율로 그려요 (100%=16, 125%=20, 150%=24, 200%=32)
+    // 메뉴·트레이가 쓰는 작은 아이콘 칸 크기는 Windows 화면 배율에서 바로 읽어요 (100%=16, 125%=20, 150%=24, 200%=32). 창이 읽는 배율은 이 값과 다를 수 있어서(1.0으로 읽혀 16px가 뽑히던 문제) 쓰지 않아요
+    let sys = unsafe { windows_sys::Win32::UI::WindowsAndMessaging::GetSystemMetrics(windows_sys::Win32::UI::WindowsAndMessaging::SM_CXSMICON) };
+    let want = if sys > 0 { sys as u32 } else { (16.0 * scale).round() as u32 };
     let size = [16u32, 20, 24, 28, 32, 40].into_iter().min_by_key(|s| s.abs_diff(want)).unwrap_or(20);
     let vis = win_open(app); // 이미 보이면 열기는, 숨겨져 있으면 숨기기는 회색(누를 수 없게)
     let o = IconMenuItem::with_id(app, "open", "열기", !vis, menu_icon!("open", dark, size), None::<&str>)?;
