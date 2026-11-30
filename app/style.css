@@ -762,6 +762,7 @@ body.widget #top { padding-left: 8px; }
 .qrow .fld { flex: 1; }
 .fld .sqi { width: 100%; }
 .rchk input, .mk input { accent-color: var(--accent); }
+.rchk input { position: relative; top: -1px; } /* 체크박스가 글씨 줄 가운데보다 1.5px 아래로 보여서(캡처 측정: 상자 중심 135, 글씨 중심 133.5) 1px(화면 150%에서 1.5px) 올림 */
 
 /* 상담 만들기 폼 입력칸 */
 .cform input[type=text], .cform input[type=date], .cform input[type=time], .cform input[type=datetime-local], .cform select { font: inherit; font-size: var(--fs-md); color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r); padding: 5px 8px; }
