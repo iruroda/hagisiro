@@ -286,9 +286,9 @@ button, input, select, textarea { font-family: inherit; }
 .wt .c2 { font-weight: 600; }
 .wi + .wi { margin-top: 5px; padding-top: 5px; border-top: 1px dashed var(--line); }
 .wi { color: var(--tc); }
-.wkd { font-weight: 700; font-size: 13px; line-height: 1.25; }
-.wg { font-size: 12px; line-height: 1.3; }
-.wr2 { font-size: 12px; line-height: 1.3; }
+.wkd { font-weight: 700; font-size: 13px; line-height: 16px; }
+.wg { font-size: 12px; line-height: 16px; }
+.wr2 { font-size: 12px; line-height: 16px; }
 .wt td.sum.has { color: var(--text); font-weight: 700; vertical-align: top; padding-top: 6px; }
 
 .dhead .msum { margin-left: 8px; font-size: 12px; }
@@ -782,6 +782,7 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 
 /* 출결 입력창: 높이 줄이기, 연필 키우기 */
 .qi input { padding-top: 7px; padding-bottom: 7px; }
+.qi input { line-height: 23px; } .qi .mut { line-height: 17px; } /* 줄 높이를 정수로: 입력줄 아래 표가 소수 높이가 되어 1px 차이로 세로 스크롤이 생기던 것 */
 .qgo { width: 52px; }
 
 /* 저장 실패 표시 */
