@@ -2968,11 +2968,11 @@
       const open = edit.offsetHeight > 20; if (open) panelH = edit.offsetHeight;
       /* 레이아웃이 움직이는 중에 재면 값이 틀려서, 바뀌지 않는 값들로 계산해요: 창이 가질 수 있는 최대 높이(브라우저가 계산한 max-height) − 표 영역 말고 다른 칸들(제목·위 줄·입력란(열린 것으로 침)·간격·안쪽 여백) */
       const cs = getComputedStyle(dlg), gap = parseFloat(cs.rowGap) || 0, pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
-      const pr = el('div', { style: `height:${cs.maxHeight};flex:none;visibility:hidden;margin:0;padding:0;border:0` }); dlg.parentElement.append(pr); const maxH = pr.offsetHeight || 560; pr.remove(); // 창과 같은 부모에서 같은 max-height(퍼센트 포함)를 높이로 줘서 실제 px를 잼
+      const pr = el('div', { style: `grid-area:1/1;align-self:start;height:${cs.maxHeight};flex:none;visibility:hidden;margin:0;padding:0;border:0` }); dlg.parentElement.append(pr); const maxH = pr.offsetHeight || 560; const _mh = pr.offsetHeight; pr.remove(); // 창과 같은 부모에서 같은 max-height(퍼센트 포함)를 높이로 줘서 실제 px를 잼
       const kids = [...dlg.children].filter((c) => c !== wrap);
       const others = kids.reduce((a, c) => a + (c === edit ? panelH : c.offsetHeight), 0) + gap * (dlg.children.length - 1) + pad;
       const hbar = tb.offsetWidth > w.offsetWidth - 16 ? 16 : 0; // 가로 스크롤바 자리(상태와 무관하게 넉넉히)
-      const need = tb.offsetHeight + hbar - (maxH - others) > 3; w._gfd = `v673 maxH ${maxH} others ${others} tbH ${tb.offsetHeight} hbar ${hbar} need ${need} cssMax ${cs.maxHeight} panelH ${panelH}`; // 3px 이하는 스크롤바 없음
+      const need = tb.offsetHeight + hbar - (maxH - others) > 3; w._gfd = `v673 maxH ${maxH} others ${others} tbH ${tb.offsetHeight} hbar ${hbar} need ${need} cssMax ${cs.maxHeight} probe ${_mh} panelH ${panelH}`; // 3px 이하는 스크롤바 없음
       const wasFit = w.classList.contains('fits');
       w.classList.toggle('fits', !need);
       if (!need !== wasFit && w._fit) w._fit();
