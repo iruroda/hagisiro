@@ -530,9 +530,8 @@
       s = Math.min(s, dir > 0 ? Ro : R);
       if (!s) return;
       const take = (dir > 0 ? olds.slice(0, s * 7) : olds.slice((Ro - s) * 7)).map((n) => n.cloneNode(true));
-      const gap = parseFloat(getComputedStyle(grid).rowGap) || 0, G = 5, bt = parseFloat(getComputedStyle(grid).borderTopWidth) || 0;
-      const nG = [...Array(R).keys()].filter((i) => i > 0 && news[i * 7].classList.contains('mgap')).length;
-      const h = (grid.getBoundingClientRect().height - bt - nG * G - gap * (R - 1 + nG)) / R; // 줄 높이를 소수점까지 맞춰서 끝에서 아래가 비지 않게
+      const gap = parseFloat(getComputedStyle(grid).rowGap) || 0, bt = parseFloat(getComputedStyle(grid).borderTopWidth) || 0;
+      const h = (grid.getBoundingClientRect().height - bt - gap * (R - 1)) / R; // 줄 높이를 소수점까지 맞춰서 끝에서 아래가 비지 않게
       const saved = grid.style.cssText, saveRows = news.map((n) => n.style.gridRow);
       const clip = el('div', { class: 'beltclip' });
       clip.style.cssText = 'flex:1;min-height:0;position:relative;overflow:hidden';
@@ -540,7 +539,6 @@
       const all = dir > 0 ? [...take, ...news] : [...news, ...take];
       const tr = []; let tot = 0;
       for (let i = 0; i < all.length / 7; i++) {
-        if (i > 0 && all[i * 7].classList.contains('mgap')) tr.push(G);
         all[i * 7].dataset.tr = tr.length + 1; tr.push(h);
         for (let k = 0; k < 7; k++) all[i * 7 + k].style.gridRow = String(tr.length);
       }
@@ -1382,7 +1380,7 @@
     const tracks = []; // 줄마다 1fr, 달이 바뀌는 줄 앞에는 얇은 구분 칸
     const gapIdx = [];
     if (rowsL.some((r) => r.gap)) grid.classList.add('msplit');
-    rowsL.forEach((row, ri) => { if (row.gap && ri > 0) tracks.push('var(--mg, 5px)'); gapIdx.push(tracks.length + 1); tracks.push('minmax(0,1fr)'); });
+    rowsL.forEach((row, ri) => { gapIdx.push(tracks.length + 1); tracks.push('minmax(0,1fr)'); }); // 월 사이 줄도 다른 줄과 같은 두께(따로 띄우지 않음)
     grid.style.gridTemplateRows = tracks.join(' ');
     grid.dataset.rn = rowsL.length; // 줄 수 (snapCal이 줄 높이를 픽셀로 바꾼 뒤에도 알 수 있게)
     for (let ri = 0; ri < rowsL.length; ri++) {
