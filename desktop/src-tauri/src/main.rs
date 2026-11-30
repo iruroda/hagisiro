@@ -101,11 +101,19 @@ fn set_rect(w: &WebviewWindow, r: Rect) {
     let _ = w.set_size(LogicalSize::new(r.width, r.height));
 }
 
+/* 저장해도 되는 창 상태인가: 최소화된 창은 윈도우가 위치를 화면 밖(-32000)·크기를 아주 작게 알려줘서, 그대로 저장하면 다음 실행 때 최소 크기로 열려요 */
+fn bounds_ok(w: &WebviewWindow) -> bool {
+    if w.is_minimized().unwrap_or(false) { return false; }
+    let r = get_rect(w);
+    r.x > -10000.0 && r.y > -10000.0 && r.width >= 200.0 && r.height >= 200.0
+}
+
 /* 처음엔 화면 정가운데, 저장된 자리가 지금 모니터들 밖이면 다시 가운데 */
 fn initial_bounds(saved: &Saved, s: f64) -> Rect {
     let wa = lrect(&w32::primary_work(), s);
     let mid = |w: f64, h: f64| Rect { width: w, height: h, x: (wa.x + (wa.width - w) / 2.0).round(), y: (wa.y + (wa.height - h) / 2.0).round() };
-    let b = saved.bounds.unwrap_or_else(|| mid(800.0, 620.0));
+    let mut b = saved.bounds.unwrap_or_else(|| mid(800.0, 620.0));
+    b.width = b.width.max(300.0); b.height = b.height.max(MINH); // 이미 너무 작게 저장돼 있어도 최소 크기보단 크게
     let vis = w32::monitors().iter().any(|m| {
         let d = lrect(&m.full, s);
         b.x < d.x + d.width - 40.0 && b.x + b.width > d.x + 40.0 && b.y >= d.y - 10.0 && b.y < d.y + d.height - 40.0
@@ -353,7 +361,7 @@ fn wb_set(window: WebviewWindow, st: State<Shared>, b: Rect, mode: String) {
 fn wb_done(window: WebviewWindow, st: State<Shared>) {
     if !st.lock().unwrap().in_login { fit_phys(&window); } // 잠금을 푼 채로 창을 옮겨요 (Moved 이벤트가 같은 상태를 잠그려 해서)
     let mut s = st.lock().unwrap();
-    if !s.in_login { s.saved.bounds = Some(get_rect(&window)); s.save(); }
+    if !s.in_login && bounds_ok(&window) { s.saved.bounds = Some(get_rect(&window)); s.save(); }
 }
 #[tauri::command]
 fn installed() -> bool { // 설치한 위젯이면 true (설치 폴더에 제거 프로그램이 있음), 포터블은 false
@@ -534,7 +542,7 @@ fn main() {
                 }
                 WindowEvent::Moved(_) => {
                     let st = h2.state::<Shared>();
-                    if let Ok(mut s) = st.try_lock() { if !s.in_login { s.saved.bounds = Some(get_rect(&w2)); s.save(); } };
+                    if let Ok(mut s) = st.try_lock() { if !s.in_login && bounds_ok(&w2) { s.saved.bounds = Some(get_rect(&w2)); s.save(); } };
                 }
                 _ => {}
             });
