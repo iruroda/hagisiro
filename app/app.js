@@ -2223,14 +2223,16 @@
       body);
     m.append(el('div', { class: 'back', onclick: close }), dlg);
 
+    let bar = null; // 정렬·추가 줄은 스크롤 영역 밖(D-day·알림 관리와 같게): 스크롤바가 목록 시작 위치부터 보여요
     function show() {
-      body.replaceChildren();
+      body.replaceChildren(); if (bar) { bar.remove(); bar = null; }
       if (mode === 'form') showForm(); else showList();
     }
     function showList() {
       const list = S.repeats.slice().sort((a, b) => ord === 'old' ? (a.created || 0) - (b.created || 0) : ord === 'az' ? kcmp(a.text, b.text) : ord === 'za' ? kcmp(b.text, a.text) : (b.created || 0) - (a.created || 0));
-      body.append(sortBar([['new', '최신순'], ['old', '오래된순'], ['az', '오름차순'], ['za', '내림차순']], ord, (v) => { ord = v; show(); },
-        el('button', { class: 'ghost sm', type: 'button', onclick: () => { editing = null; showForm(); } }, icon('plus'), '반복 추가')));
+      bar = sortBar([['new', '최신순'], ['old', '오래된순'], ['az', '오름차순'], ['za', '내림차순']], ord, (v) => { ord = v; show(); },
+        el('button', { class: 'ghost sm', type: 'button', onclick: () => { editing = null; showForm(); } }, icon('plus'), '반복 추가'));
+      dlg.insertBefore(bar, body);
       if (!list.length) body.append(el('div', { class: 'mut small sempty' }, '반복 없음'));
       list.forEach((r) => {
         const per = r.start + (r.end ? ` ~ ${r.end}` : ' ~ 계속');
