@@ -2966,9 +2966,9 @@
       const w = wrap.querySelector('.mwrap'), tb = w && w.querySelector('table');
       if (!w || !tb || !dlg.isConnected) return;
       const open = edit.offsetHeight > 20; if (open) panelH = edit.offsetHeight;
-      /* 레이아웃이 움직이는 중에 재면 값이 틀려서, 바뀌지 않는 값들로 계산해요: 창이 가질 수 있는 최대 높이(style.css .progdlg의 max-height와 같게) − 표 영역 말고 다른 칸들(제목·위 줄·입력란(열린 것으로 침)·간격·안쪽 여백) */
+      /* 레이아웃이 움직이는 중에 재면 값이 틀려서, 바뀌지 않는 값들로 계산해요: 창이 가질 수 있는 최대 높이(브라우저가 계산한 max-height) − 표 영역 말고 다른 칸들(제목·위 줄·입력란(열린 것으로 침)·간격·안쪽 여백) */
       const cs = getComputedStyle(dlg), gap = parseFloat(cs.rowGap) || 0, pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
-      const maxH = Math.min(560, 0.92 * (dlg.parentElement ? dlg.parentElement.clientHeight : 560));
+      const maxH = parseFloat(cs.maxHeight) || 560; // 브라우저가 계산한 실제 최대 높이(px)
       const kids = [...dlg.children].filter((c) => c !== wrap);
       const others = kids.reduce((a, c) => a + (c === edit ? panelH : c.offsetHeight), 0) + gap * (dlg.children.length - 1) + pad;
       const hbar = tb.offsetWidth > w.offsetWidth - 16 ? 16 : 0; // 가로 스크롤바 자리(상태와 무관하게 넉넉히)
