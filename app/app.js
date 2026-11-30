@@ -2429,7 +2429,16 @@
     const box = el('div', { class: 'mbox' }, tbl);
     const w = el('div', { class: 'mwrap' }, el('div', { class: 'mfr' }, el('i')), box);
     const fit = () => { const pb = parseFloat(getComputedStyle(w).paddingBottom) || 0; w.style.setProperty('--mh', Math.max(0, w.clientHeight - pb) + 'px'); const ov = w.scrollHeight - w.clientHeight; w.classList.toggle('nov', ov > 0 && ov <= 3); end(); }; // 넘치는 게 3px 이하면 스크롤바를 만들지 않아요(표가 거의 딱 맞는데 스크롤이 생기는 것 방지).
-    const end = () => w.classList.toggle('atend', w.scrollTop + w.clientHeight >= w.scrollHeight - 3); // 아래에 더 이어지는 자료가 있으면 틀 아래선을 숨겨서, 잘린 줄이 닫힌 표처럼 보이지 않게
+    const end = () => {
+      w.classList.toggle('atend', w.scrollTop + w.clientHeight >= w.scrollHeight - 3);
+      /* 표가 비워둔 스크롤바 자리까지 그려지는 화면(가로 스크롤 끝)에서는 위·아래 틀 선도 거기까지: 실제로 그 자리에 표 칸이 그려져 있는지 재서(가정하지 않고) 결정해요 */
+      let gx = 0; const gw = w.offsetWidth - w.clientWidth;
+      if (gw > 2 && w.scrollWidth > w.clientWidth + 1) {
+        const r = w.getBoundingClientRect(), e = document.elementFromPoint(r.right - gw / 2, r.top + Math.min(24, r.height / 2));
+        if (e && e !== w && w.contains(e) && e.closest('table')) gx = gw;
+      }
+      if (w._gx !== gx) { w._gx = gx; w.style.setProperty('--gx', gx + 'px'); }
+    }; // 아래에 더 이어지는 자료가 있으면 틀 아래선을 숨겨서, 잘린 줄이 닫힌 표처럼 보이지 않게
     w.addEventListener('scroll', end, { passive: true });
     w._fit = fit; // 화면을 옮기는 움직임이 끝나면서 인라인 스타일이 되돌려져 틀 높이(--mh)가 지워지므로, 끝난 뒤 다시 맞춰요
     if (window.ResizeObserver) { const ro = new ResizeObserver(fit); ro.observe(w); ro.observe(box); }
