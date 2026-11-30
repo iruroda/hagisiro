@@ -2427,18 +2427,23 @@
   /* 표 영역: 스크롤바는 틀 바깥(오른쪽)에 두고, 틀(테두리·둥근 모서리)은 스크롤돼도 제자리에 고정 */
   function mkWrap(tbl) {
     const box = el('div', { class: 'mbox' }, tbl);
-    const w = el('div', { class: 'mwrap' }, el('div', { class: 'mfr' }, el('i')), box);
-    const fit = () => { const pb = parseFloat(getComputedStyle(w).paddingBottom) || 0; w.style.setProperty('--mh', Math.max(0, w.clientHeight - pb) + 'px'); const ov = w.scrollHeight - w.clientHeight; w.classList.toggle('nov', ov > 0 && ov <= 3); end(); }; // 넘치는 게 3px 이하면 스크롤바를 만들지 않아요(표가 거의 딱 맞는데 스크롤이 생기는 것 방지).
+    const w = el('div', { class: 'mwrap' }, el('div', { class: 'mfr' }, el('i'), el('b')), box);
+    const fit = () => { if (!w._bg) { for (let p = w.parentElement; p; p = p.parentElement) { const c = getComputedStyle(p).backgroundColor; if (c && c !== 'transparent' && !/rgba?\(.*,\s*0\)$/.test(c)) { w._bg = c; w.style.setProperty('--mwbg', c); break; } } } const pb = parseFloat(getComputedStyle(w).paddingBottom) || 0; w.style.setProperty('--mh', Math.max(0, w.clientHeight - pb) + 'px'); const ov = w.scrollHeight - w.clientHeight; w.classList.toggle('nov', ov > 0 && ov <= 3); end(); }; // 넘치는 게 3px 이하면 스크롤바를 만들지 않아요(표가 거의 딱 맞는데 스크롤이 생기는 것 방지).
     const end = () => {
       w.classList.toggle('atend', w.scrollTop + w.clientHeight >= w.scrollHeight - 3);
       /* 표가 비워둔 스크롤바 자리까지 그려지는 화면(가로 스크롤 끝)에서는 위·아래 틀 선도 거기까지: 실제로 그 자리에 표 칸이 그려져 있는지 재서(가정하지 않고) 결정해요 */
-      let gx = w._gx || 0; const gw = w.offsetWidth - w.clientWidth, tb = w.querySelector('table');
-      if (gw <= 2 || !tb || w.scrollWidth - gx <= w.clientWidth + 1) gx = 0; // 가로로 안 넘치면 여백 없음
-      else if (w.scrollLeft + w.clientWidth >= w.scrollWidth - 1) { // 끝까지 민 상태에서 표 오른쪽 끝이 스크롤바 자리 시작점(clientWidth)과 얼마나 어긋났는지 직접 재서, 0이 될 때까지 여백을 조금씩 맞춰요(들어와 있으면 늘리고, 너무 줄었으면 줄임)
-        const d = tb.getBoundingClientRect().right - (w.getBoundingClientRect().left + w.clientWidth) - 3.3; // 3.3: 네 화면 캡처 두 장(112 vs 117, 299 vs 304, 화면 150%)에서 스크롤바 손잡이 끝이 clientWidth보다 5px(CSS 약 3.3px) 더 나가 있어서, 표 끝을 거기에 맞춤
-        if (Math.abs(d) > 0.75 && d <= gw + 2) gx = Math.max(0, Math.min(gw + 2, Math.round((gx + d) * 100) / 100));
+      /* 어떤 화면(WebView2 150% 등)에서는 가로로 넘치는 표가 비워둔 세로 스크롤바 자리까지 그려져요. 그런 화면에서만: ① 끝까지 밀었을 때 표 끝이 손잡이 끝(clientWidth+K)에 오게 오른쪽 여백(gx)을 주고 ② 그 자리를 가림막으로 덮어 처음부터 비어 보이게 해요. 끝 위치는 실제로 끝까지 밀어 재고(같은 프레임에 되돌려서 화면엔 안 보임) 0이 될 때까지 조금씩 맞춰요 */
+      const K = 3.3; let gx = w._gx || 0, pg = !!w._pg; const gw = w.offsetWidth - w.clientWidth, tb = w.querySelector('table');
+      if (gw <= 2 || !tb || w.scrollWidth - gx <= w.clientWidth + 1) { gx = 0; pg = false; }
+      else {
+        const sl = w.scrollLeft; w.scrollLeft = w.scrollWidth;
+        const d = tb.getBoundingClientRect().right - (w.getBoundingClientRect().left + w.clientWidth);
+        w.scrollLeft = sl;
+        if (!pg && d > 1.5) pg = true;
+        if (pg && Math.abs(d - K) > 0.75) gx = Math.max(0, Math.min(gw + 4, Math.round((gx + d - K) * 100) / 100));
       }
       if (w._gx !== gx) { w._gx = gx; w.style.setProperty('--gx', gx + 'px'); }
+      if (w._pg !== pg) { w._pg = pg; w.classList.toggle('pg', pg); w.style.setProperty('--gk', pg ? K + 'px' : '0px'); }
     }; // 아래에 더 이어지는 자료가 있으면 틀 아래선을 숨겨서, 잘린 줄이 닫힌 표처럼 보이지 않게
     w.addEventListener('scroll', end, { passive: true });
     w._fit = fit; // 화면을 옮기는 움직임이 끝나면서 인라인 스타일이 되돌려져 틀 높이(--mh)가 지워지므로, 끝난 뒤 다시 맞춰요
