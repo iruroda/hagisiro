@@ -1,13 +1,13 @@
-:root { color-scheme: light dark; --bg:#fff; --bg2:#f5f6f8; --text:#1b1d21; --mut:#8b9098; --line:#ebedf0; --accent:#6d4aff; --sun:#e5484d; }
+:root { --fs-2xs: 10px; --fs-xs: 11px; --fs-sm: 12px; --fs-md: 13px; --fs-lg: 14px; --fs-xl: 16px; --fs-2xl: 20px; color-scheme: light dark; --bg:#fff; --bg2:#f5f6f8; --text:#1b1d21; --mut:#8b9098; --line:#ebedf0; --accent:#6d4aff; --sun:#e5484d; }
 @media (prefers-color-scheme: dark) { :root { --bg:#1f2228; --bg2:#272b32; --text:#e8eaed; --mut:#8b9098; --line:#343942; --accent:#9b82ff; --sun:#ff6b6f; } }
 * { box-sizing: border-box; }
 @font-face { font-family: SUITE; src: url(fonts/SUITE-Variable.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
-body { margin: 0; font: 15px/1.5 SUITE, system-ui, -apple-system, 'Segoe UI', 'Noto Sans KR', sans-serif; color: var(--text); background: var(--bg); }
+body { margin: 0; font: var(--fs-lg)/1.5 SUITE, system-ui, -apple-system, 'Segoe UI', 'Noto Sans KR', sans-serif; color: var(--text); background: var(--bg); }
 button, input { font: inherit; color: inherit; }
 button { border: 0; background: none; cursor: pointer; padding: 0; }
 #bk { max-width: 560px; margin: 0 auto; padding: 20px 16px 60px; }
-h1 { font-size: 20px; margin: 4px 0 2px; }
-.mut { color: var(--mut); } .small { font-size: 12px; }
+h1 { font-size: var(--fs-2xl); margin: 4px 0 2px; }
+.mut { color: var(--mut); } .small { font-size: var(--fs-sm); }
 .note { white-space: pre-wrap; margin: 12px 0 0; padding: 12px 14px; background: var(--bg2); border-radius: 8px; color: var(--mut); }
 .form { display: grid; gap: 8px; margin: 16px 0 8px; }
 .form label { display: grid; grid-template-columns: 132px 1fr; align-items: center; gap: 8px; color: var(--mut); }
@@ -38,7 +38,7 @@ button:disabled { opacity: .4; cursor: default; }
 .pickbtn { width: 100%; margin: 0 0 6px; }
 .secret { -webkit-text-security: disc; }
 .pri.danger { background: var(--sun); color: #fff; }
-.who { display: flex; align-items: center; gap: 8px; margin: 14px 0 4px; font-size: 15px; }
+.who { display: flex; align-items: center; gap: 8px; margin: 14px 0 4px; font-size: var(--fs-lg); }
 .who .ib { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; }
 .who .ib:hover { background: var(--bg2); }
 .who .ic svg { width: 18px; height: 18px; display: block; }
