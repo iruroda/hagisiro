@@ -2428,7 +2428,7 @@
   function mkWrap(tbl) {
     const box = el('div', { class: 'mbox' }, tbl);
     const w = el('div', { class: 'mwrap' }, el('div', { class: 'mfr' }, el('i')), box);
-    const fit = () => { const pb = parseFloat(getComputedStyle(w).paddingBottom) || 0; w.style.setProperty('--mh', Math.max(0, w.clientHeight - pb) + 'px'); const ov = w.scrollHeight - w.clientHeight; w.classList.toggle('nov', ov > 0 && ov <= 3); w.style.setProperty('--gx', (ov <= 3 ? Math.max(0, w.offsetWidth - w.clientWidth) : 0) + 'px'); end(); }; // 넘치는 게 3px 이하면 스크롤바를 만들지 않아요(표가 거의 딱 맞는데 스크롤이 생기는 것 방지). 세로 스크롤바가 없을 땐 비워둔 스크롤바 자리(--gx)까지 표 틀 아래 선을 이어서, 표 오른쪽 선과 모서리에서 만나게 해요.
+    const fit = () => { const pb = parseFloat(getComputedStyle(w).paddingBottom) || 0; w.style.setProperty('--mh', Math.max(0, w.clientHeight - pb) + 'px'); const ov = w.scrollHeight - w.clientHeight; w.classList.toggle('nov', ov > 0 && ov <= 3); end(); }; // 넘치는 게 3px 이하면 스크롤바를 만들지 않아요(표가 거의 딱 맞는데 스크롤이 생기는 것 방지).
     const end = () => w.classList.toggle('atend', w.scrollTop + w.clientHeight >= w.scrollHeight - 3); // 아래에 더 이어지는 자료가 있으면 틀 아래선을 숨겨서, 잘린 줄이 닫힌 표처럼 보이지 않게
     w.addEventListener('scroll', end, { passive: true });
     w._fit = fit; // 화면을 옮기는 움직임이 끝나면서 인라인 스타일이 되돌려져 틀 높이(--mh)가 지워지므로, 끝난 뒤 다시 맞춰요
