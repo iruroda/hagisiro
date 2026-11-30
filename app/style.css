@@ -1278,6 +1278,7 @@ input[type=date].empty { color: var(--mut); }
 .dt td.absc { padding: 0; position: relative; }
 .absw { position: absolute; inset: 0; display: flex; }
 .absw > .sl { flex: 1 1 0; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--tc) 11%, transparent); opacity: .45; pointer-events: none; }
+.absw.nodoc > .sl { opacity: 1; } /* 미인정결석은 서류 확인 글씨가 없으니 빗금을 흐리게 하지 않음 */
 .absw .docchk { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); gap: 6px; padding: 3px 9px; font-size: var(--fs-sm); white-space: nowrap; }
 /* 빗금 위에서도 보이게: 글씨·체크박스에 둥근 흰 테두리 2px */
 .absw .docchk span { text-shadow: 2.0px 0.0px 0 var(--bgc, var(--bg)), 1.88px 0.68px 0 var(--bgc, var(--bg)), 1.53px 1.29px 0 var(--bgc, var(--bg)), 1.0px 1.73px 0 var(--bgc, var(--bg)), 0.35px 1.97px 0 var(--bgc, var(--bg)), -0.35px 1.97px 0 var(--bgc, var(--bg)), -1.0px 1.73px 0 var(--bgc, var(--bg)), -1.53px 1.29px 0 var(--bgc, var(--bg)), -1.88px 0.68px 0 var(--bgc, var(--bg)), -2.0px 0.0px 0 var(--bgc, var(--bg)), -1.88px -0.68px 0 var(--bgc, var(--bg)), -1.53px -1.29px 0 var(--bgc, var(--bg)), -1.0px -1.73px 0 var(--bgc, var(--bg)), -0.35px -1.97px 0 var(--bgc, var(--bg)), 0.35px -1.97px 0 var(--bgc, var(--bg)), 1.0px -1.73px 0 var(--bgc, var(--bg)), 1.53px -1.29px 0 var(--bgc, var(--bg)), 1.88px -0.68px 0 var(--bgc, var(--bg)); }

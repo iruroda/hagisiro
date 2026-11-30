@@ -341,10 +341,20 @@
     else Data.put('days', { id: `${cid}_${ds}`, date: ds, classId: cid, periods: n });
   }
 
+  /* 월 사이 구분이 켜져 있으면 '한 주'는 화면의 한 줄이에요: 달이 바뀌는 주는 두 줄(앞 달 끝 / 다음 달 시작)로 나뉘고, 넘길 때도 한 줄씩 움직여요 */
+  const splitOn = () => weekMode() && PF.mgap;
+  const rowStartOf = (d) => (d.getDate() - d.getDay() < 1 ? new Date(d.getFullYear(), d.getMonth(), 1) : new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay()));
+  const rowNext = (s) => { const last = new Date(s.getFullYear(), s.getMonth() + 1, 0).getDate(); const e = Math.min(s.getDate() + (6 - s.getDay()), last); return new Date(s.getFullYear(), s.getMonth(), e + 1); };
+  const rowPrev = (s) => rowStartOf(new Date(s.getFullYear(), s.getMonth(), s.getDate() - 1));
   function wkRange() {
-    const a = parseYmd(S.anchor);
+    const a = parseYmd(S.anchor), rows = PF.weeks;
+    if (splitOn()) {
+      let start = rowStartOf(a); for (let i = 0; i < PF.past; i++) start = rowPrev(start);
+      let nx = start; for (let i = 0; i < rows; i++) nx = rowNext(nx);
+      const end = new Date(nx.getFullYear(), nx.getMonth(), nx.getDate() - 1);
+      return { start, rows, from: ymd(start), to: ymd(end) };
+    }
     const start = new Date(a.getFullYear(), a.getMonth(), a.getDate() - a.getDay() - PF.past * 7);
-    const rows = PF.weeks;
     const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + rows * 7 - 1);
     return { start, rows, from: ymd(start), to: ymd(end) };
   }
@@ -890,7 +900,8 @@
   function go(dm) {
     if (weekMode()) {
       const a = parseYmd(S.anchor); // 화면만 넘기고 선택한 날짜는 그대로 (선택은 칸을 누를 때만 바뀌어요)
-      const na = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 7 * dm);
+      let na = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 7 * dm);
+      if (splitOn()) { na = rowStartOf(a); for (let i = 0; i < Math.abs(dm); i++) na = dm > 0 ? rowNext(na) : rowPrev(na); }
       S.anchor = ymd(na); S.y = na.getFullYear(); S.m = na.getMonth(); S.extra = {};
       watchRange(); render(); return;
     }
@@ -1369,7 +1380,7 @@
         const d = new Date(r.start.getFullYear(), r.start.getMonth(), r.start.getDate() + i);
         if (split && i > 0 && d.getDate() === 1 && d.getDay() !== 0 && cur) { push(); if (rowsL.length >= r.rows) break; }
         if (!cur) {
-          cur = { cells: [], gap: split && i > 0 && d.getDate() === 1, rk: sunKey(d), part: 0 };
+          cur = { cells: [], gap: split && d.getDate() === 1 && (i > 0 || d.getDay() !== 0), rk: sunKey(d), part: 0 };
           if (cur.gap) for (let k = 0; k < d.getDay(); k++) cur.cells.push(null);
           if (cur.cells.length) cur.part = 1;
         }
@@ -2309,7 +2320,7 @@
         const arr = by[s.id + '|' + ds];
         const td = el('td', { class: 'd go' + (w === 0 || w === 6 ? ' we' : '') + (ds === todayS ? ' tdy' : ''), 'data-d': ds });
         if (arr) {
-          td.append(el('span', { class: 'mk', title: arr.map((a) => `${kindLabel(a)} ${recLabel(a)}${a.reason ? ' · ' + a.reason : ''}`).join('\n') }, arr.map((a) => el('span', { class: 't-' + a.type + (a.type === '결석' && a.doc ? ' docok' : '') }, SHORT[a.type]))));
+          td.append(el('span', { class: 'mk', title: arr.map((a) => `${kindLabel(a)} ${recLabel(a)}${a.reason ? ' · ' + a.reason : ''}`).join('\n') }, arr.map((a) => el('span', { class: 't-' + a.type + (a.type === '결석' && a.doc ? ' docok' : '') + (a.type === '결석' && !needDoc(a) ? ' nodoc' : '') }, SHORT[a.type]))));
         }
         tr.append(td);
       }
@@ -2524,7 +2535,7 @@
       cells.push(el('td', { class: 'kc' }, ksel));
       if (rec && rec.type === '결석') { // 결석은 조회~종례가 전부 빗금(건드릴 수 없음) + 가운데에 서류 제출 확인
         cells.push(el('td', { class: 'slc absc', colspan: slotN },
-          el('div', { class: 'absw' }, Array.from({ length: slotN }, () => el('span', { class: 'sl t-결석' }, icon('slash'))), needDoc(rec) ? docChk(rec) : null)));
+          el('div', { class: 'absw' + (needDoc(rec) ? '' : ' nodoc') }, Array.from({ length: slotN }, () => el('span', { class: 'sl t-결석' }, icon('slash'))), needDoc(rec) ? docChk(rec) : null)));
         const rin = el('input', { type: 'text', class: 'rin', value: rec.reason || '', 'aria-label': `${s.name} 사유`, spellcheck: 'false' });
         rin.addEventListener('change', () => Data.put('att', { ...rec, reason: rin.value.trim() }));
         rin.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) rin.blur(); });
