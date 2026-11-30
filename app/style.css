@@ -7,13 +7,13 @@
   --fs-1: 16px; --fs-2: 14px; --fs-3: 13px; --fs-4: 12px;
   --r: 8px; --r-xs: 4px; --r-sm: 6px; --r-md: 8px; --r-lg: 10px; --r-xl: 12px; --r-pill: 99px;
   --bg: #ffffff; --bg2: #f5f6f8; --bg-s: #ffffff; --bg2-s: #f5f6f8; --text: #1b1d21; --mut: #8b9098; --line: #ebedf0;
-  --accent: #6d4aff; --pink: #ec4899; --green: #16a34a; --yel: #d98a00; --teal: #12c9b3; --sel: #f4f1ff; --sun: #e5484d; --sat: #2f6df6;
+  --accent: #6d4aff; --pink: #ec4899; --green: #16a34a; --yel: #eab308; --teal: #12c9b3; --sel: #f4f1ff; --sun: #e5484d; --sat: #2f6df6;
   --font: "SUITE", -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
 }
-:root[data-theme="dark"] { color-scheme: dark; --bg: #1f2228; --bg2: #272b32; --bg-s: #1f2228; --bg2-s: #272b32; --text: #e8eaed; --mut: #9097a0; --line: #343942; --accent: #9b82ff; --sel: #2d2850; --scrim: rgba(0,0,0,.55); --ab-bg: color-mix(in srgb, var(--text) 17%, var(--bg-s)); --sun: #ff6b6f; --sat: #6ea0ff; --yel: #f5a524; }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #1f2228; --bg2: #272b32; --bg-s: #1f2228; --bg2-s: #272b32; --text: #e8eaed; --mut: #9097a0; --line: #343942; --accent: #9b82ff; --sel: #2d2850; --scrim: rgba(0,0,0,.55); --ab-bg: color-mix(in srgb, var(--text) 17%, var(--bg-s)); --sun: #ff6b6f; --sat: #6ea0ff; --yel: #eab308; }
 :root[data-theme="light"] { color-scheme: light; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { color-scheme: dark; --bg: #1f2228; --bg2: #272b32; --bg-s: #1f2228; --bg2-s: #272b32; --text: #e8eaed; --mut: #9097a0; --line: #343942; --accent: #9b82ff; --sel: #2d2850; --scrim: rgba(0,0,0,.55); --ab-bg: color-mix(in srgb, var(--text) 17%, var(--bg-s)); --sun: #ff6b6f; --sat: #6ea0ff; --yel: #f5a524; }
+  :root:not([data-theme="light"]) { color-scheme: dark; --bg: #1f2228; --bg2: #272b32; --bg-s: #1f2228; --bg2-s: #272b32; --text: #e8eaed; --mut: #9097a0; --line: #343942; --accent: #9b82ff; --sel: #2d2850; --scrim: rgba(0,0,0,.55); --ab-bg: color-mix(in srgb, var(--text) 17%, var(--bg-s)); --sun: #ff6b6f; --sat: #6ea0ff; --yel: #eab308; }
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -708,14 +708,14 @@ button:disabled, input:disabled, select:disabled, label:has(input:disabled), .pr
 
 /* 글머리 기호 */
 .bl[data-bl="spade"] { color: #2f6df6; } .bl[data-bl="club"] { color: var(--green); }
-.bl[data-bl="diamond"] { color: #d98a00; } .bl[data-bl="heart"] { color: #e5484d; }
+.bl[data-bl="diamond"] { color: #eab308; } .bl[data-bl="heart"] { color: #e5484d; }
 .bl .ic svg { overflow: visible; }
 .blpick { display: grid; }
 .blb { width: 26px; height: 26px; border-radius: var(--r-md); display: flex; align-items: center; justify-content: center; color: var(--mut); }
 .blb .ic svg { width: 18px; height: 18px; }
 .blb:hover { background: var(--bg2); } .blb.on { box-shadow: 0 0 0 1.5px var(--accent) inset; }
 .blb[data-bl="spade"] { color: #2f6df6; } .blb[data-bl="club"] { color: var(--green); }
-.blb[data-bl="diamond"] { color: #d98a00; } .blb[data-bl="heart"] { color: #e5484d; }
+.blb[data-bl="diamond"] { color: #eab308; } .blb[data-bl="heart"] { color: #e5484d; }
 
 .blset { display: flex; }
 
