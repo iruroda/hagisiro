@@ -2908,6 +2908,7 @@
         edit.append(el('div', { class: 'pedh mut' }, `${dl(parseYmd(ds))} · 한꺼번에 입력`), el('div', { class: 'pedr' }, fld(inp), syms));
         setTimeout(() => inp.focus(), 0);
       }
+      requestAnimationFrame(() => requestAnimationFrame(gutterFit));
     }
     function drawAll() {
       tds.clear();
@@ -2948,7 +2949,25 @@
       const tbl = el('table', { class: 'mt pt', style: `width:${148 + 112 * days.length}px;min-width:100%` }, el('thead', {}, weekRow(), dateRow(true)), el('tbody', {}, body));
       wrap.replaceChildren(mkWrap(tbl));
       drawEdit();
+      requestAnimationFrame(gutterFit);
     }
+    /* 세로 스크롤바 자리: 입력란이 '항상 열려 있다'고 쳐도 창 최대 높이 안에 다 들어가는 작은 표면 비우지 않고 끝까지 그리고(fits), 넘칠 때만 처음부터 비워둬요. 입력란 여닫음과 무관하게 정해서 흔들리지 않아요 */
+    let panelH = 70;
+    function gutterFit() {
+      const w = wrap.querySelector('.mwrap');
+      if (!w || !dlg.isConnected) return;
+      const open = edit.offsetHeight > 20; if (open) panelH = edit.offsetHeight;
+      const wasFit = w.classList.contains('fits');
+      w.classList.remove('fits'); // 잰 값이 지금 상태(자리 비움 여부)에 좌우되지 않게, 비운 상태로 잼
+      const wf = w.style.flex, eh = edit.style.height;
+      w.style.flex = 'none'; // 표 영역이 줄어들지 못하게 두고, 창이 최대 높이에 걸려 내용이 넘치는지로 '스크롤이 필요한가'를 판단
+      if (!open) edit.style.height = panelH + 'px'; // 입력란이 닫혀 있어도 열린 것으로 치고 잼 (여닫음에 따라 스크롤바가 생겼다 사라지지 않게)
+      const need = dlg.scrollHeight - dlg.clientHeight > 1;
+      w.style.flex = wf; edit.style.height = eh;
+      w.classList.toggle('fits', !need);
+      if (!need !== wasFit && w._fit) w._fit();
+    }
+    window.addEventListener('resize', () => requestAnimationFrame(gutterFit));
     m.replaceChildren(el('div', { class: 'back', onclick: close }), dlg);
     drawAll();
   }

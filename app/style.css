@@ -1310,6 +1310,7 @@ input[type=date].empty { color: var(--mut); }
 .progbar { flex: none; padding-top: 0; align-items: center; gap: 8px; }
 .progbar select { width: auto; }
 .progbar input[type=date] { width: auto; }
+.progwrap > .mwrap.fits { scrollbar-gutter: auto; } /* 입력란까지 합쳐도 창에 다 들어가는 작은 표: 스크롤바 자리를 비우지 않고 끝까지 그림 */
 .progwrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .progwrap .empty { padding: 20px 0; text-align: center; }
 .pt { width: 100%; }
