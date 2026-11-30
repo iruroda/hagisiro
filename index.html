@@ -46,9 +46,9 @@ img { max-width: 100%; height: auto; display: block; }
 .btn.alt:hover { box-shadow: inset 0 0 0 1px var(--mut); }
 .cta .btn { height: auto; }
 .cta .btn.alt:not(.m) { font-size: 15px; }
-.btn .tip { position: relative; display: inline-flex; color: var(--mut); cursor: help; }
+.btn .tip { position: relative; display: inline-flex; color: var(--mut); cursor: default; }
 .btn .tip svg { width: 17px; height: 17px; }
-.btn .tip::after { content: attr(data-tip); position: absolute; top: calc(100% + 12px); right: -6px; padding: 7px 11px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 500; white-space: nowrap; opacity: 0; z-index: 5; pointer-events: none; transition: opacity .12s; }
+.btn .tip::after { content: attr(data-tip); position: absolute; top: calc(100% + 12px); right: -6px; padding: 7px 11px; border-radius: 8px; background: var(--card); color: var(--ink); border: 1px solid var(--line); font-size: 13px; font-weight: 500; white-space: nowrap; opacity: 0; z-index: 5; pointer-events: none; transition: opacity .12s; }
 .btn .tip:hover::after, .btn .tip:focus-visible::after { opacity: 1; }
 a, button { -webkit-tap-highlight-color: transparent; }
 .cta .m { grid-column: 2; grid-row: 1 / span 2; }
