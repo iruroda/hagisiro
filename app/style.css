@@ -571,7 +571,7 @@ body { -webkit-tap-highlight-color: transparent; font-variant-numeric: tabular-n
 ::-webkit-scrollbar-corner { background: transparent; }
 
 /* 설정: 왼쪽 큰 메뉴 + 오른쪽 세부 설정 */
-.pfdlg { width: min(580px, 94vw); height: min(560px, 90vh); }
+.pfdlg { width: min(580px, 94vw); height: min(410px, 90vh); }
 .pmain { flex: 1; min-height: 0; display: flex; gap: 14px; }
 .pnav { flex: none; width: 136px; display: flex; flex-direction: column; gap: 2px; padding-right: 10px; border-right: 1px solid var(--line); }
 .pnav button { text-align: left; padding: 8px 10px; border-radius: var(--r); font-size: var(--fs-2); color: var(--mut); }
@@ -1321,9 +1321,9 @@ input[type=date].empty { color: var(--mut); }
 .pmv .ic svg { width: 14px; height: 14px; }
 .pnm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .pt td.pcl { position: relative; cursor: pointer; overflow: hidden; }
-.pt td.pcl.on { background: color-mix(in srgb, var(--accent) 11%, transparent); }
-.pt td.pcl:hover { background: color-mix(in srgb, var(--accent) 9%, transparent); }
-.pt td.pcl.sel { box-shadow: 0 0 0 2px var(--teal, #12c9b3) inset; }
+.pt td.pcl.on { background: var(--bg2-s); }
+.pt td.pcl:hover { background: var(--sel); }
+.pt td.pcl.sel { background: var(--sel); box-shadow: 0 0 0 2px var(--accent) inset; }
 .pbg { position: absolute; inset: 0; display: grid; place-items: center; color: var(--accent); opacity: .4; pointer-events: none; }
 .pbg .ic svg { width: 28px; height: 28px; }
 .ptx { position: relative; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
