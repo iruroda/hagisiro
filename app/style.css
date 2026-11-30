@@ -1487,4 +1487,3 @@ button:disabled { pointer-events: none; }
 /* 관리 창 정렬 드롭다운: 추가 버튼은 왼쪽, 드롭다운은 오른쪽 끝 */
 .sbar { justify-content: space-between; }
 .sbar .srt { margin-left: auto; }
-.dv > .mwrap.nvs, .wv > .mwrap.nvs, .mv > .mwrap.nvs, .progwrap > .mwrap.nvs, .att .mwrap.nvs { scrollbar-gutter: auto !important; } /* 세로로 안 넘칠 땐 세로 스크롤바 자리를 예약하지 않아요: 가로 스크롤바와 표 아래 오른쪽 선이 10px 모자라게 끝나던 문제 */
