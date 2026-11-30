@@ -2431,12 +2431,11 @@
     const fit = () => { if (!w._bg) { for (let p = w.parentElement; p; p = p.parentElement) { const c = getComputedStyle(p).backgroundColor; if (c && c !== 'transparent' && !/rgba?\(.*,\s*0\)$/.test(c)) { w._bg = c; w.style.setProperty('--mwbg', c); break; } } } const pb = parseFloat(getComputedStyle(w).paddingBottom) || 0; w.style.setProperty('--mh', Math.max(0, w.clientHeight - pb) + 'px'); const ov = w.scrollHeight - w.clientHeight; w.classList.toggle('nov', ov > 0 && ov <= 3); if (opt && opt.auto) autoGutter(); end(); }; // 넘치는 게 3px 이하면 스크롤바를 만들지 않아요(표가 거의 딱 맞는데 스크롤이 생기는 것 방지).
     /* 세로 스크롤바: 표(주별은 '전체 학생'으로 늘렸을 때까지 포함)가 들어갈 자리에 다 들어가면 스크롤바도 자리 비움도 없이 끝까지 그리고(fits), 넘칠 때만 처음부터 자리를 비워둬요. 표 크기는 사용 중에 안 바뀌니 한 번 판단해서 넣거나 빼요 */
     const autoGutter = () => {
-      const p = w.parentElement; if (!p || !tbl.offsetHeight) return;
-      const f = w.style.flex, h = w.style.height;
-      w.classList.remove('fits'); const hb = w.offsetHeight - w.clientHeight;
-      w.style.flex = 'none'; w.style.height = (tbl.offsetHeight + (opt.extra || 0) + hb) + 'px'; // 표를 줄어들지 못하게 두고 필요한 높이로 놓았을 때 바깥 칸이 넘치는지로 판단
-      const need = p.scrollHeight - p.clientHeight > 3; // 3px 이하로 넘치는 건 스크롤바를 만들지 않아요(기존 nov 규칙과 같게)
-      w.style.flex = f; w.style.height = h;
+      if (!w.parentElement || !tbl.offsetHeight) return;
+      w.classList.remove('fits'); // 자리 비움 여부와 무관하게 재려고 비운 채로
+      let sp = null; if (opt.extra) { sp = el('div', { style: `height:${opt.extra}px` }); box.append(sp); } // 주별 '전체 학생'으로 늘렸을 때 높이까지 포함
+      const need = w.scrollHeight - w.clientHeight > 3; // 3px 이하는 스크롤바 없음(기존 nov 규칙과 같게)
+      if (sp) sp.remove();
       w.classList.toggle('fits', !need);
     };
     const end = () => {
@@ -2964,16 +2963,17 @@
     /* 세로 스크롤바 자리: 입력란이 '항상 열려 있다'고 쳐도 창 최대 높이 안에 다 들어가는 작은 표면 비우지 않고 끝까지 그리고(fits), 넘칠 때만 처음부터 비워둬요. 입력란 여닫음과 무관하게 정해서 흔들리지 않아요 */
     let panelH = 70;
     function gutterFit() {
-      const w = wrap.querySelector('.mwrap');
-      if (!w || !dlg.isConnected) return;
+      const w = wrap.querySelector('.mwrap'), tb = w && w.querySelector('table');
+      if (!w || !tb || !dlg.isConnected) return;
       const open = edit.offsetHeight > 20; if (open) panelH = edit.offsetHeight;
+      /* 레이아웃이 움직이는 중에 재면 값이 틀려서, 바뀌지 않는 값들로 계산해요: 창이 가질 수 있는 최대 높이(style.css .progdlg의 max-height와 같게) − 표 영역 말고 다른 칸들(제목·위 줄·입력란(열린 것으로 침)·간격·안쪽 여백) */
+      const cs = getComputedStyle(dlg), gap = parseFloat(cs.rowGap) || 0, pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+      const maxH = Math.min(560, 0.92 * (dlg.parentElement ? dlg.parentElement.clientHeight : 560));
+      const kids = [...dlg.children].filter((c) => c !== wrap);
+      const others = kids.reduce((a, c) => a + (c === edit ? panelH : c.offsetHeight), 0) + gap * (dlg.children.length - 1) + pad;
+      const hbar = tb.offsetWidth > w.offsetWidth - 16 ? 16 : 0; // 가로 스크롤바 자리(상태와 무관하게 넉넉히)
+      const need = tb.offsetHeight + hbar - (maxH - others) > 3; // 3px 이하는 스크롤바 없음
       const wasFit = w.classList.contains('fits');
-      w.classList.remove('fits'); // 잰 값이 지금 상태(자리 비움 여부)에 좌우되지 않게, 비운 상태로 잼
-      const wf = w.style.flex, eh = edit.style.height;
-      w.style.flex = 'none'; // 표 영역이 줄어들지 못하게 두고, 창이 최대 높이에 걸려 내용이 넘치는지로 '스크롤이 필요한가'를 판단
-      if (!open) edit.style.height = panelH + 'px'; // 입력란이 닫혀 있어도 열린 것으로 치고 잼 (여닫음에 따라 스크롤바가 생겼다 사라지지 않게)
-      const need = dlg.scrollHeight - dlg.clientHeight > 3;
-      w.style.flex = wf; edit.style.height = eh;
       w.classList.toggle('fits', !need);
       if (!need !== wasFit && w._fit) w._fit();
     }
