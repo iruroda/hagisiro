@@ -2338,7 +2338,7 @@
       if (!c) return;
       setSel(c.dataset.d); setSub('day');
     });
-    frag.append(mkWrap(tbl));
+    frag.append(mkWrap(tbl, { auto: true }));
     S.topSum = el('div', { class: 'msum' }, sumLine(recs));
     return frag;
   }
@@ -2418,17 +2418,27 @@
       if (c) { setSel(c.dataset.d); setSub('day'); }
     });
     if (!students.length) wrap.append(el('div', { class: 'empty mut' }, '기록 없음'));
-    else wrap.append(mkWrap(tbl));
+    else wrap.append(mkWrap(tbl, { auto: true, extra: S.weekAll ? 0 : (cls.students.length - students.length) * 28 }));
 
     S.topSum = el('div', { class: 'msum' }, sumLine(all));
     return wrap;
   }
 
   /* 표 영역: 스크롤바는 틀 바깥(오른쪽)에 두고, 틀(테두리·둥근 모서리)은 스크롤돼도 제자리에 고정 */
-  function mkWrap(tbl) {
+  function mkWrap(tbl, opt) {
     const box = el('div', { class: 'mbox' }, tbl);
     const w = el('div', { class: 'mwrap' }, el('div', { class: 'mfr' }, el('i'), el('b')), box);
-    const fit = () => { if (!w._bg) { for (let p = w.parentElement; p; p = p.parentElement) { const c = getComputedStyle(p).backgroundColor; if (c && c !== 'transparent' && !/rgba?\(.*,\s*0\)$/.test(c)) { w._bg = c; w.style.setProperty('--mwbg', c); break; } } } const pb = parseFloat(getComputedStyle(w).paddingBottom) || 0; w.style.setProperty('--mh', Math.max(0, w.clientHeight - pb) + 'px'); const ov = w.scrollHeight - w.clientHeight; w.classList.toggle('nov', ov > 0 && ov <= 3); end(); }; // 넘치는 게 3px 이하면 스크롤바를 만들지 않아요(표가 거의 딱 맞는데 스크롤이 생기는 것 방지).
+    const fit = () => { if (!w._bg) { for (let p = w.parentElement; p; p = p.parentElement) { const c = getComputedStyle(p).backgroundColor; if (c && c !== 'transparent' && !/rgba?\(.*,\s*0\)$/.test(c)) { w._bg = c; w.style.setProperty('--mwbg', c); break; } } } const pb = parseFloat(getComputedStyle(w).paddingBottom) || 0; w.style.setProperty('--mh', Math.max(0, w.clientHeight - pb) + 'px'); const ov = w.scrollHeight - w.clientHeight; w.classList.toggle('nov', ov > 0 && ov <= 3); if (opt && opt.auto) autoGutter(); end(); }; // 넘치는 게 3px 이하면 스크롤바를 만들지 않아요(표가 거의 딱 맞는데 스크롤이 생기는 것 방지).
+    /* 세로 스크롤바: 표(주별은 '전체 학생'으로 늘렸을 때까지 포함)가 들어갈 자리에 다 들어가면 스크롤바도 자리 비움도 없이 끝까지 그리고(fits), 넘칠 때만 처음부터 자리를 비워둬요. 표 크기는 사용 중에 안 바뀌니 한 번 판단해서 넣거나 빼요 */
+    const autoGutter = () => {
+      const p = w.parentElement; if (!p || !tbl.offsetHeight) return;
+      const f = w.style.flex, h = w.style.height;
+      w.classList.remove('fits'); const hb = w.offsetHeight - w.clientHeight;
+      w.style.flex = 'none'; w.style.height = (tbl.offsetHeight + (opt.extra || 0) + hb) + 'px'; // 표를 줄어들지 못하게 두고 필요한 높이로 놓았을 때 바깥 칸이 넘치는지로 판단
+      const need = p.scrollHeight - p.clientHeight > 1;
+      w.style.flex = f; w.style.height = h;
+      w.classList.toggle('fits', !need);
+    };
     const end = () => {
       w.classList.toggle('atend', w.scrollTop + w.clientHeight >= w.scrollHeight - 3);
       /* 표가 비워둔 스크롤바 자리까지 그려지는 화면(가로 스크롤 끝)에서는 위·아래 틀 선도 거기까지: 실제로 그 자리에 표 칸이 그려져 있는지 재서(가정하지 않고) 결정해요 */
@@ -2577,7 +2587,7 @@
       if (!list.length) addRow(s, null, true);
     });
 
-    wrap.append(mkWrap(el('table', { class: 'mt dt' }, el('thead', {}, head), tbody)));
+    wrap.append(mkWrap(el('table', { class: 'mt dt' }, el('thead', {}, head), tbody), { auto: true }));
     S.topSum = el('div', { class: 'msum' }, sumLine(recs));
     if (last === 0) wrap.append(el('div', { class: 'mut small' }, '수업 없음'));
     return wrap;
