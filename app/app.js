@@ -2438,8 +2438,9 @@
       if (sp) sp.remove();
       w.classList.toggle('fits', !need);
     };
+    const atEnd = () => w.classList.toggle('atend', w.scrollTop + w.clientHeight >= w.scrollHeight - 3);
     const end = () => {
-      w.classList.toggle('atend', w.scrollTop + w.clientHeight >= w.scrollHeight - 3);
+      atEnd();
       /* 표가 비워둔 스크롤바 자리까지 그려지는 화면(가로 스크롤 끝)에서는 위·아래 틀 선도 거기까지: 실제로 그 자리에 표 칸이 그려져 있는지 재서(가정하지 않고) 결정해요 */
       /* 어떤 화면(WebView2 150% 등)에서는 가로로 넘치는 표가 비워둔 세로 스크롤바 자리까지 그려져요. 그런 화면에서만: ① 끝까지 밀었을 때 표 끝이 손잡이 끝(clientWidth+K)에 오게 오른쪽 여백(gx)을 주고 ② 그 자리를 가림막으로 덮어 처음부터 비어 보이게 해요. 끝 위치는 실제로 끝까지 밀어 재고(같은 프레임에 되돌려서 화면엔 안 보임) 0이 될 때까지 조금씩 맞춰요 */
       const K = 3.3; let gx = w._gx || 0, pg = !!w._pg; const gw = w.offsetWidth - w.clientWidth, tb = w.querySelector('table');
@@ -2454,7 +2455,7 @@
       if (w._gx !== gx) { w._gx = gx; w.style.setProperty('--gx', gx + 'px'); }
       if (w._pg !== pg) { w._pg = pg; w.classList.toggle('pg', pg); w.style.setProperty('--gk', pg ? K + 'px' : '0px'); }
     }; // 아래에 더 이어지는 자료가 있으면 틀 아래선을 숨겨서, 잘린 줄이 닫힌 표처럼 보이지 않게
-    w.addEventListener('scroll', end, { passive: true });
+    w.addEventListener('scroll', atEnd, { passive: true }); // 스크롤 중에는 '맨 아래인가'만 갱신(가로 끝 측정은 크기가 바뀔 때만 해서 스크롤이 버벅이지 않게)
     w._fit = fit; // 화면을 옮기는 움직임이 끝나면서 인라인 스타일이 되돌려져 틀 높이(--mh)가 지워지므로, 끝난 뒤 다시 맞춰요
     if (window.ResizeObserver) { const ro = new ResizeObserver(fit); ro.observe(w); ro.observe(box); }
     requestAnimationFrame(() => { fit(); requestAnimationFrame(fit); }); setTimeout(fit, 350); // 크기 변화가 없어 관찰자가 안 울리는 경우(주말 등)에도 틀 높이를 확정
@@ -2966,13 +2967,13 @@
       const w = wrap.querySelector('.mwrap'), tb = w && w.querySelector('table');
       if (!w || !tb || !dlg.isConnected) return;
       const open = edit.offsetHeight > 20; if (open) panelH = edit.offsetHeight;
-      /* 레이아웃이 움직이는 중에 재면 값이 틀려서, 바뀌지 않는 값들로 계산해요: 창이 가질 수 있는 최대 높이(브라우저가 계산한 max-height) − 표 영역 말고 다른 칸들(제목·위 줄·입력란(열린 것으로 침)·간격·안쪽 여백) */
+      /* 레이아웃이 움직이는 중에 재면 값이 틀려서, 바뀌지 않는 값들로 계산해요: 창이 가질 수 있는 최대 높이(style.css .progdlg의 max-height) − 표 영역 말고 다른 칸들(제목·위 줄·입력란(열린 것으로 침)·간격·안쪽 여백) */
       const cs = getComputedStyle(dlg), gap = parseFloat(cs.rowGap) || 0, pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
-      const maxH = Math.min(560, 0.92 * (dlg.parentElement ? dlg.parentElement.clientHeight : 560)); const _mh = maxH; // style.css .progdlg의 max-height(min(560px, 92%))와 같은 식. 퍼센트는 창(#modal) 높이 기준
+      const maxH = Math.min(560, 0.92 * (dlg.parentElement ? dlg.parentElement.clientHeight : 560)); // style.css .progdlg의 max-height(min(560px, 92%))와 같은 식. 퍼센트는 창(#modal) 높이 기준
       const kids = [...dlg.children].filter((c) => c !== wrap);
       const others = kids.reduce((a, c) => a + (c === edit ? panelH : c.offsetHeight), 0) + gap * (dlg.children.length - 1) + pad;
       const hbar = tb.offsetWidth > w.offsetWidth - 16 ? 16 : 0; // 가로 스크롤바 자리(상태와 무관하게 넉넉히)
-      const need = tb.offsetHeight + hbar - (maxH - others) > 3; w._gfd = `v673 maxH ${maxH} others ${others} tbH ${tb.offsetHeight} hbar ${hbar} need ${need} cssMax ${cs.maxHeight} probe ${_mh} panelH ${panelH}`; // 3px 이하는 스크롤바 없음
+      const need = tb.offsetHeight + hbar - (maxH - others) > 3; // 3px 이하는 스크롤바 없음
       const wasFit = w.classList.contains('fits');
       w.classList.toggle('fits', !need);
       if (!need !== wasFit && w._fit) w._fit();
@@ -4209,26 +4210,4 @@
   { const tp = $('#top'); if (tp && window.ResizeObserver) new ResizeObserver((es) => { S.topW = Math.round(es[0].contentRect.width); fitTop(); }).observe(tp); }
   if (document.fonts) document.fonts.ready.then(() => { S.fitSig = null; fitTop(); }); // 글꼴이 늦게 들어와 글자 폭이 바뀌면 한 번 다시 재요
   boot();
-})();
-
-/* 진단 표시: Ctrl+Shift+D 로 켜고 끔. 화면의 표(.mwrap)마다 크기·스크롤바 판정 값을 보여줘서, 사용자 PC에서만 생기는 어긋남을 숫자로 잴 때 써요 (평소엔 안 보임) */
-(() => {
-  let box = null, tm = 0;
-  const f = (n) => Math.round(n * 10) / 10;
-  const draw = () => {
-    if (!box) return;
-    const ws = [...document.querySelectorAll('.mwrap')].filter((w) => w.offsetParent);
-    box.textContent = `dpr ${devicePixelRatio} · win ${innerWidth}x${innerHeight}\n` + ws.map((w) => {
-      const t = w.querySelector('table'), p = w.parentElement, r = w.getBoundingClientRect(), tr = t ? t.getBoundingClientRect() : null;
-      return `${p ? p.className : ''} > ${w.className}\n  wrap cw ${w.clientWidth} ow ${w.offsetWidth} ch ${w.clientHeight} oh ${w.offsetHeight} sw ${w.scrollWidth} sh ${w.scrollHeight} sl ${f(w.scrollLeft)} st ${f(w.scrollTop)}\n  table w ${tr ? f(tr.width) : '-'} h ${tr ? f(tr.height) : '-'} right-wrapLeft ${tr ? f(tr.right - r.left) : '-'}  (wrap cw edge ${w.clientWidth})\n  parent ch ${p ? p.clientHeight : '-'} sh ${p ? p.scrollHeight : '-'}  gx ${w.style.getPropertyValue('--gx') || '-'} gk ${w.style.getPropertyValue('--gk') || '-'}${w._gfd ? '\n  ' + w._gfd : ''}\n  mh ${w.style.getPropertyValue('--mh') || '-'} frameBottom ${(() => { const i = w.querySelector('.mfr > i'); return i ? f(i.getBoundingClientRect().bottom - r.top) + ' bb ' + getComputedStyle(i).borderBottomColor + ' h ' + f(i.getBoundingClientRect().height) : '-'; })()}`;
-    }).join('\n') || '(표 없음)';
-  };
-  document.addEventListener('keydown', (e) => {
-    if (!(e.ctrlKey && e.shiftKey && (e.key === 'D' || e.key === 'd'))) return;
-    e.preventDefault();
-    if (box) { clearInterval(tm); box.remove(); box = null; return; }
-    box = document.createElement('pre');
-    box.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:99999;margin:0;padding:6px 8px;max-width:96vw;max-height:60vh;overflow:auto;font:11px/1.35 ui-monospace,Consolas,monospace;color:#fff;background:rgba(0,0,0,.82);border-radius:6px;pointer-events:none;white-space:pre-wrap';
-    document.body.append(box); draw(); tm = setInterval(draw, 400);
-  });
 })();
