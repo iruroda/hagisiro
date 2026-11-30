@@ -192,7 +192,7 @@ body.widget #main > :not(.cal) { background: var(--wbg); border-radius: 0 0 var(
   body:not(.widget) .cell .tl { overflow: hidden; padding: 0; margin-top: 1px; }
   body:not(.widget) .cell .td { font-size: var(--fs-xs); line-height: 1.35; padding: 0 0 1px; gap: 0; }
   body:not(.widget) .cell .td .bl, body:not(.widget) .cell .td .ddm, body:not(.widget) .cell .td .rpt { display: none; }
-  body:not(.widget) .cell .td .tt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: clip; padding: 0 2px; border-radius: 3px; background: var(--tbg, transparent); }
+  body:not(.widget) .cell .td .tt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: clip; padding: 0 2px; border-radius: var(--r-xs); background: var(--tbg, transparent); }
   body:not(.widget) .cell .td.done .tt { background: transparent; }
   body:not(.widget) .cell .tmore { font-size: var(--fs-2xs); line-height: 1.35; color: var(--mut); padding: 0 2px; }
   body:not(.widget) .seg button { padding: 2px 6px; font-size: var(--fs-xs); }
@@ -213,7 +213,6 @@ body.widget #main > :not(.cal) { background: var(--wbg); border-radius: 0 0 var(
 .dttl { font-size: var(--fs-xl); min-width: 112px; text-align: center; }
 .cnt { font-size: var(--fs-sm); padding: 3px 8px; }
 .cnt.ovr { border-color: var(--accent); color: var(--accent); font-weight: 600; }
-.msum .sep { display: inline-block; width: 1.5px; height: 12px; background: currentColor; opacity: .4; border-radius: 1px; margin: 0 9px; vertical-align: middle; }
 .msum .hint { opacity: .75; font-size: var(--fs-sm); }
 .mt th.go, .mt td.go { cursor: pointer; }
 .mt th.go:hover { color: var(--accent); }
@@ -852,7 +851,7 @@ body.widget #main > .beltclip { background: none; border-radius: 0; }
 #wedit i[data-e="nw"] { --cp: inset(6px 0 0 6px); } #wedit i[data-e="ne"] { --cp: inset(6px 6px 0 0); }
 #wedit i[data-e="sw"] { --cp: inset(0 0 6px 6px); }
 
-#wedit .wdone { transform: translate(-50%, -50%); font-size: var(--fs-xl); padding: 13px 34px; border-radius: 14px; box-shadow: 0 0 0 3px #fff; }
+#wedit .wdone { transform: translate(-50%, -50%); font-size: var(--fs-xl); padding: 13px 34px; border-radius: var(--r-md); box-shadow: 0 0 0 3px #fff; }
 
 /* 상담표 2/2: 날짜가 세로 한 줄(시간표)로 오른쪽으로 쭉 */
 .cform .cgrid { flex-direction: row; align-items: flex-start; gap: 8px; overflow-x: auto; max-height: none; padding-bottom: 8px; }
@@ -1280,7 +1279,7 @@ input[type=date].empty { color: var(--mut); }
 .absw .docchk { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); gap: 6px; padding: 3px 9px; font-size: var(--fs-sm); white-space: nowrap; }
 /* 빗금 위에서도 보이게: 글씨·체크박스에 둥근 흰 테두리 2px */
 .absw .docchk span { text-shadow: 2.0px 0.0px 0 var(--bgc, var(--bg)), 1.88px 0.68px 0 var(--bgc, var(--bg)), 1.53px 1.29px 0 var(--bgc, var(--bg)), 1.0px 1.73px 0 var(--bgc, var(--bg)), 0.35px 1.97px 0 var(--bgc, var(--bg)), -0.35px 1.97px 0 var(--bgc, var(--bg)), -1.0px 1.73px 0 var(--bgc, var(--bg)), -1.53px 1.29px 0 var(--bgc, var(--bg)), -1.88px 0.68px 0 var(--bgc, var(--bg)), -2.0px 0.0px 0 var(--bgc, var(--bg)), -1.88px -0.68px 0 var(--bgc, var(--bg)), -1.53px -1.29px 0 var(--bgc, var(--bg)), -1.0px -1.73px 0 var(--bgc, var(--bg)), -0.35px -1.97px 0 var(--bgc, var(--bg)), 0.35px -1.97px 0 var(--bgc, var(--bg)), 1.0px -1.73px 0 var(--bgc, var(--bg)), 1.53px -1.29px 0 var(--bgc, var(--bg)), 1.88px -0.68px 0 var(--bgc, var(--bg)); }
-.absw .docchk input { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; margin: 0; flex: none; border: 1.5px solid var(--mut); border-radius: 3.5px; background: var(--bgc, var(--bg)) center/10px no-repeat; box-shadow: 0 0 0 2px var(--bgc, var(--bg)); cursor: pointer; }
+.absw .docchk input { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; margin: 0; flex: none; border: 1.5px solid var(--mut); border-radius: var(--r-xs); background: var(--bgc, var(--bg)) center/10px no-repeat; box-shadow: 0 0 0 2px var(--bgc, var(--bg)); cursor: pointer; }
 .absw .docchk input:checked { border-color: var(--accent); background-color: var(--accent); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.8l4.6 4.6L19 7.4'/%3E%3C/svg%3E"); }
 .wi.wdoc { display: flex; align-items: center; gap: 6px; }
 .wi.wdoc .wtx { flex: 1; min-width: 0; }
