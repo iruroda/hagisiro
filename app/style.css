@@ -1481,7 +1481,7 @@ button:disabled { pointer-events: none; }
 /* 로그인 진행 중: 다른 선택지는 숨기고 버튼은 흐리게 */
 
 /* 표 틀의 아래선은 맨 끝까지 내렸거나 자료가 다 보일 때만 (일별·주별·월별 모두 같게, 넘어가는 애니메이션 중에도 안 생기게) */
-.mwrap:not(.atend) > .mfr > i { border-bottom-color: transparent; }
+/* 표 바깥 아래 선은 항상 그려요 (스크롤 위치·칸 선택으로 표 높이가 줄어도 사라지지 않게) */
 .att .mwrap.nov, .progwrap > .mwrap.nov { overflow-y: hidden !important; }
 
 /* 관리 창 정렬 드롭다운: 추가 버튼은 왼쪽, 드롭다운은 오른쪽 끝 */
