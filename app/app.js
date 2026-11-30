@@ -68,7 +68,7 @@
     logout: '<path d="M10 5.5H7a2 2 0 00-2 2v9a2 2 0 002 2h3"/><path d="M14.5 8.5L18 12l-3.5 3.5M18 12H9.5"/>',
     power: '<g transform="translate(12 12) scale(1.087) translate(-12.00 -11.50)" stroke-width="1.978"><path d="M12 3.8v7.2"/><path d="M7.2 6.7a7.2 7.2 0 109.6 0"/></g>',
     minimize: '<rect x="3.5" y="4.5" width="17" height="15" rx="3.2"/><path d="M8 15h8"/>',
-    bell: '<g transform="translate(12 12) scale(1.028) translate(-12.00 -11.15)" stroke-width="2.091"><path d="M12 3a6 6 0 00-6 6v4.2l-1.7 2.2a.9.9 0 00.75 1.4h13.9a.9.9 0 00.75-1.4L18 13.2V9a6 6 0 00-6-6z"/><path d="M8.9 16.8a3.1 2.5 0 006.2 0"/></g>',
+    bell: '<g transform="translate(12 12) scale(1) translate(-12 -11.6)" stroke-width="2.15"><path d="M12 3a6 6 0 00-6 6v4.2l-1.7 2.2a.9.9 0 00.75 1.4h13.9a.9.9 0 00.75-1.4L18 13.2V9a6 6 0 00-6-6z"/><path d="M8.2 16.8a3.8 3.2 0 007.6 0"/></g>',
     school: '<g transform="translate(12 12) scale(0.929) translate(-12.00 -11.25)" stroke-width="2.315"><path d="M10.5 11V2l7.4 3.1-7.4 3.1"/><rect x="3.5" y="11" width="17" height="9.5" rx="2.2"/><path d="M10 20.5v-5.5h4v5.5"/></g>',
     userplus: '<g transform="translate(12 12) scale(0.951) translate(-12.75 -12.25)" stroke-width="2.260"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c0-3.7 2.8-5.8 6.5-5.8s6.5 2.1 6.5 5.8M19 8v6M16 11h6"/></g>',
     utensils: '<g transform="translate(12 12) scale(1.011) translate(-10.50 -12.00)" stroke-width="2.126"><path d="M7 3v8M4 3v5a3 3 0 006 0V3M7 11v10M17 21V3c-2.5 1.5-3.5 4.5-3.5 8H17"/></g>',
