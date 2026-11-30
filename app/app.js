@@ -2432,8 +2432,9 @@
     const end = () => {
       w.classList.toggle('atend', w.scrollTop + w.clientHeight >= w.scrollHeight - 3);
       /* 표가 비워둔 스크롤바 자리까지 그려지는 화면(가로 스크롤 끝)에서는 위·아래 틀 선도 거기까지: 실제로 그 자리에 표 칸이 그려져 있는지 재서(가정하지 않고) 결정해요 */
-      let gx = 0; const gw = w.offsetWidth - w.clientWidth;
-      if (gw > 2 && w.scrollWidth > w.clientWidth + 1) {
+      let gx = w._gx || 0; const gw = w.offsetWidth - w.clientWidth;
+      if (gw <= 2 || w.scrollWidth - gx <= w.clientWidth + 1) gx = 0; // 가로로 안 넘치면 여백 없음
+      else if (!gx) { // 표 칸이 비워둔 자리에 실제로 그려지는지 재서 그때만 그 폭만큼 오른쪽 여백을 줘요(한번 정하면 유지: 여백을 주면 다시 재도 안 그려져서 깜빡이는 것 방지)
         const r = w.getBoundingClientRect(), e = document.elementFromPoint(r.right - gw / 2, r.top + Math.min(24, r.height / 2));
         if (e && e !== w && w.contains(e) && e.closest('table')) gx = gw;
       }
