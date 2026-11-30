@@ -218,10 +218,11 @@ fn sync_tray(app: &AppHandle) {
         let _ = t.1.set_enabled(open);
     }
 }
-/* 메뉴 아이콘: 앱 안 메뉴와 같은 모양. 화면 배율에 맞는 크기(20~40px)와 밝은/어두운 메뉴 색에 맞는 아이콘을 골라요 */
+/* 메뉴 아이콘: 앱 안 메뉴와 같은 모양. 화면 배율에 맞는 크기(16~40px)와 밝은/어두운 메뉴 색에 맞는 아이콘을 골라요 */
 macro_rules! menu_icon {
     ($name:literal, $dark:expr, $size:expr) => {{
         let (l, d): (&'static [u8], &'static [u8]) = match $size {
+            16 => (&include_bytes!(concat!("../icons/menu/", $name, "-l-16.png"))[..], &include_bytes!(concat!("../icons/menu/", $name, "-d-16.png"))[..]),
             20 => (&include_bytes!(concat!("../icons/menu/", $name, "-l-20.png"))[..], &include_bytes!(concat!("../icons/menu/", $name, "-d-20.png"))[..]),
             24 => (&include_bytes!(concat!("../icons/menu/", $name, "-l-24.png"))[..], &include_bytes!(concat!("../icons/menu/", $name, "-d-24.png"))[..]),
             28 => (&include_bytes!(concat!("../icons/menu/", $name, "-l-28.png"))[..], &include_bytes!(concat!("../icons/menu/", $name, "-d-28.png"))[..]),
@@ -236,8 +237,8 @@ fn menu(app: &AppHandle) -> tauri::Result<(Menu<Wry>, IconMenuItem<Wry>, IconMen
     let (scale, dark) = app.get_webview_window("main")
         .map(|w| (w.scale_factor().unwrap_or(1.0), matches!(w.theme(), Ok(tauri::Theme::Dark))))
         .unwrap_or((1.0, false));
-    let want = (20.0 * scale).round() as u32;
-    let size = [20u32, 24, 28, 32, 40].into_iter().min_by_key(|s| s.abs_diff(want)).unwrap_or(20);
+    let want = (16.0 * scale).round() as u32; // Windows 메뉴는 아이콘 칸을 16px×배율로 그려요 (100%=16, 125%=20, 150%=24, 200%=32)
+    let size = [16u32, 20, 24, 28, 32, 40].into_iter().min_by_key(|s| s.abs_diff(want)).unwrap_or(20);
     let vis = win_open(app); // 이미 보이면 열기는, 숨겨져 있으면 숨기기는 회색(누를 수 없게)
     let o = IconMenuItem::with_id(app, "open", "열기", !vis, menu_icon!("open", dark, size), None::<&str>)?;
     let h = IconMenuItem::with_id(app, "hide", "숨기기", vis, menu_icon!("hide", dark, size), None::<&str>)?;
