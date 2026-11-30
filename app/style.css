@@ -51,7 +51,7 @@ input[type=text]:focus, textarea:focus, select:focus { border-color: var(--accen
 .ttl { font-weight: 700; font-size: var(--fs-xl); min-width: 112px; text-align: center; }
 .tabs { display: flex; gap: 2px; background: var(--bg2); padding: 2px; border-radius: var(--r-md); margin-left: 6px; }
 .tab { padding: 3px 12px; border-radius: var(--r-sm); color: var(--mut); font-size: var(--fs-md); }
-.tab.on { background: var(--bg); color: var(--text); box-shadow: 0 0 0 1px var(--line); font-weight: 600; }
+.tab.on { background: var(--bg); color: var(--text); font-weight: 600; }
 .right { margin-left: auto; display: flex; gap: 6px; align-items: center; }
 .menu { position: absolute; top: 42px; right: 10px; z-index: 20; min-width: 220px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: 0 8px 24px rgba(0,0,0,.25); padding: 4px; max-height: calc(100vh - 52px); overflow-y: auto; overscroll-behavior: contain; }
 .mh { padding: 8px 10px; font-size: var(--fs-sm); color: var(--mut); }
@@ -79,7 +79,7 @@ input[type=text]:focus, textarea:focus, select:focus { border-color: var(--accen
 .cell.hol .dn { color: var(--sun); }
 .seg { gap: 2px; }
 .seg button { padding: 2px 9px; border-radius: var(--r-sm); font-size: var(--fs-sm); color: var(--mut); }
-.seg button.on { background: var(--bg); color: var(--text); box-shadow: 0 0 0 1px var(--line); font-weight: 600; }
+.seg button.on { background: var(--bg); color: var(--text); font-weight: 600; }
 .pfdlg { gap: 8px; }
 
 .pfr { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: var(--fs-md); min-height: 30px; }
@@ -207,7 +207,7 @@ body.widget #main > :not(.cal) { background: var(--wbg); border-radius: 0 0 var(
 /* ===== 출결: 일별 / 월별 ===== */
 .seg { display: inline-flex; background: var(--bg2); padding: 2px; border-radius: var(--r-md); }
 .sg-b { padding: 3px 12px; border-radius: var(--r-sm); color: var(--mut); font-size: var(--fs-md); }
-.sg-b.on { background: var(--bg); color: var(--text); box-shadow: 0 0 0 1px var(--line); font-weight: 600; }
+.sg-b.on { background: var(--bg); color: var(--text); font-weight: 600; }
 .dv, .mv { display: flex; flex-direction: column; gap: 10px; }
 .dhead { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .dttl { font-size: var(--fs-xl); min-width: 112px; text-align: center; }
@@ -600,7 +600,7 @@ body { -webkit-tap-highlight-color: transparent; font-variant-numeric: tabular-n
 /* 토글 알약: 글씨는 앞, 알약만 뒤에서 움직임 */
 .tabs, .seg { position: relative; }
 .tabs > .tab, .seg > button { position: relative; z-index: 1; }
-.pill { position: absolute; z-index: 0; background: var(--bg); box-shadow: 0 0 0 1px var(--line); border-radius: var(--r-sm); pointer-events: none; }
+.pill { position: absolute; z-index: 0; background: var(--bg); border-radius: var(--r-sm); pointer-events: none; }
 .has-pill > .on { background: none !important; box-shadow: none !important; }
 body.widget #main > .login { border-radius: var(--r); }
 .msum .sc { color: var(--tc); font-weight: 600; }
