@@ -1563,7 +1563,10 @@
   addEventListener('resize', () => { if (isMobile()) requestAnimationFrame(fitCellsMobile); });
 
   /* ---------- 캘린더 칸의 할 일 한 줄: 불릿 + 글자 ---------- */
-  const colorVars = (t) => (t.fg ? `--tfg:${t.fg};` : '') + (t.bg ? `--tbg:${t.bg};` : '');
+  /* 예전에 저장된 비슷한 색은 지금 팔레트 색으로 보여요 */
+  const LEGCOL = { '#2e9e5b': '#16a34a', '#0e9aa7': '#12c9b3', '#d6409f': '#ec4899', 'rgba(46,158,91,.26)': 'rgba(22,163,74,.26)', 'rgba(14,154,167,.26)': 'rgba(18,201,179,.26)', 'rgba(214,64,159,.24)': 'rgba(236,72,153,.24)' };
+  const lgc = (v) => LEGCOL[v] || v;
+  const colorVars = (t) => (t.fg ? `--tfg:${lgc(t.fg)};` : '') + (t.bg ? `--tbg:${lgc(t.bg)};` : '');
   const blSpan = (k) => { const b = el('span', { class: 'bl' }); setBullet(b, k); return b; };
   function todoRow(t) {
     return el('div', { class: 'td' + (t.done ? ' done' : '') + (t.rid ? ' rep' : ''), 'data-id': t.id, 'data-sz': t.sz || null, style: colorVars(t) || null },
@@ -1574,15 +1577,15 @@
   }
 
   /* ---------- 글자색 · 배경색 팔레트 ---------- */
-  const FG = [['', '기본'], ['#e5484d', '빨강'], ['#d98a00', '주황'], ['#2e9e5b', '초록'], ['#0e9aa7', '청록'], ['#2f6df6', '파랑'], ['#d6409f', '보라'], ['#8b9098', '회색']];
-  const BGC = [['', '없음'], ['rgba(229,72,77,.24)', '빨강'], ['rgba(217,138,0,.28)', '주황'], ['rgba(46,158,91,.26)', '초록'], ['rgba(14,154,167,.26)', '청록'], ['rgba(47,109,246,.26)', '파랑'], ['rgba(214,64,159,.24)', '보라'], ['rgba(139,144,152,.28)', '회색']];
+  const FG = [['', '기본'], ['#e5484d', '빨강'], ['#d98a00', '주황'], ['#16a34a', '초록'], ['#12c9b3', '청록'], ['#2f6df6', '파랑'], ['#ec4899', '보라'], ['#8b9098', '회색']];
+  const BGC = [['', '없음'], ['rgba(229,72,77,.24)', '빨강'], ['rgba(217,138,0,.28)', '주황'], ['rgba(22,163,74,.26)', '초록'], ['rgba(18,201,179,.26)', '청록'], ['rgba(47,109,246,.26)', '파랑'], ['rgba(236,72,153,.24)', '보라'], ['rgba(139,144,152,.28)', '회색']];
   const SIZES = [['xs', '아주 작게'], ['s', '작게'], ['m', '보통'], ['l', '크게'], ['xl', '아주 크게']];
   function swatches(onPick, cur) {
     const wrap = el('div', { class: 'sw' });
     const row = (label, key, list) => {
       const r = el('div', { class: 'swr' }, el('span', { class: 'swl' }, label));
       list.forEach(([val, name]) => {
-        const b = el('button', { type: 'button', class: 'swb' + (key === 'bg' ? ' sq' : '') + (val ? '' : ' none') + ((cur && (cur[key] || '') === val) ? ' on' : ''), 'aria-label': `${label} ${name}`, style: val ? `background:${val}` : null });
+        const b = el('button', { type: 'button', class: 'swb' + (key === 'bg' ? ' sq' : '') + (val ? '' : ' none') + ((cur && lgc(cur[key] || '') === val) ? ' on' : ''), 'aria-label': `${label} ${name}`, style: val ? `background:${val}` : null });
         b.addEventListener('click', (e) => {
           e.stopPropagation();
           r.querySelectorAll('.swb').forEach((x) => x.classList.remove('on')); b.classList.add('on');
@@ -1833,7 +1836,7 @@
       if (row._dd) row._dd.hidden = !it.dday;
       if (row._al) { row._al.hidden = !it.al; row._al.title = '알림 ' + (it.al || ''); }
       if (row._bl && (row._bl.dataset.raw !== (it.bl || '') || !row._bl.firstChild)) setBullet(row._bl, it.bl);
-      ['fg', 'bg'].forEach((k) => { if (it[k]) row.style.setProperty('--t' + k, it[k]); else row.style.removeProperty('--t' + k); });
+      ['fg', 'bg'].forEach((k) => { if (it[k]) row.style.setProperty('--t' + k, lgc(it[k])); else row.style.removeProperty('--t' + k); });
     };
     const clearPicks = () => rows().forEach((r) => r.classList.remove('picked'));
     // 선택한 줄이 있으면 그 줄들, 없으면 커서가 있는 줄
