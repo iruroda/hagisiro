@@ -1034,6 +1034,7 @@
     if (wapi && wapi.hide) m.append(item('숨기기', () => wapi.hide(), 'minimize'));
     if (wapi && wapi.quit) m.append(item('종료', () => wapi.quit(), 'power'));
     $('#app').append(m);
+    if (m.scrollHeight > m.clientHeight) m.classList.add('scr'); // 스크롤이 생기면 오른쪽 여백 자리에 스크롤이 오게
     setTimeout(() => document.addEventListener('click', onDocClick, true), 0);
   }
   /* ---------- 할 일 검색 ---------- */

@@ -1468,6 +1468,7 @@ button:disabled { pointer-events: none; }
 
 /* 메뉴 스크롤바: 굵기는 다른 스크롤바와 같게 두고, 위·아래만 둥근 모서리에서 띄우기 */
 .menu::-webkit-scrollbar-track:vertical { margin: 8px 0; }
+.menu.scr { padding-right: 0; } .menu.scr .msep { margin-right: 0; } /* 스크롤바가 오른쪽 여백(구분선~메뉴 끝) 자리를 차지 */
 
 /* 날짜 팝업: 스크롤바가 없을 때 오른쪽에 빈 자리가 남아 선택 박스 좌우 여백이 달라지던 것 */
 #sheet .panel .sbody { scrollbar-gutter: auto; }
