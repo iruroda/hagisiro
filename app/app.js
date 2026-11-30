@@ -4210,3 +4210,25 @@
   if (document.fonts) document.fonts.ready.then(() => { S.fitSig = null; fitTop(); }); // 글꼴이 늦게 들어와 글자 폭이 바뀌면 한 번 다시 재요
   boot();
 })();
+
+/* 진단 표시: Ctrl+Shift+D 로 켜고 끔. 화면의 표(.mwrap)마다 크기·스크롤바 판정 값을 보여줘서, 사용자 PC에서만 생기는 어긋남을 숫자로 잴 때 써요 (평소엔 안 보임) */
+(() => {
+  let box = null, tm = 0;
+  const f = (n) => Math.round(n * 10) / 10;
+  const draw = () => {
+    if (!box) return;
+    const ws = [...document.querySelectorAll('.mwrap')].filter((w) => w.offsetParent);
+    box.textContent = `dpr ${devicePixelRatio} · win ${innerWidth}x${innerHeight}\n` + ws.map((w) => {
+      const t = w.querySelector('table'), p = w.parentElement, r = w.getBoundingClientRect(), tr = t ? t.getBoundingClientRect() : null;
+      return `${p ? p.className : ''} > ${w.className}\n  wrap cw ${w.clientWidth} ow ${w.offsetWidth} ch ${w.clientHeight} oh ${w.offsetHeight} sw ${w.scrollWidth} sh ${w.scrollHeight} sl ${f(w.scrollLeft)} st ${f(w.scrollTop)}\n  table w ${tr ? f(tr.width) : '-'} h ${tr ? f(tr.height) : '-'} right-wrapLeft ${tr ? f(tr.right - r.left) : '-'}  (wrap cw edge ${w.clientWidth})\n  parent ch ${p ? p.clientHeight : '-'} sh ${p ? p.scrollHeight : '-'}  gx ${w.style.getPropertyValue('--gx') || '-'} gk ${w.style.getPropertyValue('--gk') || '-'}`;
+    }).join('\n') || '(표 없음)';
+  };
+  document.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey && e.shiftKey && (e.key === 'D' || e.key === 'd'))) return;
+    e.preventDefault();
+    if (box) { clearInterval(tm); box.remove(); box = null; return; }
+    box = document.createElement('pre');
+    box.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:99999;margin:0;padding:6px 8px;max-width:96vw;max-height:60vh;overflow:auto;font:11px/1.35 ui-monospace,Consolas,monospace;color:#fff;background:rgba(0,0,0,.82);border-radius:6px;pointer-events:none;white-space:pre-wrap';
+    document.body.append(box); draw(); tm = setInterval(draw, 400);
+  });
+})();
