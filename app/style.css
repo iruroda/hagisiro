@@ -1491,4 +1491,4 @@ button:disabled { pointer-events: none; }
 /* 관리 창 정렬 드롭다운: 추가 버튼은 왼쪽, 드롭다운은 오른쪽 끝 */
 .sbar { justify-content: space-between; }
 .sbar .srt { margin-left: auto; }
-.dlg.sizing .mwrap { overflow: hidden !important; } /* 팝업 높이가 움직이는 동안은 표에 스크롤바가 생기지 않게(자리 비움 설정은 그대로라 폭은 안 흔들려요) */
+:is(.dlg, #sheet .panel).sizing :is(.mwrap, .dtw, .dtxt, .dimg, .dbody, .rbody, .pbody, .schres, .meals, .mealwrap, .clist, .cform, .cdet, .cgrid, .cdlist, .srl, .sbody, textarea) { overflow: hidden !important; } /* 팝업 높이가 움직이는 동안은 표에 스크롤바가 생기지 않게(자리 비움 설정은 그대로라 폭은 안 흔들려요) */
