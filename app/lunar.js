@@ -76,11 +76,11 @@
     lcache.set(key, out);
     return out;
   }
-  /** 칸에 쓸 짧은 표기: 매달 1일은 "음9.1"(윤달은 "윤9.1"), 나머지는 "9.22" */
+  /** 칸에 쓸 짧은 표기: 매달 1일은 "9.1"(윤달은 "윤9.1"), 나머지는 "9.22" */
   function lunarLabel(date) {
     const l = lunarOf(date);
     if (!l) return '';
-    if (l.d === 1) return (l.leap ? '윤' : '음') + l.m + '.1';
+    if (l.d === 1) return (l.leap ? '윤' : '') + l.m + '.1';
     return l.m + '.' + l.d;
   }
 

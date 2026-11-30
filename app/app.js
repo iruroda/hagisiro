@@ -14,7 +14,7 @@
     const parts = TYPES.map((t) => [t, recs.filter((a) => a.type === t).length]).filter((x) => x[1]);
     if (!parts.length) return '기록 없음';
     const out = [];
-    const nodoc = recs.filter((a) => a.type === '결석' && !a.doc).length; // 결석은 서류를 받아요
+    const nodoc = recs.filter((a) => needDoc(a) && !a.doc).length; // 결석은 서류를 받아요(미인정결석은 제외)
     parts.forEach((x, i) => {
       if (i) out.push(' · ');
       out.push(el('span', { class: 'sc t-' + x[0] }, `${x[0]} ${x[1]}`));
@@ -573,7 +573,7 @@
       an3 = node.animate(dir > 0
         ? [{ clipPath: `inset(0 ${100 - D}% 0 0)` }, { clipPath: 'inset(0 100% 0 0)' }]
         : [{ clipPath: `inset(0 0 0 ${100 - D}%)` }, { clipPath: 'inset(0 0 0 100%)' }], fo);
-      done = () => { flatOff(); t.classList.remove('tflat'); t.style.cssText = saved; if (clip.isConnected) clip.replaceWith(t); };
+      done = () => { flatOff(); t.classList.remove('tflat'); t.style.cssText = saved; if (clip.isConnected) clip.replaceWith(t); if (t._fit) t._fit(); };
     }
     const el0 = performance.now() - snap.t0;
     if (el0 > 0) { an.currentTime = el0; if (an2) an2.currentTime = el0; if (an3) an3.currentTime = el0; }
@@ -949,6 +949,7 @@
       i.addEventListener('keydown', (e) => { if (e.key === 'Enter') finish(true); else if (e.key === 'Escape') { if (dd) closeDD(); else close(); } else if (e.key === 'ArrowDown' && !dd) show(); e.stopPropagation(); });
       i.addEventListener('focus', () => { i.select(); });
       i.addEventListener('click', () => { if (!dd || !i.parentElement.contains(dd)) show(); });
+      i.parentElement.addEventListener('click', (e) => { if (e.target === i.parentElement) { i.focus(); if (!dd || !i.parentElement.contains(dd)) show(); } }); // 화살표(∨) 자리를 눌러도 목록이 열려요
     });
     go.addEventListener('click', () => finish(true));
     document.body.append(pop);
@@ -2332,7 +2333,8 @@
   }
 
 
-  /* 결석 서류 제출 확인 (일별·주별 공용, 눌러서 바로 저장) */
+  /* 결석 서류 제출 확인 (일별·주별 공용, 눌러서 바로 저장) — 미인정결석은 받을 서류가 없어요 */
+  function needDoc(rec) { return !!rec && rec.type === '결석' && rec.cat !== '미인정'; }
   function docChk(rec, mode) {
     const cb = el('input', { type: 'checkbox', checked: !!rec.doc, 'aria-label': '서류 제출 확인' });
     cb.addEventListener('change', () => {
@@ -2391,8 +2393,8 @@
             el('div', { class: 'wkd' }, kindLabel(a)),
             el('div', { class: 'wg' }, recLabel(a)),
             a.reason ? el('div', { class: 'wr2 mut' }, a.reason) : null);
-          td.append(el('div', { class: 'wi t-' + a.type + (a.type === '결석' ? ' wdoc' : '') }, txt,
-            a.type === '결석' ? docChk(a, 'nolabel') : null));
+          td.append(el('div', { class: 'wi t-' + a.type + (needDoc(a) ? ' wdoc' : '') }, txt,
+            needDoc(a) ? docChk(a, 'nolabel') : null));
         });
         tr.append(td);
       });
@@ -2418,6 +2420,7 @@
     const fit = () => { const pb = parseFloat(getComputedStyle(w).paddingBottom) || 0; w.style.setProperty('--mh', Math.max(0, w.clientHeight - pb) + 'px'); end(); };
     const end = () => w.classList.toggle('atend', w.scrollTop + w.clientHeight >= w.scrollHeight - 1); // 아래에 더 이어지는 자료가 있으면 틀 아래선을 숨겨서, 잘린 줄이 닫힌 표처럼 보이지 않게
     w.addEventListener('scroll', end, { passive: true });
+    w._fit = fit; // 화면을 옮기는 움직임이 끝나면서 인라인 스타일이 되돌려져 틀 높이(--mh)가 지워지므로, 끝난 뒤 다시 맞춰요
     if (window.ResizeObserver) { const ro = new ResizeObserver(fit); ro.observe(w); ro.observe(box); }
     requestAnimationFrame(() => { fit(); requestAnimationFrame(fit); }); setTimeout(fit, 350); // 크기 변화가 없어 관찰자가 안 울리는 경우(주말 등)에도 틀 높이를 확정
     return w;
@@ -2523,7 +2526,7 @@
       cells.push(el('td', { class: 'kc' }, ksel));
       if (rec && rec.type === '결석') { // 결석은 조회~종례가 전부 빗금(건드릴 수 없음) + 가운데에 서류 제출 확인
         cells.push(el('td', { class: 'slc absc', colspan: slotN },
-          el('div', { class: 'absw' }, Array.from({ length: slotN }, () => el('span', { class: 'sl t-결석' }, icon('slash'))), docChk(rec))));
+          el('div', { class: 'absw' }, Array.from({ length: slotN }, () => el('span', { class: 'sl t-결석' }, icon('slash'))), needDoc(rec) ? docChk(rec) : null)));
         const rin = el('input', { type: 'text', class: 'rin', value: rec.reason || '', 'aria-label': `${s.name} 사유`, spellcheck: 'false' });
         rin.addEventListener('change', () => Data.put('att', { ...rec, reason: rin.value.trim() }));
         rin.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) rin.blur(); });
@@ -2917,7 +2920,7 @@
         return tr;
       });
       const tbl = el('table', { class: 'mt pt', style: `width:${148 + 112 * days.length}px;min-width:100%` }, el('thead', {}, weekRow(), dateRow(true)), el('tbody', {}, body));
-      wrap.replaceChildren(el('div', { class: 'pmw' }, tbl));
+      wrap.replaceChildren(mkWrap(tbl));
       drawEdit();
     }
     m.replaceChildren(el('div', { class: 'back', onclick: close }), dlg);
@@ -3193,8 +3196,8 @@
       cal: () => [
           el('div', { class: 'pfs' }, '날짜에 함께 표시'),
           tog('hol', '공휴일', '', 'ghol'),
-          tog('lunar', '음력 날짜'),
-          tog('lunar15', '음력 날짜(1·15일)', '', '', PF.lunar),
+          tog('lunar', '음력 날짜', '', 'render', false, false, 'lunar15'),
+          tog('lunar15', '음력 날짜(1·15일)', '', 'render', false, false, 'lunar'),
           tog('terms', '24절기'),
           el('div', { class: 'pfs' }, '미니 버튼'),
           tog('ab', '출결', '', 'render'),

@@ -645,7 +645,8 @@ body.widget .cal.hasdd .cell { border-radius: 0 !important; }
 .pdots { flex-wrap: wrap; justify-content: flex-end; gap: 6px; } .pfdlg .szseg { flex-wrap: wrap; }
 
 .ttf { position: relative; }
-.ttf::after { content: ""; position: absolute; right: 7px; top: 50%; width: 5px; height: 5px; margin-top: -4px; border-right: 1.8px solid var(--mut); border-bottom: 1.8px solid var(--mut); transform: rotate(45deg); pointer-events: none; }
+.ttf::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 18px; background: none; cursor: pointer; }
+.ttf::before { content: ""; position: absolute; right: 7px; top: 50%; width: 5px; height: 5px; margin-top: -4px; pointer-events: none; border-right: 1.8px solid var(--mut); border-bottom: 1.8px solid var(--mut); transform: rotate(45deg); }
 .ttpop .ttin { padding-right: 18px; }
 .ttdd { position: absolute; left: 0; top: calc(100% + 4px); min-width: 100%; max-height: 190px; overflow-y: auto; scrollbar-gutter: stable; z-index: 2; background: var(--bg-s); border: 1px solid var(--line); border-radius: var(--r); box-shadow: 0 8px 24px rgba(0,0,0,.25); padding: 4px; display: flex; flex-direction: column; gap: 1px; }
 .ttdo { padding: 4px 8px; border-radius: var(--r-sm); font-size: var(--fs-md); font-variant-numeric: tabular-nums; text-align: left; white-space: nowrap; }
@@ -656,20 +657,20 @@ body.widget .cal.hasdd .cell { border-radius: 0 !important; }
 /* 출결: 위쪽(학급 줄·입력란·날짜 줄)은 고정, 아래 표 영역만 스크롤 */
 .att { overflow: hidden; }
 .att > .dv, .att > .wv, .att > .mv { flex: 1 1 auto; min-height: 0; }
-.dv > .mwrap, .wv > .mwrap, .mv > .mwrap { flex: 0 1 auto; overflow: auto !important; padding-bottom: 0 !important; }
+.dv > .mwrap, .wv > .mwrap, .mv > .mwrap, .progwrap > .mwrap { flex: 0 1 auto; overflow: auto !important; padding-bottom: 0 !important; }
 .mt thead th { position: sticky; top: 0; z-index: 4; }
 .mt thead th.c1, .mt thead th.c2 { z-index: 6; }
 .mt thead th, .mt thead th.c1, .mt thead th.c2 { background: var(--bg2-s); }
 .mt tbody .c1, .mt tbody .c2 { background: var(--bg-s); }
 
 /* 출결 표 틀: 테두리·모서리는 고정, 스크롤바는 틀 바깥으로 간격을 두고 위아래 끝까지 */
-.dv > .mwrap, .wv > .mwrap, .mv > .mwrap { position: relative; }
+.dv > .mwrap, .wv > .mwrap, .mv > .mwrap, .progwrap > .mwrap { position: relative; }
 .mfr { position: sticky; top: 0; left: 0; width: 100%; height: 0; z-index: 8; pointer-events: none; }
 .mfr > i { position: absolute; top: 0; left: 0; right: 0; height: var(--mh, 0); box-sizing: border-box; border: 1px solid var(--line); }
 .mt thead th:first-child, .mt thead th:last-child { border-radius: 0; }
-.dv > .mwrap::-webkit-scrollbar, .pmw::-webkit-scrollbar, .wv > .mwrap::-webkit-scrollbar, .mv > .mwrap::-webkit-scrollbar { width: 16px; height: 16px; }
-.dv > .mwrap::-webkit-scrollbar-track:vertical, .pmw::-webkit-scrollbar-track:vertical, .wv > .mwrap::-webkit-scrollbar-track:vertical, .mv > .mwrap::-webkit-scrollbar-track:vertical { margin: 0; }
-.dv > .mwrap::-webkit-scrollbar-thumb:vertical, .pmw::-webkit-scrollbar-thumb:vertical, .wv > .mwrap::-webkit-scrollbar-thumb:vertical, .mv > .mwrap::-webkit-scrollbar-thumb:vertical { border-width: 4px; border-radius: 99px; }
+.dv > .mwrap::-webkit-scrollbar, .progwrap > .mwrap::-webkit-scrollbar, .wv > .mwrap::-webkit-scrollbar, .mv > .mwrap::-webkit-scrollbar { width: 16px; height: 16px; }
+.dv > .mwrap::-webkit-scrollbar-track:vertical, .progwrap > .mwrap::-webkit-scrollbar-track:vertical, .wv > .mwrap::-webkit-scrollbar-track:vertical, .mv > .mwrap::-webkit-scrollbar-track:vertical { margin: 0; }
+.dv > .mwrap::-webkit-scrollbar-thumb:vertical, .progwrap > .mwrap::-webkit-scrollbar-thumb:vertical, .wv > .mwrap::-webkit-scrollbar-thumb:vertical, .mv > .mwrap::-webkit-scrollbar-thumb:vertical { border-width: 4px; border-radius: 99px; }
 
 /* D-day 관리 목록: 행 전체를 눌러 이동, 오른쪽 X로 끄기 */
 .srow .sgo { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; text-align: left; }
@@ -811,7 +812,7 @@ body.widget :is(#modal, #sheet, .askw) > .back { inset: 3px; border-radius: var(
 
 /* 출결 표: 모서리 둥글리지 않은 직사각형 */
 .mfr > i { border-radius: 0; }
-.dv > .mwrap, .wv > .mwrap, .mv > .mwrap { min-height: 0; scrollbar-gutter: stable; border-radius: 0; }
+.dv > .mwrap, .wv > .mwrap, .mv > .mwrap, .progwrap > .mwrap { min-height: 0; scrollbar-gutter: stable; border-radius: 0; }
 
 /* 위젯(투명 창): 창 전체를 덮는 어두운 막은 페이드 없이 바로 — 전체 화면 합성이 매 프레임 다시 그려지며 메인이 깜빡이는 걸 방지 */
 body.widget #sheet .back { animation: none !important; }
@@ -819,8 +820,8 @@ body.widget #sheet .back { animation: none !important; }
 #wedit .wdone { position: absolute; left: 50%; top: 50%; }
 
 /* 출결 표 가로 스크롤바: 세로와 같게 — 양끝까지 꽉 차고, 표와 간격을 둠 */
-.dv > .mwrap::-webkit-scrollbar-track:horizontal, .pmw::-webkit-scrollbar-track:horizontal, .wv > .mwrap::-webkit-scrollbar-track:horizontal, .mv > .mwrap::-webkit-scrollbar-track:horizontal { margin: 0; }
-.dv > .mwrap::-webkit-scrollbar-thumb:horizontal, .pmw::-webkit-scrollbar-thumb:horizontal, .wv > .mwrap::-webkit-scrollbar-thumb:horizontal, .mv > .mwrap::-webkit-scrollbar-thumb:horizontal { border-width: 4px; border-radius: 99px; }
+.dv > .mwrap::-webkit-scrollbar-track:horizontal, .progwrap > .mwrap::-webkit-scrollbar-track:horizontal, .wv > .mwrap::-webkit-scrollbar-track:horizontal, .mv > .mwrap::-webkit-scrollbar-track:horizontal { margin: 0; }
+.dv > .mwrap::-webkit-scrollbar-thumb:horizontal, .progwrap > .mwrap::-webkit-scrollbar-thumb:horizontal, .wv > .mwrap::-webkit-scrollbar-thumb:horizontal, .mv > .mwrap::-webkit-scrollbar-thumb:horizontal { border-width: 4px; border-radius: 99px; }
 
 /* 날짜 줄·통계·맨 위 제목: 페이지 넘김 없이 사르륵 */
 @keyframes hfadein { from { opacity: .4; } to { opacity: 1; } }
@@ -965,9 +966,9 @@ body.widget .cell { padding-top: 5px; }
 .ib.ph { visibility: hidden; pointer-events: none; }
 
 /* 스크롤바 썸: 알약 모양이면서 트랙 끝까지 닿게 (테두리로 줄이던 방식은 끝에서 안쪽으로 떨어져 보임) */
-::-webkit-scrollbar-thumb, .dv > .mwrap::-webkit-scrollbar-thumb, .pmw::-webkit-scrollbar-thumb, .wv > .mwrap::-webkit-scrollbar-thumb, .mv > .mwrap::-webkit-scrollbar-thumb, textarea::-webkit-scrollbar-thumb { --c: color-mix(in srgb, var(--mut) 42%, var(--bg-s)); border: 0; border-radius: 0; background-color: transparent; background-clip: border-box; }
+::-webkit-scrollbar-thumb, .dv > .mwrap::-webkit-scrollbar-thumb, .progwrap > .mwrap::-webkit-scrollbar-thumb, .wv > .mwrap::-webkit-scrollbar-thumb, .mv > .mwrap::-webkit-scrollbar-thumb, textarea::-webkit-scrollbar-thumb { --c: color-mix(in srgb, var(--mut) 42%, var(--bg-s)); border: 0; border-radius: 0; background-color: transparent; background-clip: border-box; }
 ::-webkit-scrollbar-thumb:hover { --c: color-mix(in srgb, var(--mut) 75%, var(--bg-s)); }
-.dv > .mwrap::-webkit-scrollbar-thumb, .pmw::-webkit-scrollbar-thumb, .wv > .mwrap::-webkit-scrollbar-thumb, .mv > .mwrap::-webkit-scrollbar-thumb { --w: 8px; }
+.dv > .mwrap::-webkit-scrollbar-thumb, .progwrap > .mwrap::-webkit-scrollbar-thumb, .wv > .mwrap::-webkit-scrollbar-thumb, .mv > .mwrap::-webkit-scrollbar-thumb { --w: 8px; }
 ::-webkit-scrollbar-thumb:vertical { background-image:
   radial-gradient(circle at 50% 100%, var(--c) calc(var(--w) / 2 - .6px), transparent calc(var(--w) / 2)),
   radial-gradient(circle at 50% 0, var(--c) calc(var(--w) / 2 - .6px), transparent calc(var(--w) / 2)),
@@ -1023,8 +1024,8 @@ body.widget .cell { padding-top: 5px; }
 .cdc .cchip.bk.off { background: transparent; color: var(--mut); text-decoration: line-through; font-weight: 500; }
 
 /* 스크롤바: 기본은 트랙 10 · 막대 6, 좁은 날짜 셀 안만 트랙 8 · 막대 4 */
-::-webkit-scrollbar, .dv > .mwrap::-webkit-scrollbar, .pmw::-webkit-scrollbar, .wv > .mwrap::-webkit-scrollbar, .mv > .mwrap::-webkit-scrollbar, textarea::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb, .dv > .mwrap::-webkit-scrollbar-thumb, .pmw::-webkit-scrollbar-thumb, .wv > .mwrap::-webkit-scrollbar-thumb, .mv > .mwrap::-webkit-scrollbar-thumb, textarea::-webkit-scrollbar-thumb { --w: 6px; border-width: 0; }
+::-webkit-scrollbar, .dv > .mwrap::-webkit-scrollbar, .progwrap > .mwrap::-webkit-scrollbar, .wv > .mwrap::-webkit-scrollbar, .mv > .mwrap::-webkit-scrollbar, textarea::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb, .dv > .mwrap::-webkit-scrollbar-thumb, .progwrap > .mwrap::-webkit-scrollbar-thumb, .wv > .mwrap::-webkit-scrollbar-thumb, .mv > .mwrap::-webkit-scrollbar-thumb, textarea::-webkit-scrollbar-thumb { --w: 6px; border-width: 0; }
 
 .cell .tl::-webkit-scrollbar-thumb { --w: 4px; }
 
@@ -1065,11 +1066,11 @@ body.widget .cell { padding-top: 5px; }
 .cell .tl { padding-right: 4px; }
 
 /* 스크롤바 썸: 그라데이션 대신 투명 테두리로 안쪽 여백을 두고 둥글게 (모든 배율에서 계단 없이, 끝은 트랙 끝까지) */
-::-webkit-scrollbar-thumb:vertical, .dv > .mwrap::-webkit-scrollbar-thumb:vertical, .pmw::-webkit-scrollbar-thumb:vertical, .wv > .mwrap::-webkit-scrollbar-thumb:vertical, .mv > .mwrap::-webkit-scrollbar-thumb:vertical, textarea::-webkit-scrollbar-thumb:vertical,
-::-webkit-scrollbar-thumb:horizontal, .dv > .mwrap::-webkit-scrollbar-thumb:horizontal, .pmw::-webkit-scrollbar-thumb:horizontal, .wv > .mwrap::-webkit-scrollbar-thumb:horizontal, .mv > .mwrap::-webkit-scrollbar-thumb:horizontal, textarea::-webkit-scrollbar-thumb:horizontal {
+::-webkit-scrollbar-thumb:vertical, .dv > .mwrap::-webkit-scrollbar-thumb:vertical, .progwrap > .mwrap::-webkit-scrollbar-thumb:vertical, .wv > .mwrap::-webkit-scrollbar-thumb:vertical, .mv > .mwrap::-webkit-scrollbar-thumb:vertical, textarea::-webkit-scrollbar-thumb:vertical,
+::-webkit-scrollbar-thumb:horizontal, .dv > .mwrap::-webkit-scrollbar-thumb:horizontal, .progwrap > .mwrap::-webkit-scrollbar-thumb:horizontal, .wv > .mwrap::-webkit-scrollbar-thumb:horizontal, .mv > .mwrap::-webkit-scrollbar-thumb:horizontal, textarea::-webkit-scrollbar-thumb:horizontal {
   background-image: none; background-color: color-mix(in srgb, var(--mut) 42%, var(--bg-s)); background-clip: padding-box; border: 0 solid transparent; border-radius: 99px; }
-::-webkit-scrollbar-thumb:vertical, .dv > .mwrap::-webkit-scrollbar-thumb:vertical, .pmw::-webkit-scrollbar-thumb:vertical, .wv > .mwrap::-webkit-scrollbar-thumb:vertical, .mv > .mwrap::-webkit-scrollbar-thumb:vertical, textarea::-webkit-scrollbar-thumb:vertical { border-left-width: 2px; border-right-width: 2px; }
-::-webkit-scrollbar-thumb:horizontal, .dv > .mwrap::-webkit-scrollbar-thumb:horizontal, .pmw::-webkit-scrollbar-thumb:horizontal, .wv > .mwrap::-webkit-scrollbar-thumb:horizontal, .mv > .mwrap::-webkit-scrollbar-thumb:horizontal, textarea::-webkit-scrollbar-thumb:horizontal { border-top-width: 2px; border-bottom-width: 2px; }
+::-webkit-scrollbar-thumb:vertical, .dv > .mwrap::-webkit-scrollbar-thumb:vertical, .progwrap > .mwrap::-webkit-scrollbar-thumb:vertical, .wv > .mwrap::-webkit-scrollbar-thumb:vertical, .mv > .mwrap::-webkit-scrollbar-thumb:vertical, textarea::-webkit-scrollbar-thumb:vertical { border-left-width: 2px; border-right-width: 2px; }
+::-webkit-scrollbar-thumb:horizontal, .dv > .mwrap::-webkit-scrollbar-thumb:horizontal, .progwrap > .mwrap::-webkit-scrollbar-thumb:horizontal, .wv > .mwrap::-webkit-scrollbar-thumb:horizontal, .mv > .mwrap::-webkit-scrollbar-thumb:horizontal, textarea::-webkit-scrollbar-thumb:horizontal { border-top-width: 2px; border-bottom-width: 2px; }
 ::-webkit-scrollbar-thumb:vertical:hover, ::-webkit-scrollbar-thumb:horizontal:hover { background-color: color-mix(in srgb, var(--mut) 75%, var(--bg-s)); }
 .cell .tl::-webkit-scrollbar-thumb:vertical, .cell .tl::-webkit-scrollbar-thumb:vertical:hover { border-width: 0; }
 
@@ -1300,7 +1301,6 @@ input[type=date].empty { color: var(--mut); }
 .progbar input[type=date] { width: auto; }
 .progwrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .progwrap .empty { padding: 20px 0; text-align: center; }
-.pmw { flex: 1; min-height: 0; overflow: auto; border: 1px solid var(--line); border-radius: var(--r); scrollbar-gutter: stable; }
 .pt { width: 100%; }
 .pt th, .pt td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); height: 44px; padding: 0 6px; text-align: center; font-size: var(--fs-md); }
 .pt th { font-weight: 600; color: var(--mut); background: var(--bg2-s); height: 27px; padding-top: 3px; padding-bottom: 3px; font-size: var(--fs-sm); white-space: nowrap; }
