@@ -657,23 +657,22 @@ body.widget .cal.hasdd .cell { border-radius: 0 !important; }
 /* 출결: 위쪽(학급 줄·입력란·날짜 줄)은 고정, 아래 표 영역만 스크롤 */
 .att { overflow: hidden; }
 .att > .dv, .att > .wv, .att > .mv { flex: 1 1 auto; min-height: 0; }
-.dv > .mwrap, .wv > .mwrap, .mv > .mwrap, .progwrap > .mwrap { flex: 0 1 auto; overflow: auto !important; padding-bottom: 0 !important; }
+:is(.dv, .wv, .mv, .progwrap) > .mwrap { flex: 0 1 auto; overflow: auto !important; padding-bottom: 0 !important; }
 .mt thead th { position: sticky; top: 0; z-index: 4; }
 .mt thead th.c1, .mt thead th.c2 { z-index: 6; }
 .mt thead th, .mt thead th.c1, .mt thead th.c2 { background: var(--bg2-s); }
 .mt tbody .c1, .mt tbody .c2 { background: var(--bg-s); }
 
 /* 출결 표 틀: 테두리·모서리는 고정, 스크롤바는 틀 바깥으로 간격을 두고 위아래 끝까지 */
-.dv > .mwrap, .wv > .mwrap, .mv > .mwrap, .progwrap > .mwrap { position: relative; }
-.dv > .mwrap, .wv > .mwrap, .mv > .mwrap, .progwrap > .mwrap { padding-right: var(--gx, 0px); } /* 표가 비워둔 스크롤바 자리까지 그려지는 화면에서, 끝까지 밀면 표가 그 자리 앞에서 끝나게 */
+:is(.dv, .wv, .mv, .progwrap) > .mwrap { position: relative; padding-right: var(--gx, 0px); } /* 표가 비워둔 스크롤바 자리까지 그려지는 화면에서, 끝까지 밀면 표가 그 자리 앞에서 끝나게 */
 .mfr { position: sticky; top: 0; left: 0; width: 100%; height: 0; z-index: 8; pointer-events: none; }
 .mfr > i { position: absolute; top: 0; left: 0; right: calc((var(--gx, 0px) + var(--gk, 0px)) * -1); height: var(--mh, 0); box-sizing: border-box; border: 1px solid var(--line); }
 .mfr > b { display: none; position: absolute; top: 0; left: calc(100% + var(--gx, 0px) + var(--gk, 0px) + 1px); width: 80px; height: var(--mh, 0); background: var(--mwbg, var(--bg)); }
 .mwrap.pg > .mfr > b { display: block; } /* 비워둔 스크롤바 자리까지 표가 그려지는 화면에서 그 자리를 덮어 처음부터 비어 보이게 */
 .mt thead th:first-child, .mt thead th:last-child { border-radius: 0; }
-.dv > .mwrap::-webkit-scrollbar, .progwrap > .mwrap::-webkit-scrollbar, .wv > .mwrap::-webkit-scrollbar, .mv > .mwrap::-webkit-scrollbar { width: 16px; height: 16px; }
-.dv > .mwrap::-webkit-scrollbar-track:vertical, .progwrap > .mwrap::-webkit-scrollbar-track:vertical, .wv > .mwrap::-webkit-scrollbar-track:vertical, .mv > .mwrap::-webkit-scrollbar-track:vertical { margin: 0; }
-.dv > .mwrap::-webkit-scrollbar-thumb:vertical, .progwrap > .mwrap::-webkit-scrollbar-thumb:vertical, .wv > .mwrap::-webkit-scrollbar-thumb:vertical, .mv > .mwrap::-webkit-scrollbar-thumb:vertical { border-width: 4px; border-radius: 5px; }
+:is(.dv, .wv, .mv, .progwrap) > .mwrap::-webkit-scrollbar { width: 16px; height: 16px; }
+:is(.dv, .wv, .mv, .progwrap) > .mwrap::-webkit-scrollbar-track:vertical { margin: 0; }
+:is(.dv, .wv, .mv, .progwrap) > .mwrap::-webkit-scrollbar-thumb:vertical { border-width: 4px; border-radius: 5px; }
 
 /* D-day 관리 목록: 행 전체를 눌러 이동, 오른쪽 X로 끄기 */
 .srow .sgo { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; text-align: left; }
@@ -817,7 +816,7 @@ body.widget :is(#modal, #sheet, .askw) > .back { inset: 3px; border-radius: var(
 
 /* 출결 표: 모서리 둥글리지 않은 직사각형 */
 .mfr > i { border-radius: 0; }
-.dv > .mwrap, .wv > .mwrap, .mv > .mwrap, .progwrap > .mwrap { min-height: 0; scrollbar-gutter: stable; border-radius: 0; }
+:is(.dv, .wv, .mv, .progwrap) > .mwrap { min-height: 0; scrollbar-gutter: stable; border-radius: 0; }
 
 /* 위젯(투명 창): 창 전체를 덮는 어두운 막은 페이드 없이 바로 — 전체 화면 합성이 매 프레임 다시 그려지며 메인이 깜빡이는 걸 방지 */
 body.widget #sheet .back { animation: none !important; }
@@ -825,8 +824,8 @@ body.widget #sheet .back { animation: none !important; }
 #wedit .wdone { position: absolute; left: 50%; top: 50%; }
 
 /* 출결 표 가로 스크롤바: 세로와 같게 — 양끝까지 꽉 차고, 표와 간격을 둠 */
-.dv > .mwrap::-webkit-scrollbar-track:horizontal, .progwrap > .mwrap::-webkit-scrollbar-track:horizontal, .wv > .mwrap::-webkit-scrollbar-track:horizontal, .mv > .mwrap::-webkit-scrollbar-track:horizontal { margin: 0; }
-.dv > .mwrap::-webkit-scrollbar-thumb:horizontal, .progwrap > .mwrap::-webkit-scrollbar-thumb:horizontal, .wv > .mwrap::-webkit-scrollbar-thumb:horizontal, .mv > .mwrap::-webkit-scrollbar-thumb:horizontal { border-width: 4px; border-radius: 5px; }
+:is(.dv, .wv, .mv, .progwrap) > .mwrap::-webkit-scrollbar-track:horizontal { margin: 0; }
+:is(.dv, .wv, .mv, .progwrap) > .mwrap::-webkit-scrollbar-thumb:horizontal { border-width: 4px; border-radius: 5px; }
 
 /* 날짜 줄·통계·맨 위 제목: 페이지 넘김 없이 사르륵 */
 @keyframes hfadein { from { opacity: .4; } to { opacity: 1; } }
@@ -971,9 +970,9 @@ body.widget .cell { padding-top: 5px; }
 .ib.ph { visibility: hidden; pointer-events: none; }
 
 /* 스크롤바 썸: 알약 모양이면서 트랙 끝까지 닿게 (테두리로 줄이던 방식은 끝에서 안쪽으로 떨어져 보임) */
-::-webkit-scrollbar-thumb, .dv > .mwrap::-webkit-scrollbar-thumb, .progwrap > .mwrap::-webkit-scrollbar-thumb, .wv > .mwrap::-webkit-scrollbar-thumb, .mv > .mwrap::-webkit-scrollbar-thumb, textarea::-webkit-scrollbar-thumb { --c: color-mix(in srgb, var(--mut) 42%, var(--bg-s)); border: 0; border-radius: 0; background-color: transparent; background-clip: border-box; }
+::-webkit-scrollbar-thumb, :is(.dv, .wv, .mv, .progwrap) > .mwrap::-webkit-scrollbar-thumb, textarea::-webkit-scrollbar-thumb { --c: color-mix(in srgb, var(--mut) 42%, var(--bg-s)); border: 0; border-radius: 0; background-color: transparent; background-clip: border-box; }
 ::-webkit-scrollbar-thumb:hover { --c: color-mix(in srgb, var(--mut) 75%, var(--bg-s)); }
-.dv > .mwrap::-webkit-scrollbar-thumb, .progwrap > .mwrap::-webkit-scrollbar-thumb, .wv > .mwrap::-webkit-scrollbar-thumb, .mv > .mwrap::-webkit-scrollbar-thumb { --w: 8px; }
+:is(.dv, .wv, .mv, .progwrap) > .mwrap::-webkit-scrollbar-thumb { --w: 8px; }
 ::-webkit-scrollbar-thumb:vertical { background-image:
   radial-gradient(circle at 50% 100%, var(--c) calc(var(--w) / 2 - .6px), transparent calc(var(--w) / 2)),
   radial-gradient(circle at 50% 0, var(--c) calc(var(--w) / 2 - .6px), transparent calc(var(--w) / 2)),
@@ -1029,8 +1028,8 @@ body.widget .cell { padding-top: 5px; }
 .cdc .cchip.bk.off { background: transparent; color: var(--mut); text-decoration: line-through; font-weight: 500; }
 
 /* 스크롤바: 기본은 트랙 10 · 막대 6, 좁은 날짜 셀 안만 트랙 8 · 막대 4 */
-::-webkit-scrollbar, .dv > .mwrap::-webkit-scrollbar, .progwrap > .mwrap::-webkit-scrollbar, .wv > .mwrap::-webkit-scrollbar, .mv > .mwrap::-webkit-scrollbar, textarea::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb, .dv > .mwrap::-webkit-scrollbar-thumb, .progwrap > .mwrap::-webkit-scrollbar-thumb, .wv > .mwrap::-webkit-scrollbar-thumb, .mv > .mwrap::-webkit-scrollbar-thumb, textarea::-webkit-scrollbar-thumb { --w: 6px; border-width: 0; }
+::-webkit-scrollbar, :is(.dv, .wv, .mv, .progwrap) > .mwrap::-webkit-scrollbar, textarea::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb, :is(.dv, .wv, .mv, .progwrap) > .mwrap::-webkit-scrollbar-thumb, textarea::-webkit-scrollbar-thumb { --w: 6px; border-width: 0; }
 
 .cell .tl::-webkit-scrollbar-thumb { --w: 4px; }
 
@@ -1071,13 +1070,13 @@ body.widget .cell { padding-top: 5px; }
 .cell .tl { padding-right: 4px; }
 
 /* 스크롤바 썸: 그라데이션 대신 투명 테두리로 안쪽 여백을 두고 둥글게 (모든 배율에서 계단 없이, 끝은 트랙 끝까지) */
-::-webkit-scrollbar-thumb:vertical, .dv > .mwrap::-webkit-scrollbar-thumb:vertical, .progwrap > .mwrap::-webkit-scrollbar-thumb:vertical, .wv > .mwrap::-webkit-scrollbar-thumb:vertical, .mv > .mwrap::-webkit-scrollbar-thumb:vertical, textarea::-webkit-scrollbar-thumb:vertical,
-::-webkit-scrollbar-thumb:horizontal, .dv > .mwrap::-webkit-scrollbar-thumb:horizontal, .progwrap > .mwrap::-webkit-scrollbar-thumb:horizontal, .wv > .mwrap::-webkit-scrollbar-thumb:horizontal, .mv > .mwrap::-webkit-scrollbar-thumb:horizontal, textarea::-webkit-scrollbar-thumb:horizontal {
+::-webkit-scrollbar-thumb:vertical, :is(.dv, .wv, .mv, .progwrap) > .mwrap::-webkit-scrollbar-thumb:vertical, textarea::-webkit-scrollbar-thumb:vertical,
+::-webkit-scrollbar-thumb:horizontal, :is(.dv, .wv, .mv, .progwrap) > .mwrap::-webkit-scrollbar-thumb:horizontal, textarea::-webkit-scrollbar-thumb:horizontal {
   background-image: none; background-color: color-mix(in srgb, var(--mut) 42%, var(--bg-s)); background-clip: padding-box; border: 0 solid transparent; border-radius: 3px; } /* 곡률: 투명 테두리(2px)만큼 안쪽이 줄어드니 가로·세로를 따로 줘서 보이는 쪽이 3px 원호가 되게 — 99px로 주면 안쪽이 길쭉한 타원이 돼 끝이 뾰족해져요 */
-::-webkit-scrollbar-thumb:vertical, .dv > .mwrap::-webkit-scrollbar-thumb:vertical, .progwrap > .mwrap::-webkit-scrollbar-thumb:vertical, .wv > .mwrap::-webkit-scrollbar-thumb:vertical, .mv > .mwrap::-webkit-scrollbar-thumb:vertical, textarea::-webkit-scrollbar-thumb:vertical { border-left-width: 2px; border-right-width: 2px; }
-::-webkit-scrollbar-thumb:horizontal, .dv > .mwrap::-webkit-scrollbar-thumb:horizontal, .progwrap > .mwrap::-webkit-scrollbar-thumb:horizontal, .wv > .mwrap::-webkit-scrollbar-thumb:horizontal, .mv > .mwrap::-webkit-scrollbar-thumb:horizontal, textarea::-webkit-scrollbar-thumb:horizontal { border-top-width: 2px; border-bottom-width: 2px; }
-::-webkit-scrollbar-thumb:vertical, .dv > .mwrap::-webkit-scrollbar-thumb:vertical, .progwrap > .mwrap::-webkit-scrollbar-thumb:vertical, .wv > .mwrap::-webkit-scrollbar-thumb:vertical, .mv > .mwrap::-webkit-scrollbar-thumb:vertical, textarea::-webkit-scrollbar-thumb:vertical { border-radius: 5px / 3px; }
-::-webkit-scrollbar-thumb:horizontal, .dv > .mwrap::-webkit-scrollbar-thumb:horizontal, .progwrap > .mwrap::-webkit-scrollbar-thumb:horizontal, .wv > .mwrap::-webkit-scrollbar-thumb:horizontal, .mv > .mwrap::-webkit-scrollbar-thumb:horizontal, textarea::-webkit-scrollbar-thumb:horizontal { border-radius: 3px / 5px; }
+::-webkit-scrollbar-thumb:vertical, :is(.dv, .wv, .mv, .progwrap) > .mwrap::-webkit-scrollbar-thumb:vertical, textarea::-webkit-scrollbar-thumb:vertical { border-left-width: 2px; border-right-width: 2px; }
+::-webkit-scrollbar-thumb:horizontal, :is(.dv, .wv, .mv, .progwrap) > .mwrap::-webkit-scrollbar-thumb:horizontal, textarea::-webkit-scrollbar-thumb:horizontal { border-top-width: 2px; border-bottom-width: 2px; }
+::-webkit-scrollbar-thumb:vertical, :is(.dv, .wv, .mv, .progwrap) > .mwrap::-webkit-scrollbar-thumb:vertical, textarea::-webkit-scrollbar-thumb:vertical { border-radius: 5px / 3px; }
+::-webkit-scrollbar-thumb:horizontal, :is(.dv, .wv, .mv, .progwrap) > .mwrap::-webkit-scrollbar-thumb:horizontal, textarea::-webkit-scrollbar-thumb:horizontal { border-radius: 3px / 5px; }
 ::-webkit-scrollbar-thumb:vertical:hover, ::-webkit-scrollbar-thumb:horizontal:hover { background-color: color-mix(in srgb, var(--mut) 75%, var(--bg-s)); }
 .cell .tl::-webkit-scrollbar-thumb:vertical, .cell .tl::-webkit-scrollbar-thumb:vertical:hover { border-width: 0; }
 
@@ -1311,7 +1310,7 @@ input[type=date].empty { color: var(--mut); }
 .progbar select { width: auto; }
 .progbar input[type=date] { width: auto; }
 .progwrap > .mwrap.fits { scrollbar-gutter: auto; }
-.dv > .mwrap.fits, .wv > .mwrap.fits, .mv > .mwrap.fits { scrollbar-gutter: auto; overflow-y: hidden !important; } /* 출결 표가 들어갈 자리에 다 들어가면 스크롤바도 자리도 없이 끝까지 */ /* 입력란까지 합쳐도 창에 다 들어가는 작은 표: 스크롤바 자리를 비우지 않고 끝까지 그림 */
+:is(.dv, .wv, .mv) > .mwrap.fits { scrollbar-gutter: auto; overflow-y: hidden !important; } /* 출결 표가 들어갈 자리에 다 들어가면 스크롤바도 자리도 없이 끝까지 */ /* 입력란까지 합쳐도 창에 다 들어가는 작은 표: 스크롤바 자리를 비우지 않고 끝까지 그림 */
 .progwrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .progwrap .empty { padding: 20px 0; text-align: center; }
 .pt { width: 100%; }
