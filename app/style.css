@@ -2,12 +2,12 @@
 :root {
   /* ★ 색 팔레트(라이트/다크) — 새 색은 만들지 말고 아래 값만 쓸 것. 새 색이 필요하면 먼저 물어볼 것.
      글자 --text · 회색글자 --mut · 선 --line · 연한배경 --bg2 · 배경 --bg · 포인트 --accent(보라) · 선택 --sel
-     파랑 --sat · 빨강 --sun · 노랑 --yel · 청록 --teal · 그림자/가림막은 검정+투명도 */
+     파랑 --sat · 빨강 --sun · 노랑 --yel · 청록 --teal · 기호용 노랑 --star · 분홍 --pink · 그림자/가림막은 검정+투명도 */
   /* 글자 위계: 제목 16/700 · 본문 13 · 보조 12 · 캡션 11 (굵기: 제목 700, 강조 600, 보통 400~500) */
   --fs-1: 16px; --fs-2: 14px; --fs-3: 13px; --fs-4: 12px;
   --r: 8px; --r-xs: 4px; --r-sm: 6px; --r-md: 8px; --r-lg: 10px; --r-xl: 12px; --r-pill: 99px;
   --bg: #ffffff; --bg2: #f5f6f8; --bg-s: #ffffff; --bg2-s: #f5f6f8; --text: #1b1d21; --mut: #8b9098; --line: #ebedf0;
-  --accent: #6d4aff; --yel: #d98a00; --teal: #12c9b3; --sel: #f4f1ff; --sun: #e5484d; --sat: #2f6df6;
+  --accent: #6d4aff; --star: #eab308; --pink: #ec4899; --yel: #d98a00; --teal: #12c9b3; --sel: #f4f1ff; --sun: #e5484d; --sat: #2f6df6;
   --font: "SUITE", -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
 }
 :root[data-theme="dark"] { color-scheme: dark; --bg: #1f2228; --bg2: #272b32; --bg-s: #1f2228; --bg2-s: #272b32; --text: #e8eaed; --mut: #9097a0; --line: #343942; --accent: #9b82ff; --sel: #2d2850; --scrim: rgba(0,0,0,.55); --ab-bg: color-mix(in srgb, var(--text) 17%, var(--bg-s)); --sun: #ff6b6f; --sat: #6ea0ff; --yel: #f5a524; }
@@ -1388,13 +1388,13 @@ button:disabled { pointer-events: none; }
 .progdlg.nosub .progbar > :not(select) { opacity: .4; }
 /* 진도 확인: 수업이 있는 칸 배경에 회색 N교시 · 기호 색 */
 .ppd { position: absolute; right: 5px; bottom: 2px; font-size: 9.5px; line-height: 1.2; color: var(--mut); opacity: .75; pointer-events: none; white-space: nowrap; }
-.pbg.ps-circle, .psyms .blb.ps-circle { color: #3b82f6; }
-.pbg.ps-tri, .psyms .blb.ps-tri { color: #22a559; }
-.pbg.ps-x, .psyms .blb.ps-x { color: #f97316; }
-.pbg.ps-check, .psyms .blb.ps-check { color: #14b8a6; }
-.pbg.ps-star, .psyms .blb.ps-star { color: #eab308; }
-.pbg.ps-flower, .psyms .blb.ps-flower { color: #ec4899; }
-.pbg.ps-flag, .psyms .blb.ps-flag { color: #8b5cf6; }
+.pbg.ps-circle, .psyms .blb.ps-circle { color: var(--sat); }
+.pbg.ps-tri, .psyms .blb.ps-tri { color: #2e9e5b; }
+.pbg.ps-x, .psyms .blb.ps-x { color: var(--sun); }
+.pbg.ps-check, .psyms .blb.ps-check { color: var(--teal); }
+.pbg.ps-star, .psyms .blb.ps-star { color: var(--star); }
+.pbg.ps-flower, .psyms .blb.ps-flower { color: var(--pink); }
+.pbg.ps-flag, .psyms .blb.ps-flag { color: var(--accent); }
 .pbg[class*="ps-"] { opacity: .55; }
 .cbt .ab:first-child { margin-left: 0; }
 .dlg.consday { width: fit-content; min-width: 240px; max-width: min(430px, 92vw); }
