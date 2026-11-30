@@ -190,7 +190,7 @@ body.widget #main > :not(.cal) { background: var(--wbg); border-radius: 0 0 var(
   /* 폰: 할 일은 점 대신 글자로 (한 줄씩, 넘치면 잘라 보이고 칸에 다 안 들어가면 +N) */
   body:not(.widget) .cell { align-items: stretch; }
   body:not(.widget) .cell .tl { overflow: hidden; padding: 0; margin-top: 1px; }
-  body:not(.widget) .cell .td { font-size: var(--fs-xs); line-height: 1.35; padding: 0 0 1px; gap: 0; }
+  body:not(.widget) .cell .td { font-size: var(--fs-2xs); line-height: 1.35; padding: 0 0 1px; gap: 0; }
   body:not(.widget) .cell .td .bl, body:not(.widget) .cell .td .ddm, body:not(.widget) .cell .td .rpt { display: none; }
   body:not(.widget) .cell .td .tt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: clip; padding: 0 2px; border-radius: var(--r-xs); background: var(--tbg, transparent); }
   body:not(.widget) .cell .td.done .tt { background: transparent; }
