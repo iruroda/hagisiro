@@ -237,16 +237,59 @@ fn menu(app: &AppHandle) -> tauri::Result<(Menu<Wry>, IconMenuItem<Wry>, IconMen
     let (scale, dark) = app.get_webview_window("main")
         .map(|w| (w.scale_factor().unwrap_or(1.0), matches!(w.theme(), Ok(tauri::Theme::Dark))))
         .unwrap_or((1.0, false));
-    // 메뉴·트레이가 쓰는 작은 아이콘 칸 크기는 Windows 화면 배율에서 바로 읽어요 (100%=16, 125%=20, 150%=24, 200%=32). 창이 읽는 배율은 이 값과 다를 수 있어서(1.0으로 읽혀 16px가 뽑히던 문제) 쓰지 않아요
-    let sys = unsafe { windows_sys::Win32::UI::WindowsAndMessaging::GetSystemMetrics(windows_sys::Win32::UI::WindowsAndMessaging::SM_CXSMICON) };
-    let want = if sys > 0 { sys as u32 } else { (16.0 * scale).round() as u32 };
+    // 아이콘을 몇 px로 그릴지: Windows 작은 아이콘 칸(SM_CXSMICON)과 주 화면 배율(16×배율) 중 큰 쪽. 한쪽이 100%로 잘못 읽혀도 작게 뽑히지 않게
+    let sys = unsafe { windows_sys::Win32::UI::WindowsAndMessaging::GetSystemMetrics(windows_sys::Win32::UI::WindowsAndMessaging::SM_CXSMICON) }.max(0) as u32;
+    let mon = app.primary_monitor().ok().flatten().map(|m| m.scale_factor()).unwrap_or(scale);
+    let want = sys.max((16.0 * mon).round() as u32).max((16.0 * scale).round() as u32);
     let size = [16u32, 20, 24, 28, 32, 40].into_iter().min_by_key(|s| s.abs_diff(want)).unwrap_or(20);
     let vis = win_open(app); // 이미 보이면 열기는, 숨겨져 있으면 숨기기는 회색(누를 수 없게)
-    let o = IconMenuItem::with_id(app, "open", "열기", !vis, menu_icon!("open", dark, size), None::<&str>)?;
-    let h = IconMenuItem::with_id(app, "hide", "숨기기", vis, menu_icon!("hide", dark, size), None::<&str>)?;
-    let q = IconMenuItem::with_id(app, "quit", "종료", true, menu_icon!("quit", dark, size), None::<&str>)?;
+    let (io, ih, iq) = (menu_icon!("open", dark, size), menu_icon!("hide", dark, size), menu_icon!("quit", dark, size));
+    let o = IconMenuItem::with_id(app, "open", "열기", !vis, io.clone(), None::<&str>)?;
+    let h = IconMenuItem::with_id(app, "hide", "숨기기", vis, ih.clone(), None::<&str>)?;
+    let q = IconMenuItem::with_id(app, "quit", "종료", true, iq.clone(), None::<&str>)?;
     let m = Menu::with_items(app, &[&o, &h, &q])?;
+    big_menu_icons(&m, [io, ih, iq]);
     Ok((m, o, h))
+}
+
+/* 메뉴 라이브러리(muda)는 아이콘을 무엇을 주든 16×16px로 줄여 그려요(화면 배율 무시). 그래서 만든 메뉴의 아이콘 칸을 우리가 직접 고른 크기의 그림으로 다시 끼워요.
+   실패해도(메뉴 핸들을 못 얻는 등) 원래 아이콘이 그대로 남아요 */
+fn big_menu_icons(m: &Menu<Wry>, icons: [Option<Image<'static>>; 3]) {
+    use tauri::menu::ContextMenu;
+    use windows_sys::Win32::Graphics::Gdi::{CreateDIBSection, BITMAPINFO, BITMAPINFOHEADER, BI_RGB, DIB_RGB_COLORS};
+    use windows_sys::Win32::UI::WindowsAndMessaging::{SetMenuItemInfoW, HMENU, MENUITEMINFOW, MIIM_BITMAP};
+    let Ok(hm) = m.hpopupmenu() else { return };
+    for (i, img) in icons.iter().enumerate() {
+        let Some(img) = img else { continue };
+        let (w, h) = (img.width() as i32, img.height() as i32);
+        let rgba = img.rgba();
+        if w <= 0 || h <= 0 || rgba.len() < (w * h * 4) as usize { continue; }
+        unsafe {
+            let mut bi: BITMAPINFO = std::mem::zeroed();
+            bi.bmiHeader.biSize = std::mem::size_of::<BITMAPINFOHEADER>() as u32;
+            bi.bmiHeader.biWidth = w;
+            bi.bmiHeader.biHeight = -h; // 위에서 아래로
+            bi.bmiHeader.biPlanes = 1;
+            bi.bmiHeader.biBitCount = 32;
+            bi.bmiHeader.biCompression = BI_RGB;
+            let mut bits: *mut core::ffi::c_void = std::ptr::null_mut();
+            let hbm = CreateDIBSection(std::ptr::null_mut(), &bi, DIB_RGB_COLORS, &mut bits, std::ptr::null_mut(), 0);
+            if hbm.is_null() || bits.is_null() { continue; }
+            let dst = std::slice::from_raw_parts_mut(bits as *mut u8, (w * h * 4) as usize);
+            for (d, s) in dst.chunks_exact_mut(4).zip(rgba.chunks_exact(4)) {
+                let a = s[3] as u32; // 메뉴 비트맵은 알파가 미리 곱해진 BGRA
+                d[0] = (s[2] as u32 * a / 255) as u8;
+                d[1] = (s[1] as u32 * a / 255) as u8;
+                d[2] = (s[0] as u32 * a / 255) as u8;
+                d[3] = a as u8;
+            }
+            let mut mii: MENUITEMINFOW = std::mem::zeroed();
+            mii.cbSize = std::mem::size_of::<MENUITEMINFOW>() as u32;
+            mii.fMask = MIIM_BITMAP;
+            mii.hbmpItem = hbm;
+            SetMenuItemInfoW(hm as HMENU, i as u32, 1, &mii);
+        }
+    }
 }
 
 /* ---------- 시작 프로그램 (Windows 시작 시 실행) ---------- */
