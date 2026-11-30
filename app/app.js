@@ -2428,7 +2428,7 @@
   function mkWrap(tbl, opt) {
     const box = el('div', { class: 'mbox' }, tbl);
     const w = el('div', { class: 'mwrap' }, el('div', { class: 'mfr' }, el('i'), el('b')), box);
-    const fit = () => { if (!w._bg) { for (let p = w.parentElement; p; p = p.parentElement) { const c = getComputedStyle(p).backgroundColor; if (c && c !== 'transparent' && !/rgba?\(.*,\s*0\)$/.test(c)) { w._bg = c; w.style.setProperty('--mwbg', c); break; } } } const pb = parseFloat(getComputedStyle(w).paddingBottom) || 0; w.style.setProperty('--mh', Math.max(0, w.clientHeight - pb) + 'px'); const ov = w.scrollHeight - w.clientHeight; w.classList.toggle('nov', ov > 0 && ov <= 3); if (opt && opt.auto) autoGutter(); end(); }; // 넘치는 게 3px 이하면 스크롤바를 만들지 않아요(표가 거의 딱 맞는데 스크롤이 생기는 것 방지).
+    const fit = () => { if (!w._bg) { for (let p = w.parentElement; p; p = p.parentElement) { const c = getComputedStyle(p).backgroundColor; if (c && c !== 'transparent' && !/rgba?\(.*,\s*0\)$/.test(c)) { w._bg = c; w.style.setProperty('--mwbg', c); break; } } } const pb = parseFloat(getComputedStyle(w).paddingBottom) || 0; const hb = (w.offsetHeight - w.clientHeight > 2) ? 1 : 0; /* 가로 스크롤바가 있으면 틀 아래선이 그 바로 위 경계에 걸려 가려지므로(WebView2 150% 실측) 1px 올려 그려요 */ w.style.setProperty('--mh', Math.max(0, w.clientHeight - pb - hb) + 'px'); const ov = w.scrollHeight - w.clientHeight; w.classList.toggle('nov', ov > 0 && ov <= 3); if (opt && opt.auto) autoGutter(); end(); }; // 넘치는 게 3px 이하면 스크롤바를 만들지 않아요(표가 거의 딱 맞는데 스크롤이 생기는 것 방지).
     /* 세로 스크롤바: 표(주별은 '전체 학생'으로 늘렸을 때까지 포함)가 들어갈 자리에 다 들어가면 스크롤바도 자리 비움도 없이 끝까지 그리고(fits), 넘칠 때만 처음부터 자리를 비워둬요. 표 크기는 사용 중에 안 바뀌니 한 번 판단해서 넣거나 빼요 */
     const autoGutter = () => {
       if (!w.parentElement || !tbl.offsetHeight) return;
