@@ -4135,9 +4135,9 @@
         if (n.dataset.nofx && performance.now() - +n.dataset.nofx < 400) { last = h; return; } // 처음 나타날 때 크기를 맞추는 건 움직이지 않아요
         if (noAnim() || Math.abs(h - last) < 2) { last = h; return; }
         const from = last; last = h; busy = true;
-        const ov = n.style.overflow; n.style.overflow = 'hidden';
+        const ov = n.style.overflow; n.style.overflow = 'hidden'; n.classList.add('sizing'); /* 늘고 줄어드는 동안 팝업이 잠깐 작아져서 안의 표에 스크롤바가 떴다 사라지는 걸 막아요(CSS .sizing) */
         const a = n.animate([{ height: from + 'px' }, { height: h + 'px' }], { duration: 300, easing: 'cubic-bezier(.3,.7,.3,1)' });
-        const end = () => { busy = false; n.style.overflow = ov; last = n.offsetHeight; };
+        const end = () => { busy = false; n.style.overflow = ov; n.classList.remove('sizing'); last = n.offsetHeight; };
         a.onfinish = end; a.oncancel = end;
       }).observe(n);
     };
