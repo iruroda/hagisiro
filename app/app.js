@@ -2435,7 +2435,7 @@
       let gx = w._gx || 0; const gw = w.offsetWidth - w.clientWidth, tb = w.querySelector('table');
       if (gw <= 2 || !tb || w.scrollWidth - gx <= w.clientWidth + 1) gx = 0; // 가로로 안 넘치면 여백 없음
       else if (w.scrollLeft + w.clientWidth >= w.scrollWidth - 1) { // 끝까지 민 상태에서 표 오른쪽 끝이 스크롤바 자리 시작점(clientWidth)과 얼마나 어긋났는지 직접 재서, 0이 될 때까지 여백을 조금씩 맞춰요(들어와 있으면 늘리고, 너무 줄었으면 줄임)
-        const d = tb.getBoundingClientRect().right - (w.getBoundingClientRect().left + w.clientWidth);
+        const d = tb.getBoundingClientRect().right - (w.getBoundingClientRect().left + w.clientWidth) - 3.3; // 3.3: 네 화면 캡처 두 장(112 vs 117, 299 vs 304, 화면 150%)에서 스크롤바 손잡이 끝이 clientWidth보다 5px(CSS 약 3.3px) 더 나가 있어서, 표 끝을 거기에 맞춤
         if (Math.abs(d) > 0.75 && d <= gw + 2) gx = Math.max(0, Math.min(gw + 2, Math.round((gx + d) * 100) / 100));
       }
       if (w._gx !== gx) { w._gx = gx; w.style.setProperty('--gx', gx + 'px'); }
