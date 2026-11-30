@@ -53,7 +53,7 @@ input[type=text]:focus, textarea:focus, select:focus { border-color: var(--accen
 .tab { padding: 3px 12px; border-radius: var(--r-sm); color: var(--mut); font-size: var(--fs-md); }
 .tab.on { background: var(--bg); color: var(--text); font-weight: 600; }
 .right { margin-left: auto; display: flex; gap: 6px; align-items: center; }
-.menu { position: absolute; top: 42px; right: 10px; z-index: 20; min-width: 220px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: 0 8px 24px rgba(0,0,0,.25); padding: 4px; max-height: calc(100vh - 52px); overflow-y: auto; overscroll-behavior: contain; }
+.menu { position: absolute; top: 42px; right: 10px; z-index: 20; min-width: 220px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: 0 8px 24px rgba(0,0,0,.25); padding: 4px; max-height: calc(100vh - 52px); overflow-y: auto; scrollbar-gutter: stable; overscroll-behavior: contain; }
 .mh { padding: 8px 10px; font-size: var(--fs-sm); color: var(--mut); }
 .msep { height: 1px; background: var(--line); margin: 4px 6px; }
 .mi { display: block; width: 100%; text-align: left; padding: 8px 10px; border-radius: var(--r-sm); }
@@ -794,7 +794,7 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 
 .mnav { display: flex; align-items: center; gap: 6px; }
 .mttl { min-width: 96px; text-align: center; font-size: var(--fs-lg); }
-.mealwrap { overflow: auto; max-height: 60vh; }
+.mealwrap { overflow: auto; max-height: 60vh; scrollbar-gutter: stable; }
 .mtbl { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: var(--fs-xs); line-height: 1.45; }
 .mtbl th, .mtbl td { border: 1px solid var(--line); padding: 4px 5px; vertical-align: top; text-align: left; min-width: 84px; }
 .mtbl th { font-size: var(--fs-sm); font-weight: 700; text-align: center; background: var(--bg2); }
@@ -1418,7 +1418,7 @@ button:disabled { pointer-events: none; }
 .scgrid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; } /* 바로가기: 2열 */
 .cform > .cdiv { height: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100%; max-width: 480px; } /* 안내 사항 입력칸과 같은 폭까지만 */
 .cdc .cchip small { line-height: 1; align-self: center; position: relative; top: 1.25px; }
-.cdlist { flex-direction: column; max-height: 60vh; overflow-y: auto; gap: 8px; }
+.cdlist { flex-direction: column; max-height: 60vh; overflow-y: auto; scrollbar-gutter: stable; gap: 8px; }
 .cdg { background: var(--bg2); border-radius: var(--r-lg); padding: 8px 12px 6px; }
 .cdg .cdt { margin-bottom: 2px; }
 .meals .meal { background: var(--bg2); border-radius: var(--r-lg); padding: 8px 12px 10px; }
