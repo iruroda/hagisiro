@@ -2972,7 +2972,7 @@
       const kids = [...dlg.children].filter((c) => c !== wrap);
       const others = kids.reduce((a, c) => a + (c === edit ? panelH : c.offsetHeight), 0) + gap * (dlg.children.length - 1) + pad;
       const hbar = tb.offsetWidth > w.offsetWidth - 16 ? 16 : 0; // 가로 스크롤바 자리(상태와 무관하게 넉넉히)
-      const need = tb.offsetHeight + hbar - (maxH - others) > 3; // 3px 이하는 스크롤바 없음
+      const need = tb.offsetHeight + hbar - (maxH - others) > 3; w._gfd = `v673 maxH ${maxH} others ${others} tbH ${tb.offsetHeight} hbar ${hbar} need ${need} cssMax ${cs.maxHeight} panelH ${panelH}`; // 3px 이하는 스크롤바 없음
       const wasFit = w.classList.contains('fits');
       w.classList.toggle('fits', !need);
       if (!need !== wasFit && w._fit) w._fit();
@@ -4220,7 +4220,7 @@
     const ws = [...document.querySelectorAll('.mwrap')].filter((w) => w.offsetParent);
     box.textContent = `dpr ${devicePixelRatio} · win ${innerWidth}x${innerHeight}\n` + ws.map((w) => {
       const t = w.querySelector('table'), p = w.parentElement, r = w.getBoundingClientRect(), tr = t ? t.getBoundingClientRect() : null;
-      return `${p ? p.className : ''} > ${w.className}\n  wrap cw ${w.clientWidth} ow ${w.offsetWidth} ch ${w.clientHeight} oh ${w.offsetHeight} sw ${w.scrollWidth} sh ${w.scrollHeight} sl ${f(w.scrollLeft)} st ${f(w.scrollTop)}\n  table w ${tr ? f(tr.width) : '-'} h ${tr ? f(tr.height) : '-'} right-wrapLeft ${tr ? f(tr.right - r.left) : '-'}  (wrap cw edge ${w.clientWidth})\n  parent ch ${p ? p.clientHeight : '-'} sh ${p ? p.scrollHeight : '-'}  gx ${w.style.getPropertyValue('--gx') || '-'} gk ${w.style.getPropertyValue('--gk') || '-'}`;
+      return `${p ? p.className : ''} > ${w.className}\n  wrap cw ${w.clientWidth} ow ${w.offsetWidth} ch ${w.clientHeight} oh ${w.offsetHeight} sw ${w.scrollWidth} sh ${w.scrollHeight} sl ${f(w.scrollLeft)} st ${f(w.scrollTop)}\n  table w ${tr ? f(tr.width) : '-'} h ${tr ? f(tr.height) : '-'} right-wrapLeft ${tr ? f(tr.right - r.left) : '-'}  (wrap cw edge ${w.clientWidth})\n  parent ch ${p ? p.clientHeight : '-'} sh ${p ? p.scrollHeight : '-'}  gx ${w.style.getPropertyValue('--gx') || '-'} gk ${w.style.getPropertyValue('--gk') || '-'}${w._gfd ? '\n  ' + w._gfd : ''}`;
     }).join('\n') || '(표 없음)';
   };
   document.addEventListener('keydown', (e) => {
