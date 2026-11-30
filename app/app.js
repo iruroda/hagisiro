@@ -2435,7 +2435,7 @@
       const f = w.style.flex, h = w.style.height;
       w.classList.remove('fits'); const hb = w.offsetHeight - w.clientHeight;
       w.style.flex = 'none'; w.style.height = (tbl.offsetHeight + (opt.extra || 0) + hb) + 'px'; // 표를 줄어들지 못하게 두고 필요한 높이로 놓았을 때 바깥 칸이 넘치는지로 판단
-      const need = p.scrollHeight - p.clientHeight > 1;
+      const need = p.scrollHeight - p.clientHeight > 3; // 3px 이하로 넘치는 건 스크롤바를 만들지 않아요(기존 nov 규칙과 같게)
       w.style.flex = f; w.style.height = h;
       w.classList.toggle('fits', !need);
     };
@@ -2972,7 +2972,7 @@
       const wf = w.style.flex, eh = edit.style.height;
       w.style.flex = 'none'; // 표 영역이 줄어들지 못하게 두고, 창이 최대 높이에 걸려 내용이 넘치는지로 '스크롤이 필요한가'를 판단
       if (!open) edit.style.height = panelH + 'px'; // 입력란이 닫혀 있어도 열린 것으로 치고 잼 (여닫음에 따라 스크롤바가 생겼다 사라지지 않게)
-      const need = dlg.scrollHeight - dlg.clientHeight > 1;
+      const need = dlg.scrollHeight - dlg.clientHeight > 3;
       w.style.flex = wf; edit.style.height = eh;
       w.classList.toggle('fits', !need);
       if (!need !== wasFit && w._fit) w._fit();
