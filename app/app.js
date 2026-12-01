@@ -1096,6 +1096,7 @@
   }
 
   /* ---------- 알림: 할 일에 시각을 붙이면 그날 그 시각에 알려줘요 ---------- */
+  const alInfo = () => (isMobile() ? el('button', { class: 'ib sm', type: 'button', 'aria-label': '안내', onclick: (e) => { e.stopPropagation(); infoPop(e.currentTarget, [el('div', { class: 'ftxt' }, '모바일에서는 이 페이지를 화면에 열어 둔 동안에만 알림이 울려요.')]); } }, icon('info')) : null); // 모바일에서만: 알림은 페이지가 열려 있을 때만 울려요
   function openAlarmTime(cur, curKeep, onSave) {
     const layer = el('div', { class: 'askw' });
     const key = (e) => { if (e.key === 'Escape') { e.stopPropagation(); shut(); } };
@@ -1112,7 +1113,7 @@
     });
     layer.append(el('div', { class: 'back', onclick: shut }),
       el('div', { class: 'dlg rdlg aldlg' },
-        el('div', { class: 'shead' }, hb('bell', '알림'), el('button', { class: 'ib', type: 'button', onclick: shut, 'aria-label': '닫기' }, icon('close'))),
+        el('div', { class: 'shead' }, hb('bell', '알림'), el('span', { class: 'grow' }), alInfo(), el('button', { class: 'ib', type: 'button', onclick: shut, 'aria-label': '닫기' }, icon('close'))),
         el('div', { class: 'rbody' },
           el('div', { class: 'rform' }, el('div', { class: 'rdel' }, tIn, cur ? el('button', { class: 'ghost sm danger', type: 'button', onclick: () => { shut(); onSave('', false); } }, icon('trash'), '삭제') : null), autoRow),
           el('div', { class: 'dlgf' },
@@ -1129,7 +1130,7 @@
     const list = el('div', { class: 'srl' });
     let ord = 'early';
     m.append(el('div', { class: 'back', onclick: close }), el('div', { class: 'dlg sdlg' },
-      el('div', { class: 'shead' }, hb('bell', '알림 관리'), el('button', { class: 'ib', type: 'button', onclick: close, 'aria-label': '닫기' }, icon('close'))),
+      el('div', { class: 'shead' }, hb('bell', '알림 관리'), el('span', { class: 'grow' }), alInfo(), el('button', { class: 'ib', type: 'button', onclick: close, 'aria-label': '닫기' }, icon('close'))),
       sortBar([['early', '빠른 순'], ['late', '늦은 순'], ['az', '오름차순'], ['za', '내림차순']], 'early', (v) => { ord = v; draw(); }), list));
     const draw = () => {
       const k = (t) => t.date + ' ' + t.al;
@@ -3058,11 +3059,14 @@
     return grid.map((r) => Array.from(r, (x) => x || '').join('\t').replace(/\t+$/, '')).filter((l, i, arr) => l || arr[i + 1]).join('\n');
   }
   /* 업로드 가능 형식 안내 (작은 말풍선) */
-  function fmtPop(btn, hov) { // hov: 마우스를 올리면 열리는 말풍선(PC) — 눌러서 열면 고정돼요(모바일은 누르기만)
+  function fmtPop(btn, hov) { // 업로드 가능 형식 안내
+    infoPop(btn, [el('div', {}, el('span', {}, icon('excel'), '엑셀 업로드'), el('small', {}, '첫 번째 시트를 불러와요.')),
+      el('div', {}, el('span', {}, icon('image'), '이미지 업로드'), el('small', {}, '이미지를 그대로 보여 줘요.'))], hov);
+  }
+  /* 작은 안내 말풍선 (정보 아이콘 옆에 뜸). hov: 마우스를 올리면 열리는 말풍선(PC) — 눌러서 열면 고정돼요(모바일은 누르기만) */
+  function infoPop(btn, kids, hov) {
     document.querySelector('.fmtpop')?.remove();
-    const pop = el('div', { class: 'fmtpop' },
-      el('div', {}, el('span', {}, icon('excel'), '엑셀 업로드'), el('small', {}, '첫 번째 시트를 불러와요.')),
-      el('div', {}, el('span', {}, icon('image'), '이미지 업로드'), el('small', {}, '이미지를 그대로 보여 줘요.')));
+    const pop = el('div', { class: 'fmtpop' }, ...kids);
     if (hov) pop.dataset.hov = '1';
     document.body.append(pop);
     const r = btn.getBoundingClientRect();
