@@ -3651,8 +3651,10 @@
       body.append(tbl);
       /* 창이 좁아 글이 여러 줄로 접혀 표가 더 길어지면, 스크롤바가 생기지 않게 팝업 높이를 표에 맞춰요 */
       if (dlg && dlg.isConnected) {
+        /* 표가 있으면 팝업 높이를 그 주의 표 내용에 딱 맞춰요(8줄 기준 기본 높이보다 줄이 적으면 아래 여백 없이 줄어들고, 많으면 늘어나요) — 단, 너무 작아지지 않게 최소 높이를 둬요 */
         const need = Math.ceil(dlg.offsetHeight - body.clientHeight + tbl.offsetHeight + 2), cur = parseFloat(dlg.style.height) || 0;
-        if (need > cur) dlg.style.height = need + 'px';
+        const nk = kinds.length, to = Math.max(need, 180 + nk * 60);
+        if (Math.abs(to - cur) > 1) { dlg.classList.add('hgt'); clearTimeout(dlg._ht); dlg._ht = setTimeout(() => dlg.classList.remove('hgt'), 340); dlg.style.height = to + 'px'; }
       }
     };
     const load = () => {
