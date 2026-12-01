@@ -3083,6 +3083,10 @@
     };
     const sched = () => { if (saveT) clearTimeout(saveT); saveT = setTimeout(persist, 500); };
     /* 위쪽: 항목 고르기(왼쪽) · 설정(옆) — 급식의 학교 드롭박스와 같은 자리 */
+    const IMODES = [['orig', '원본 크기'], ['w', '폭 맞춤'], ['page', '쪽 맞춤']]; // 이미지 보기 방식: 원본 크기(스크롤) · 폭 맞춤(팝업 폭에 맞추고 세로 스크롤) · 쪽 맞춤(전체가 한눈에 보이게 줄임)
+    const imode = () => { const v = ls.get('hagisiro:imgfit'); return IMODES.some((x) => x[0] === v) ? v : 'orig'; };
+    const imodeSel = () => el('select', { class: 'imode', 'aria-label': '이미지 보기 방식', onchange: (e) => { ls.set('hagisiro:imgfit', e.target.value); fitImg(); } },
+      IMODES.map(([k, n]) => el('option', { value: k, selected: k === imode() }, n)));
     const entRow = (...extra) => el('div', { class: 'mk mopts docent' },
       el('select', { 'aria-label': meta[1], onchange: (e) => { if (saveT) persist(); PF.docSel[type] = e.target.value; savePf(); load(e.target.value); (edit ? drawEdit : drawView)(); } },
         docList(type).map((d) => el('option', { value: d.id, selected: d.id === id }, docName(d)))),
@@ -3093,6 +3097,7 @@
     let drawView = function () {
       m.replaceChildren(el('div', { class: 'back', onclick: close }),
         el('div', { class: 'dlg docdlg' + (cur.kind === 'image' ? ' imgdlg' : '') }, head(), entRow(
+          cur.kind === 'image' ? imodeSel() : null,
           el('button', { class: 'ghost sm', type: 'button', onclick: () => { edit = true; draft = { kind: cur.kind, text: cur.text || '', img: cur.img || '' }; drawEdit(); } }, icon('edit'), '수정')),
           el('div', { class: 'dbody' }, docView(cur))));
     };
@@ -3137,16 +3142,18 @@
       const run = () => {
         const nw = img.naturalWidth, nh = img.naturalHeight; if (!nw) return;
         const hasSrc = 44;
-        const availW = window.innerWidth * 0.94 - 28, availH = window.innerHeight * 0.9 - 150 - hasSrc;
-        const k = Math.min(1, availW / nw, availH / nh);
-        const w = Math.round(nw * k);
+        const availH = window.innerHeight * 0.9 - 150 - hasSrc, maxW = window.innerWidth * 0.94, mode = imode();
+        let w, vbar = 0;
+        if (mode === 'orig') { w = nw; vbar = nh > availH ? 16 : 0; } // 원본 크기 그대로. 창보다 크면 안에서 스크롤(세로 스크롤바가 생기면 그만큼 폭을 더 줘서 가로 스크롤바가 덩달아 생기지 않게)
+        else if (mode === 'w') { const full = Math.round(maxW) - 28; vbar = nh * full / nw > availH ? 16 : 0; w = full - vbar; } // 팝업을 가장 넓게 하고 그 폭에 맞춤(길면 세로 스크롤)
+        else w = Math.round(nw * Math.min(1, (maxW - 28) / nw, availH / nh)); // 쪽 맞춤: 전체가 보이게 줄임(작은 이미지는 키우지 않아요)
         const first0 = !d.dataset.fitted; if (first0) img.style.transition = 'none'; // 처음 맞출 땐 움직임 없이 바로
         img.style.width = w + 'px'; img.style.height = 'auto'; if (first0) { void img.offsetWidth; img.style.transition = ''; }
         /* 사진 폭에 맞추되, 윗줄(드롭박스·버튼)이 한 줄에 들어갈 만큼보다는 좁아지지 않게 — 줄어들고 늘어날 땐 부드럽게 */
         const bar = d.querySelector('.docent');
         let need = 0;
         if (bar) { const it = [...bar.children].filter((k) => !k.classList.contains('grow')); need = it.reduce((a, k) => a + k.offsetWidth, 0) + 8 * it.length + 28 + 2; }
-        const tw = Math.min(Math.max(need, w + 28), window.innerWidth * 0.94) + 'px';
+        const tw = Math.min(Math.max(need, w + 28 + vbar), maxW) + 'px';
         if (!d.dataset.fitted) { d.style.transition = 'none'; d.style.width = tw; void d.offsetWidth; d.style.transition = ''; d.dataset.fitted = '1'; } else d.style.width = tw;
       };
       /* 사진을 아직 못 읽었으면 크기를 맞출 때까지 팝업을 감춰 뒀다가, 맞춘 크기로 한 번에 나타나요 (큰 팝업 → 줄어듦 → 늘어남이 눈에 보이지 않게) */

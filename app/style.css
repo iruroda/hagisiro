@@ -356,7 +356,7 @@ button, input, select, textarea { font-family: inherit; }
 .dt2 th { position: sticky; top: 0; z-index: 1; background: var(--bg2-s); font-weight: 600; border-top: 1px solid var(--line); }
 .dtxt { font-size: var(--fs-lg); line-height: 1.7; max-height: 62vh; overflow: auto; }
 .dimg { text-align: center; max-height: 66vh; overflow: auto; }
-.dimg img { max-width: 100%; border-radius: var(--r); }
+.dimg img { max-width: 100%; border-radius: 0; }
 .tel { color: var(--accent); text-decoration: none; } .tel:hover { text-decoration: underline; }
 .dta { min-height: 280px !important; flex: 1; white-space: pre; font-family: var(--font); }
 .dbtn .lb { display: none; } /* 상단 바로가기는 어디서나 아이콘만 (이름은 마우스를 올리면) */
@@ -544,8 +544,9 @@ body { -webkit-tap-highlight-color: transparent; font-variant-numeric: tabular-n
 .pri.danger { background: var(--sun); color: #fff; }
 
 .docdlg.imgdlg { max-width: 94vw; }
-.imgdlg .dbody, .imgdlg .dimg { overflow: hidden; max-height: none; }
-.imgdlg .dimg img { max-width: 100%; display: block; margin: 0 auto; }
+.imgdlg .dbody { overflow: hidden; display: flex; flex-direction: column; }
+.imgdlg .dimg { overflow: auto; max-height: none; flex: 1; min-height: 0; text-align: left; } /* 이미지는 원본 크기로 보여주고, 창보다 크면 이미지 영역만 스크롤 */
+.imgdlg .dimg img { max-width: none; display: block; border-radius: 0; }
 @keyframes fadeout { to { opacity: 0; } }
 @keyframes popout { to { opacity: 0; transform: translateY(6px) scale(.985); } }
 #modal.closing .back { animation: fadeout .22s ease-out forwards; }
@@ -1356,7 +1357,7 @@ body.widget #top .tab .ic { transform: none; }
 .schcur .schnm input { width: 100%; }
 
 /* 이미지 편집: 마우스를 올리면 이미지가 밝아지고 가운데에 삭제 버튼 */
-.dimgw { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; border-radius: var(--r); overflow: hidden; }
+.dimgw { position: relative; width: fit-content; max-width: none; margin: 0; border-radius: 0; overflow: hidden; }
 .dimgw img { display: block; }
 .dimgdel { width: 100%; opacity: 0; }
 .dimgw:hover .dimgdel, .dimgdel:focus-visible { opacity: 1; }
@@ -1492,3 +1493,4 @@ button:disabled { pointer-events: none; }
 .sbar { justify-content: space-between; }
 .sbar .srt { margin-left: auto; }
 :is(.dlg, #sheet .panel).sizing :is(.mwrap, .dtw, .dtxt, .dimg, .dbody, .rbody, .pbody, .schres, .meals, .mealwrap, .clist, .cform, .cdet, .cgrid, .cdlist, .srl, .sbody, textarea) { overflow: hidden !important; } /* 팝업 높이가 움직이는 동안은 표에 스크롤바가 생기지 않게(자리 비움 설정은 그대로라 폭은 안 흔들려요) */
+.docent select.imode { width: 104px; } /* 이미지 보기 방식(원본 크기·폭 맞춤·쪽 맞춤) */
