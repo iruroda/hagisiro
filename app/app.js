@@ -1875,6 +1875,18 @@
       if (rowDrag && !selDrag) {
         const cur = rowAt(e.clientY);
         if (cur !== rowDrag.row) rowDrag.on = true;
+        if (!rowDrag.on) { // 한 줄 안에서 끌기: 글자 뒤 빈 곳에서 시작해도 잡히고, 글자 전체를 고르면 그 줄이 선택돼요
+          const r0 = rowDrag.row, inp0 = r0.querySelector('input');
+          if (rowDrag.blank) {
+            const c = (rowDrag.cv || (rowDrag.cv = document.createElement('canvas'))).getContext('2d');
+            c.font = getComputedStyle(inp0).font;
+            const x = e.clientX - inp0.getBoundingClientRect().left - (parseFloat(getComputedStyle(inp0).paddingLeft) || 0);
+            let k = 0; while (k < inp0.value.length && c.measureText(inp0.value.slice(0, k + 1)).width - 0.5 * (c.measureText(inp0.value[k]).width) < x) k++;
+            inp0.setSelectionRange(k, inp0.value.length);
+          }
+          const full = inp0.value.length > 0 && inp0.selectionStart === 0 && inp0.selectionEnd === inp0.value.length;
+          r0.classList.toggle('picked', full);
+        }
         if (rowDrag.on) {
           box.classList.add('rowsel');
           if (window.getSelection) window.getSelection().removeAllRanges();
@@ -1888,7 +1900,14 @@
       const r = t && t.closest && t.closest('.td');
       if (r && box.contains(r) && r.classList.contains('picked') !== selDrag.state) r.classList.toggle('picked', selDrag.state);
     };
-    const onUp = () => { selDrag = null; if (rowDrag) { rowDrag = null; box.classList.remove('rowsel'); } };
+    const onUp = () => {
+      selDrag = null;
+      if (rowDrag) {
+        const r0 = rowDrag.row, inp0 = r0.querySelector('input');
+        if (!rowDrag.on && r0.classList.contains('picked') && r0.isConnected) inp0.setSelectionRange(inp0.value.length, inp0.value.length); // 줄이 선택되면 글자 선택 표시는 걷어요
+        rowDrag = null; box.classList.remove('rowsel');
+      }
+    };
     document.addEventListener('pointermove', onMove);
     document.addEventListener('pointerup', onUp);
 
@@ -1926,7 +1945,11 @@
       requestAnimationFrame(fit);
       if (document.fonts) document.fonts.ready.then(() => requestAnimationFrame(fit)); // 글꼴이 늦게 와서 너비가 달라져도 다시 맞춰요
       ['compositionupdate', 'compositionend', 'keyup'].forEach((t) => inp.addEventListener(t, () => requestAnimationFrame(fit))); // 모바일 한글 입력: 조합 중인 마지막 글자까지 넓혀요
-      row.addEventListener('mousedown', (e) => { if (e.target === row) { e.preventDefault(); inp.focus(); const n = inp.value.length; inp.setSelectionRange(n, n); } });
+      row.addEventListener('mousedown', (e) => { // 글자 뒤 빈 곳(줄 오른쪽)을 눌러도 그 줄을 잡아요
+        if (e.target === inp || bl.contains(e.target)) return;
+        e.preventDefault(); inp.focus(); const n = inp.value.length; inp.setSelectionRange(n, n);
+        if (e.button === 0) { clearPicks(); rowDrag = { row, on: false, blank: true }; }
+      });
       inp.addEventListener('input', () => { it.text = inp.value; fit(); });
       inp.addEventListener('scroll', () => { if (inp.scrollLeft && inp.scrollWidth - inp.clientWidth <= 4) inp.scrollLeft = 0; }); // 글자가 다 들어가는데 브라우저가 늦게 옆으로 밀면 그 순간 되돌림
       onEnter(inp, () => {
