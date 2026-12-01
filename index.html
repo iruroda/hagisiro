@@ -51,6 +51,12 @@ img { max-width: 100%; height: auto; display: block; }
 .btn .tip svg { width: 17px; height: 17px; }
 .btn .tip::after { content: attr(data-tip); position: absolute; top: calc(100% + 8px); left: 0; right: 0; padding: 8px 12px; border-radius: 8px; background: var(--card); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0,0,0,.25); font-size: 13px; font-weight: 500; line-height: 1.45; text-align: center; white-space: normal; word-break: keep-all; text-wrap: balance; opacity: 0; z-index: 5; pointer-events: none; transition: opacity .12s; } /* 앱의 메뉴·드롭다운 카드와 같은 모양, 버튼 폭에 맞춰 바로 아래에 */
 .btn .tip:hover::after, .btn .tip:focus-visible::after { opacity: 1; }
+/* 터치 기기에서만: 정보(i) 주변을 눌러도 다운로드가 되지 않게(눌린 자리를 정보 아이콘이 넉넉히 받고, 눌러서 말풍선을 열고 닫아요). PC는 그대로 */
+@media (hover: none) and (pointer: coarse) {
+  .btn .tip { padding: 12px; margin: -12px -12px -12px -4px; }
+  .btn .tip::after { pointer-events: none; }
+  .btn .tip.on::after { opacity: 1; }
+}
 a, button { -webkit-tap-highlight-color: transparent; }
 .cta .m { grid-column: 2; grid-row: 1 / span 2; }
 
@@ -369,6 +375,19 @@ img, svg { -webkit-user-drag: none; user-drag: none; }
     </ol>
   </section>
 </main>
+<script>
+/* 터치 기기: 정보(i)를 누르면 다운로드 대신 안내 말풍선만 열고 닫아요 */
+(function () {
+  if (!window.matchMedia || !matchMedia('(hover: none) and (pointer: coarse)').matches) return;
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('.btn .tip');
+    document.querySelectorAll('.tip.on').forEach(function (x) { if (x !== t) x.classList.remove('on'); });
+    if (!t) return;
+    e.preventDefault(); e.stopPropagation();
+    t.classList.toggle('on');
+  }, true);
+})();
+</script>
 <script>
 /* 소개 페이지 전체: 드래그·오른쪽 클릭·글자 선택 금지 */
 ['contextmenu', 'dragstart', 'selectstart'].forEach((t) => document.addEventListener(t, (e) => e.preventDefault()));

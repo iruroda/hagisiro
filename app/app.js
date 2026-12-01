@@ -211,6 +211,7 @@
     ddays: [], alms: [], todos: [], classes: [], att: [], settings: [], days: [], repeats: [], docs: [],
     extra: {},
     weekAll: ls.get('hagisiro:weekall') === '1',
+    attInc: ls.get('hagisiro:attinc') === '1', // 출결 월별: 통계에 출석인정 포함(기본 미포함)
     user: null, cloud: null, cloudMod: null, cloudAvail: false,
     guest: ls.get('hagisiro:guest') === '1', ready: false, clsLoaded: true,
     clsId: ls.get('hagisiro:cls'),
@@ -799,7 +800,8 @@
     if (S.topSum && S.view === 'att') { // 통계는 날짜 줄(일별·주별) 또는 월별 화면 맨 위에 둠 — 맨 윗줄은 항상 고정
       const nx = S.sub === 'month' ? null : $('#main .dhead .dttl + .ib');
       const mh = $('#main .mhead');
-      if (nx) nx.after(S.topSum); else if (mh) mh.append(S.topSum); else if (main.firstElementChild) main.firstElementChild.prepend(S.topSum);
+      const gr = mh && mh.querySelector(':scope > .grow');
+      if (nx) nx.after(S.topSum); else if (mh) { if (gr) gr.before(S.topSum); else mh.append(S.topSum); } else if (main.firstElementChild) main.firstElementChild.prepend(S.topSum);
     }
     animateMain(main, snap, ghost);
     S.topSum = null;
@@ -1691,19 +1693,26 @@
       const pick = (root) => [...document.querySelectorAll(root + ' button[aria-label]')].find((b) => b.offsetParent && !b.disabled && re.test(b.getAttribute('aria-label')));
       return (S.view === 'att' && pick('#main')) || pick('#top');
     };
+    const vScroll = (n) => { for (let e = n; e && e !== document.body; e = e.parentElement) { if (e.scrollHeight > e.clientHeight + 2) { const o = getComputedStyle(e).overflowY; if (o === 'auto' || o === 'scroll') return true; } } return false; };
     document.addEventListener('touchstart', (e) => {
       sw = null;
       if (e.touches.length !== 1 || S.editing || (S.view !== 'cal' && S.view !== 'att')) return;
       const t = e.target;
-      if (!t.closest || !t.closest('#main') || t.closest('input, textarea, select, .dlg, #sheet, .tour') || hScroll(t)) return; // 옆으로 스크롤되는 표 안에서는 표를 스크롤
-      sw = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+      if (!t.closest || !t.closest('#main') || t.closest('input, textarea, select, .dlg, #sheet, .tour')) return;
+      const hOk = !hScroll(t), vOk = weekMode() && !vScroll(t); // 옆으로 스크롤되는 표 안에서는 표를 스크롤 / 이번 주 기준 보기에서는 위아래로 밀어도 주 이동(안에서 위아래로 스크롤되는 칸은 제외)
+      if (!hOk && !vOk) return;
+      sw = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), hOk, vOk };
     }, { passive: true });
     document.addEventListener('touchend', (e) => {
       if (!sw) return;
-      const p = e.changedTouches[0], dx = p.clientX - sw.x, dy = p.clientY - sw.y, dt = Date.now() - sw.t;
+      const p = e.changedTouches[0], dx = p.clientX - sw.x, dy = p.clientY - sw.y, dt = Date.now() - sw.t, k = sw;
       sw = null;
-      if (dt > 700 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-      const b = navBtn(dx < 0); // 왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전
+      if (dt > 700) return;
+      let next = null;
+      if (k.hOk && Math.abs(dx) >= 60 && Math.abs(dx) >= Math.abs(dy) * 1.5) next = dx < 0; // 왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전
+      else if (k.vOk && Math.abs(dy) >= 60 && Math.abs(dy) >= Math.abs(dx) * 1.5) next = dy < 0; // 위로 밀면 다음 주, 아래로 밀면 이전 주
+      if (next === null) return;
+      const b = navBtn(next);
       if (b) b.click();
     }, { passive: true });
   }
@@ -2302,7 +2311,9 @@
   function monthView(cls) {
     const frag = el('div', { class: 'mv' });
     const ph = () => el('span', { class: 'ib ph', 'aria-hidden': 'true' }); // 일별·주별의 ‹ › 자리 (월 이동은 위 헤더에 있어서 버튼 없음)
-    frag.append(el('div', { class: 'dhead mhead' }, el('b', { class: 'dttl mttl0' }, `${S.m + 1}월`)));
+    const setInc = (v) => { if (S.attInc === v) return; S.attInc = v; ls.set('hagisiro:attinc', v ? '1' : ''); render(); const t = $('#main .mv > .mwrap'); if (t && t.animate) t.animate({ opacity: [0, 1] }, { duration: 220, easing: 'ease-out' }); };
+    frag.append(el('div', { class: 'dhead mhead' }, el('b', { class: 'dttl mttl0' }, `${S.m + 1}월`), el('span', { class: 'grow' }),
+      el('div', { class: 'seg' }, el('button', { type: 'button', class: S.attInc ? 'on' : '', onclick: () => setInc(true) }, '통계에 출석인정 포함'), el('button', { type: 'button', class: S.attInc ? '' : 'on', onclick: () => setInc(false) }, '미포함')))); // 오른쪽 결·지·조·과 통계에 출석인정을 셀지(기본 미포함)
     const recs = monthRecs(cls);
     const by = {};
     recs.forEach((a) => { (by[a.studentId + '|' + a.date] = by[a.studentId + '|' + a.date] || []).push(a); });
@@ -2328,7 +2339,7 @@
         tr.append(td);
       }
       TYPES.forEach((t) => {
-        const n = recs.filter((a) => a.studentId === s.id && a.type === t).length;
+        const n = recs.filter((a) => a.studentId === s.id && a.type === t && (S.attInc || a.cat !== '출석인정')).length;
         tr.append(el('td', { class: 'sum' + (n ? ' has t-' + t : '') }, n || ''));
       });
       tbody.append(tr);
