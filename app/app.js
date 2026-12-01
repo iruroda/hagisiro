@@ -1166,8 +1166,15 @@
     ls.set(AL_KEY, JSON.stringify(done.slice(-300)));
     fire.forEach((a) => {
       let shown = false;
-      if (window.Notification && Notification.permission === 'granted') { try { new Notification(a.text, { body: `${md(a.date)} ${a.al}`, tag: 'hagisiro-' + a.id, ...(S.instWidget ? {} : { icon: new URL('icons/notif-192.png', location.href).href }) }); /* 설치식 위젯은 알림 위쪽에 앱 아이콘이 나와서 본문 아이콘은 빼요 */ shown = true; } catch (e) { /* 앱 안 팝업으로 대신 */ } }
-      if (!shown) notice(`${a.text}\n${md(a.date)} ${a.al}`);
+      const nTitle = a.text, nOpt = { body: `${md(a.date)} ${a.al}`, tag: 'hagisiro-' + a.id, ...(S.instWidget ? {} : { icon: new URL('icons/notif-192.png', location.href).href }) }; /* 설치식 위젯은 알림 위쪽에 앱 아이콘이 나와서 본문 아이콘은 빼요 */
+      const inApp = () => notice(`${a.text}\n${md(a.date)} ${a.al}`);
+      if (window.Notification && Notification.permission === 'granted') {
+        try { new Notification(nTitle, nOpt); shown = true; } // PC
+        catch (e) { // 안드로이드 크롬 등은 new Notification을 못 쓰고 서비스워커로만 알림을 띄울 수 있어요 → 폰 자체 알림. 안 되면 앱 안 팝업으로 대신
+          if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) { shown = true; navigator.serviceWorker.getRegistration().then((reg) => (reg ? reg.showNotification(nTitle, nOpt) : Promise.reject())).catch(inApp); }
+        }
+      }
+      if (!shown) inApp();
     });
   }
   setInterval(() => { if (S.ready) alarmTick(); }, 15000);
