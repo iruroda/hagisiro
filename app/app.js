@@ -1096,7 +1096,7 @@
   }
 
   /* ---------- 알림: 할 일에 시각을 붙이면 그날 그 시각에 알려줘요 ---------- */
-  const alInfo = () => (isMobile() ? el('button', { class: 'ib sm', type: 'button', 'aria-label': '안내', onclick: (e) => { e.stopPropagation(); infoPop(e.currentTarget, [el('div', { class: 'ftxt' }, '모바일에서는 웹페이지를 열어 둔 동안에만 알림이 울려요.')]); } }, icon('info')) : null); // 모바일에서만: 알림은 페이지가 열려 있을 때만 울려요
+  const alInfo = () => (isMobile() ? el('button', { class: 'ib sm', type: 'button', 'aria-label': '안내', onclick: (e) => { e.stopPropagation(); infoPop(e.currentTarget, [el('div', { class: 'ftxt' }, '모바일에서는 웹페이지를 화면에 열어 둔 동안에만 알림이 울려요.')]); } }, icon('info')) : null); // 모바일에서만: 알림은 페이지가 열려 있을 때만 울려요
   function openAlarmTime(cur, curKeep, onSave) {
     const layer = el('div', { class: 'askw' });
     const key = (e) => { if (e.key === 'Escape') { e.stopPropagation(); shut(); } };
