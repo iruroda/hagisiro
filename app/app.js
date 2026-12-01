@@ -1699,7 +1699,7 @@
       if (e.touches.length !== 1 || S.editing || (S.view !== 'cal' && S.view !== 'att')) return;
       const t = e.target;
       if (!t.closest || !t.closest('#main') || t.closest('input, textarea, select, .dlg, #sheet, .tour')) return;
-      const hOk = !hScroll(t), vOk = weekMode() && !vScroll(t); // 옆으로 스크롤되는 표 안에서는 표를 스크롤 / 이번 주 기준 보기에서는 위아래로 밀어도 주 이동(안에서 위아래로 스크롤되는 칸은 제외)
+      const hOk = !hScroll(t) && !weekMode(), vOk = weekMode() && !vScroll(t); // 옆으로 스크롤되는 표 안에서는 표를 스크롤 / 이번 주 기준 보기는 위아래로만 주 이동(좌우 드래그는 막음, 안에서 위아래로 스크롤되는 칸은 제외)
       if (!hOk && !vOk) return;
       sw = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), hOk, vOk };
     }, { passive: true });
@@ -2313,7 +2313,7 @@
     const ph = () => el('span', { class: 'ib ph', 'aria-hidden': 'true' }); // 일별·주별의 ‹ › 자리 (월 이동은 위 헤더에 있어서 버튼 없음)
     const setInc = (v) => { if (S.attInc === v) return; S.attInc = v; ls.set('hagisiro:attinc', v ? '1' : ''); render(); const t = $('#main .mv > .mwrap'); if (t && t.animate) t.animate({ opacity: [0, 1] }, { duration: 220, easing: 'ease-out' }); };
     frag.append(el('div', { class: 'dhead mhead' }, el('b', { class: 'dttl mttl0' }, `${S.m + 1}월`), el('span', { class: 'grow' }),
-      el('div', { class: 'seg' }, el('button', { type: 'button', class: S.attInc ? 'on' : '', onclick: () => setInc(true) }, '통계에 출석인정 포함'), el('button', { type: 'button', class: S.attInc ? '' : 'on', onclick: () => setInc(false) }, '미포함')))); // 오른쪽 결·지·조·과 통계에 출석인정을 셀지(기본 미포함)
+      el('div', { class: 'seg' }, el('button', { type: 'button', class: S.attInc ? 'on' : '', onclick: () => setInc(true) }, '합계에 출석인정 포함'), el('button', { type: 'button', class: S.attInc ? '' : 'on', onclick: () => setInc(false) }, '미포함')))); // 오른쪽 결·지·조·과 통계에 출석인정을 셀지(기본 미포함)
     const recs = monthRecs(cls);
     const by = {};
     recs.forEach((a) => { (by[a.studentId + '|' + a.date] = by[a.studentId + '|' + a.date] || []).push(a); });
