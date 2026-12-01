@@ -1496,3 +1496,4 @@ button:disabled { pointer-events: none; }
 .docent select.imode { width: 104px; } /* 이미지 보기 방식(원본 크기·폭 맞춤·쪽 맞춤) */
 .fmtpop[data-hov] { pointer-events: none; } /* 마우스를 올려서 연 말풍선은 안내만(마우스가 벗어나면 닫혀요) */
 .fmtpop .ftxt { line-height: 1.5; word-break: keep-all; } /* 글만 있는 안내 말풍선 */
+.shead .hb + .ib { margin-left: 4px; } /* 제목 바로 뒤 안내 아이콘 간격 */

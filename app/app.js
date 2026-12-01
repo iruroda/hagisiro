@@ -1096,7 +1096,7 @@
   }
 
   /* ---------- 알림: 할 일에 시각을 붙이면 그날 그 시각에 알려줘요 ---------- */
-  const alInfo = () => (isMobile() ? el('button', { class: 'ib sm', type: 'button', 'aria-label': '안내', onclick: (e) => { e.stopPropagation(); infoPop(e.currentTarget, [el('div', { class: 'ftxt' }, '모바일에서는 이 페이지를 화면에 열어 둔 동안에만 알림이 울려요.')]); } }, icon('info')) : null); // 모바일에서만: 알림은 페이지가 열려 있을 때만 울려요
+  const alInfo = () => (isMobile() ? el('button', { class: 'ib sm', type: 'button', 'aria-label': '안내', onclick: (e) => { e.stopPropagation(); infoPop(e.currentTarget, [el('div', { class: 'ftxt' }, '모바일에서는 하기시로 웹페이지를 화면에 열어 둔 동안에만 알림이 울려요.')]); } }, icon('info')) : null); // 모바일에서만: 알림은 페이지가 열려 있을 때만 울려요
   function openAlarmTime(cur, curKeep, onSave) {
     const layer = el('div', { class: 'askw' });
     const key = (e) => { if (e.key === 'Escape') { e.stopPropagation(); shut(); } };
@@ -1113,7 +1113,7 @@
     });
     layer.append(el('div', { class: 'back', onclick: shut }),
       el('div', { class: 'dlg rdlg aldlg' },
-        el('div', { class: 'shead' }, hb('bell', '알림'), el('span', { class: 'grow' }), alInfo(), el('button', { class: 'ib', type: 'button', onclick: shut, 'aria-label': '닫기' }, icon('close'))),
+        el('div', { class: 'shead' }, hb('bell', '알림'), alInfo(), el('span', { class: 'grow' }), el('button', { class: 'ib', type: 'button', onclick: shut, 'aria-label': '닫기' }, icon('close'))),
         el('div', { class: 'rbody' },
           el('div', { class: 'rform' }, el('div', { class: 'rdel' }, tIn, cur ? el('button', { class: 'ghost sm danger', type: 'button', onclick: () => { shut(); onSave('', false); } }, icon('trash'), '삭제') : null), autoRow),
           el('div', { class: 'dlgf' },
@@ -1130,7 +1130,7 @@
     const list = el('div', { class: 'srl' });
     let ord = 'early';
     m.append(el('div', { class: 'back', onclick: close }), el('div', { class: 'dlg sdlg' },
-      el('div', { class: 'shead' }, hb('bell', '알림 관리'), el('span', { class: 'grow' }), alInfo(), el('button', { class: 'ib', type: 'button', onclick: close, 'aria-label': '닫기' }, icon('close'))),
+      el('div', { class: 'shead' }, hb('bell', '알림 관리'), alInfo(), el('span', { class: 'grow' }), el('button', { class: 'ib', type: 'button', onclick: close, 'aria-label': '닫기' }, icon('close'))),
       sortBar([['early', '빠른 순'], ['late', '늦은 순'], ['az', '오름차순'], ['za', '내림차순']], 'early', (v) => { ord = v; draw(); }), list));
     const draw = () => {
       const k = (t) => t.date + ' ' + t.al;
