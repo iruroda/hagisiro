@@ -1494,3 +1494,4 @@ button:disabled { pointer-events: none; }
 .sbar .srt { margin-left: auto; }
 :is(.dlg, #sheet .panel).sizing :is(.mwrap, .dtw, .dtxt, .dimg, .dbody, .rbody, .pbody, .schres, .meals, .mealwrap, .clist, .cform, .cdet, .cgrid, .cdlist, .srl, .sbody, textarea) { overflow: hidden !important; } /* 팝업 높이가 움직이는 동안은 표에 스크롤바가 생기지 않게(자리 비움 설정은 그대로라 폭은 안 흔들려요) */
 .docent select.imode { width: 104px; } /* 이미지 보기 방식(원본 크기·폭 맞춤·쪽 맞춤) */
+.fmtpop[data-hov] { pointer-events: none; } /* 마우스를 올려서 연 말풍선은 안내만(마우스가 벗어나면 닫혀요) */

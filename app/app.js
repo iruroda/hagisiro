@@ -26,6 +26,7 @@
   const { CATS, TYPES, KINDS, END } = P;
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const byOrd = (a, b) => (a.ord || 0) - (b.ord || 0) || (a.created || 0) - (b.created || 0);
+  const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches); // PC(마우스): 올리면 열림, 모바일(터치): 누르기
   const isMobile = () => !/[?&]widget/.test(location.search) && !!(window.matchMedia && window.matchMedia('(max-width:700px)').matches);
   /* 손가락으로만 쓰는 기기(태블릿 등): 두 번 누르기가 잘 안 먹어서, 날짜 칸을 한 번 누르면 바로 입력창이 떠요 */
   const tapEdit = () => isMobile() || (!/[?&]widget/.test(location.search) && !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches));
@@ -3046,11 +3047,12 @@
     return grid.map((r) => Array.from(r, (x) => x || '').join('\t').replace(/\t+$/, '')).filter((l, i, arr) => l || arr[i + 1]).join('\n');
   }
   /* 업로드 가능 형식 안내 (작은 말풍선) */
-  function fmtPop(btn) {
+  function fmtPop(btn, hov) { // hov: 마우스를 올리면 열리는 말풍선(PC) — 눌러서 열면 고정돼요(모바일은 누르기만)
     document.querySelector('.fmtpop')?.remove();
     const pop = el('div', { class: 'fmtpop' },
       el('div', {}, el('span', {}, icon('excel'), '엑셀 업로드'), el('small', {}, '첫 번째 시트를 불러와요.')),
       el('div', {}, el('span', {}, icon('image'), '이미지 업로드'), el('small', {}, '이미지를 그대로 보여 줘요.')));
+    if (hov) pop.dataset.hov = '1';
     document.body.append(pop);
     const r = btn.getBoundingClientRect();
     pop.style.left = Math.max(8, Math.min(r.left, innerWidth - pop.offsetWidth - 8)) + 'px';
@@ -3084,8 +3086,8 @@
     const sched = () => { if (saveT) clearTimeout(saveT); saveT = setTimeout(persist, 500); };
     /* 위쪽: 항목 고르기(왼쪽) · 설정(옆) — 급식의 학교 드롭박스와 같은 자리 */
     const IMODES = [['orig', '원본 크기'], ['w', '폭 맞춤'], ['page', '쪽 맞춤']]; // 이미지 보기 방식: 원본 크기(스크롤) · 폭 맞춤(팝업 폭에 맞추고 세로 스크롤) · 쪽 맞춤(전체가 한눈에 보이게 줄임)
-    const imode = () => { const v = ls.get('hagisiro:imgfit'); return IMODES.some((x) => x[0] === v) ? v : 'orig'; };
-    const imodeSel = () => el('select', { class: 'imode', 'aria-label': '이미지 보기 방식', onchange: (e) => { ls.set('hagisiro:imgfit', e.target.value); fitImg(); } },
+    const imode = () => { const v = S.imgFit || ls.get('hagisiro:imgfit'); return IMODES.some((x) => x[0] === v) ? v : 'orig'; }; // 저장소를 못 쓰는 환경에서도 바뀌도록 메모리(S.imgFit)에 먼저 담아요
+    const imodeSel = () => el('select', { class: 'imode', 'aria-label': '이미지 보기 방식', onchange: (e) => { S.imgFit = e.target.value; ls.set('hagisiro:imgfit', e.target.value); fitImg(); } },
       IMODES.map(([k, n]) => el('option', { value: k, selected: k === imode() }, n)));
     const entRow = (...extra) => el('div', { class: 'mk mopts docent' },
       el('select', { 'aria-label': meta[1], onchange: (e) => { if (saveT) persist(); PF.docSel[type] = e.target.value; savePf(); load(e.target.value); (edit ? drawEdit : drawView)(); } },
@@ -3131,7 +3133,7 @@
         el('div', { class: 'dlg docdlg' + (draft.kind === 'image' ? ' imgdlg' : '') }, head(), entRow(
           el('button', { class: 'ghost sm', type: 'button', onclick: () => upload('.xlsx,.xls,.xlsm') }, icon('excel'), '엑셀 업로드'),
           el('button', { class: 'ghost sm', type: 'button', onclick: () => upload('image/*') }, icon('image'), '이미지 업로드'),
-          el('button', { class: 'ib sm', type: 'button', 'aria-label': '설명', onclick: (e) => { e.stopPropagation(); fmtPop(e.currentTarget); } }, icon('info')),
+          el('button', { class: 'ib sm', type: 'button', 'aria-label': '설명', onclick: (e) => { e.stopPropagation(); fmtPop(e.currentTarget); }, onmouseenter: (e) => { if (canHover() && !document.querySelector('.fmtpop')) fmtPop(e.currentTarget, true); }, onmouseleave: () => { const p = document.querySelector('.fmtpop[data-hov]'); if (p) p.remove(); } }, icon('info')),
           el('button', { class: 'ghost sm', type: 'button', onclick: () => { persist(); if (docHas(cur)) { edit = false; drawView(); } else close(); } }, icon('check'), '완료')),
           body));
       if (draft.kind === 'text' && draft.text) ta.focus();
