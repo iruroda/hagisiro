@@ -3625,7 +3625,7 @@
     const fit = (first) => {
       if (!dlg) return;
       const n = MEAL_KINDS.filter((k) => (PF.mk || MEAL_KINDS).includes(k)).length;
-      const h = (190 + n * 155) + 'px';
+      const h = (180 + n * 137) + 'px'; // 한 끼 칸에 메뉴 8줄이 들어가는 높이(137px = 11px×1.45×8줄 + 여백)를 기준으로, 위쪽 제목·옵션·표 머리줄 180px
       if (!first && dlg.style.height !== h) { // 크기가 변하는 동안은 세로 스크롤바를 숨겨서 표 폭이 흔들리지 않게
         dlg.classList.add('hgt'); clearTimeout(dlg._ht); dlg._ht = setTimeout(() => dlg.classList.remove('hgt'), 340);
       }
