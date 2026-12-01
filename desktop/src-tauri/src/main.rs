@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 use std::{fs, path::{Path, PathBuf}, sync::Mutex, time::Duration};
 use tauri::image::Image;
-use tauri::menu::{IconMenuItem, Menu};
+use tauri::menu::{IconMenuItem, IsMenuItem, Menu};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::webview::PageLoadEvent;
 use tauri::{AppHandle, LogicalPosition, LogicalSize, Manager, PhysicalPosition, PhysicalSize, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent, Wry};
@@ -240,33 +240,58 @@ macro_rules! menu_icon {
         Image::from_bytes(if $dark { d } else { l }).ok()
     }};
 }
-fn menu(app: &AppHandle) -> tauri::Result<(Menu<Wry>, IconMenuItem<Wry>, IconMenuItem<Wry>)> {
+/* ctx: 위젯 위 오른쪽 버튼 메뉴. 지금 해당 없는 항목('열기' 또는 '숨기기')은 아예 빼고, 아이콘 크기는 마우스가 있는 모니터의 배율로 골라요
+   (모니터마다 배율이 다를 때 주 화면 기준 크기가 다른 화면에서 깨져 보이던 문제. 회색 항목 아이콘이 검은 네모로 나오던 것도 회색 항목을 없애서 피함) */
+fn menu(app: &AppHandle, ctx: bool) -> tauri::Result<(Menu<Wry>, IconMenuItem<Wry>, IconMenuItem<Wry>)> {
     // 글자를 상태에 따라 바꾸지 않고 고정: 클릭하는 순간 메뉴를 갈아끼우면 빈 작은 상자만 뜨던 문제
     let (scale, dark) = app.get_webview_window("main")
         .map(|w| (w.scale_factor().unwrap_or(1.0), matches!(w.theme(), Ok(tauri::Theme::Dark))))
         .unwrap_or((1.0, false));
-    // 아이콘을 몇 px로 그릴지: Windows 작은 아이콘 칸(SM_CXSMICON)과 주 화면 배율(16×배율) 중 큰 쪽. 한쪽이 100%로 잘못 읽혀도 작게 뽑히지 않게
-    let sys = unsafe { windows_sys::Win32::UI::WindowsAndMessaging::GetSystemMetrics(windows_sys::Win32::UI::WindowsAndMessaging::SM_CXSMICON) }.max(0) as u32;
-    let mon = app.primary_monitor().ok().flatten().map(|m| m.scale_factor()).unwrap_or(scale);
-    let want = sys.max((16.0 * mon).round() as u32).max((16.0 * scale).round() as u32);
+    let at_cursor = if ctx { app.cursor_position().ok().and_then(|p| app.monitor_from_point(p.x, p.y).ok().flatten()).map(|m| m.scale_factor()) } else { None };
+    let want = if let Some(sc) = at_cursor {
+        (16.0 * sc).round() as u32
+    } else {
+        // 아이콘을 몇 px로 그릴지: Windows 작은 아이콘 칸(SM_CXSMICON)과 주 화면 배율(16×배율) 중 큰 쪽. 한쪽이 100%로 잘못 읽혀도 작게 뽑히지 않게
+        let sys = unsafe { windows_sys::Win32::UI::WindowsAndMessaging::GetSystemMetrics(windows_sys::Win32::UI::WindowsAndMessaging::SM_CXSMICON) }.max(0) as u32;
+        let mon = app.primary_monitor().ok().flatten().map(|m| m.scale_factor()).unwrap_or(scale);
+        sys.max((16.0 * mon).round() as u32).max((16.0 * scale).round() as u32)
+    };
     let size = [16u32, 20, 24, 28, 32, 40].into_iter().min_by_key(|s| s.abs_diff(want)).unwrap_or(20);
     let vis = win_open(app); // 이미 보이면 열기는, 숨겨져 있으면 숨기기는 회색(누를 수 없게)
     let (io, ih, iq) = (menu_icon!("open", dark, size), menu_icon!("hide", dark, size), menu_icon!("quit", dark, size));
     let o = IconMenuItem::with_id(app, "open", "열기", !vis, io.clone(), None::<&str>)?;
     let h = IconMenuItem::with_id(app, "hide", "숨기기", vis, ih.clone(), None::<&str>)?;
     let q = IconMenuItem::with_id(app, "quit", "종료", true, iq.clone(), None::<&str>)?;
-    let m = Menu::with_items(app, &[&o, &h, &q])?;
-    big_menu_icons(&m, [io, ih, iq]);
+    let (m, icons) = if ctx {
+        if vis { (Menu::with_items(app, &[&h as &dyn IsMenuItem<Wry>, &q])?, vec![ih, iq]) }
+        else { (Menu::with_items(app, &[&o as &dyn IsMenuItem<Wry>, &q])?, vec![io, iq]) }
+    } else {
+        (Menu::with_items(app, &[&o, &h, &q])?, vec![io, ih, iq])
+    };
+    menu_log(&format!("menu ctx={ctx} size={size} want={want} cursor_scale={at_cursor:?} win_scale={scale} dark={dark} vis={vis}"));
+    big_menu_icons(&m, icons);
     Ok((m, o, h))
+}
+
+/* 메뉴 아이콘이 이상하게 나올 때 원인을 찾기 위한 기록 (임시 폴더의 hagisiro-menu.log, 마지막 몇 줄만) */
+fn menu_log(line: &str) {
+    use std::io::Write;
+    let p = std::env::temp_dir().join("hagisiro-menu.log");
+    let old = std::fs::read_to_string(&p).unwrap_or_default();
+    let keep: Vec<&str> = old.lines().rev().take(30).collect::<Vec<_>>().into_iter().rev().collect();
+    if let Ok(mut f) = std::fs::File::create(&p) {
+        for l in keep { let _ = writeln!(f, "{l}"); }
+        let _ = writeln!(f, "{line}");
+    }
 }
 
 /* 메뉴 라이브러리(muda)는 아이콘을 무엇을 주든 16×16px로 줄여 그려요(화면 배율 무시). 그래서 만든 메뉴의 아이콘 칸을 우리가 직접 고른 크기의 그림으로 다시 끼워요.
    실패해도(메뉴 핸들을 못 얻는 등) 원래 아이콘이 그대로 남아요 */
-fn big_menu_icons(m: &Menu<Wry>, icons: [Option<Image<'static>>; 3]) {
+fn big_menu_icons(m: &Menu<Wry>, icons: Vec<Option<Image<'static>>>) {
     use tauri::menu::ContextMenu;
     use windows_sys::Win32::Graphics::Gdi::{CreateDIBSection, BITMAPINFO, BITMAPINFOHEADER, BI_RGB, DIB_RGB_COLORS};
     use windows_sys::Win32::UI::WindowsAndMessaging::{SetMenuItemInfoW, HMENU, MENUITEMINFOW, MIIM_BITMAP};
-    let Ok(hm) = m.hpopupmenu() else { return };
+    let Ok(hm) = m.hpopupmenu() else { menu_log("hpopupmenu 실패"); return };
     for (i, img) in icons.iter().enumerate() {
         let Some(img) = img else { continue };
         let (w, h) = (img.width() as i32, img.height() as i32);
@@ -282,7 +307,7 @@ fn big_menu_icons(m: &Menu<Wry>, icons: [Option<Image<'static>>; 3]) {
             bi.bmiHeader.biCompression = BI_RGB;
             let mut bits: *mut core::ffi::c_void = std::ptr::null_mut();
             let hbm = CreateDIBSection(std::ptr::null_mut(), &bi, DIB_RGB_COLORS, &mut bits, std::ptr::null_mut(), 0);
-            if hbm.is_null() || bits.is_null() { continue; }
+            if hbm.is_null() || bits.is_null() { menu_log(&format!("CreateDIBSection 실패 i={i}")); continue; }
             let dst = std::slice::from_raw_parts_mut(bits as *mut u8, (w * h * 4) as usize);
             for (d, s) in dst.chunks_exact_mut(4).zip(rgba.chunks_exact(4)) {
                 let a = s[3] as u32; // 메뉴 비트맵은 알파가 미리 곱해진 BGRA
@@ -295,7 +320,7 @@ fn big_menu_icons(m: &Menu<Wry>, icons: [Option<Image<'static>>; 3]) {
             mii.cbSize = std::mem::size_of::<MENUITEMINFOW>() as u32;
             mii.fMask = MIIM_BITMAP;
             mii.hbmpItem = hbm;
-            SetMenuItemInfoW(hm as HMENU, i as u32, 1, &mii);
+            if SetMenuItemInfoW(hm as HMENU, i as u32, 1, &mii) == 0 { menu_log(&format!("SetMenuItemInfoW 실패 i={i}")); }
         }
     }
 }
@@ -441,7 +466,7 @@ fn notify(app: AppHandle, title: String, body: String) {
 }
 #[tauri::command]
 fn ctx_menu(app: AppHandle, window: WebviewWindow) {
-    if let Ok((m, _, _)) = menu(&app) { let _ = window.popup_menu(&m); }
+    if let Ok((m, _, _)) = menu(&app, true) { let _ = window.popup_menu(&m); }
 }
 
 fn main() {
@@ -547,7 +572,7 @@ fn main() {
                 _ => {}
             });
 
-            let (tray_menu, mi_open, mi_hide) = menu(&h)?;
+            let (tray_menu, mi_open, mi_hide) = menu(&h, false)?;
             app.manage(TrayItems(mi_open, mi_hide));
             TrayIconBuilder::with_id("tray")
                 .icon(app.default_window_icon().unwrap().clone())
