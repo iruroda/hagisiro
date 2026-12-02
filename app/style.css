@@ -1238,7 +1238,7 @@ body.widget .ddbar:not(.top) { border-top: 0; }
 .dt2 th, .dt2 td, .dtxt { text-align: center; }
 /* 월별 계(결·지·조·과) 머리글과 건수에 유형 색을 입혀요 */
 .mt th.sum[class*="t-"], .mt td.sum.has { color: var(--tc); }
-.cell.other .sb { opacity: .4; }
+.cell.other .sb, .cell.other .ab { opacity: .4; } /* 다른 달 날짜의 출결·상담·급식 버튼도 날짜·할 일과 같이 흐리게 */
 /* 머리줄 토글(캘린더·출결·상담): 글자·아이콘을 '새 테이블 만들기'와 같은 14px/16px로, 토글 크기는 그대로 */
 #top .tab, body.widget #top .tab { font-size: var(--fs-lg); box-sizing: border-box; padding: 0; justify-content: center; }
 #top .tab .ic svg { width: 16px; height: 16px; }
