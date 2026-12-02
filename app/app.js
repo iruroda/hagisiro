@@ -26,7 +26,16 @@
   const { CATS, TYPES, KINDS, END } = P;
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const byOrd = (a, b) => (a.ord || 0) - (b.ord || 0) || (a.created || 0) - (b.created || 0);
-  const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches); // PC(마우스): 올리면 열림, 모바일(터치): 누르기
+  // 입력칸 글자의 실제 폭(소수점까지). scrollWidth는 정수로 반올림돼서 125~150% 배율에서 선택 표시와 1px쯤 어긋났어요
+function textW(inp) {
+  const sp = textW.sp || (textW.sp = Object.assign(document.createElement('span'), {}));
+  if (!sp.isConnected) { sp.style.cssText = 'position:fixed;left:-9999px;top:0;visibility:hidden;white-space:pre;pointer-events:none'; document.body.append(sp); }
+  const cs = getComputedStyle(inp);
+  ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'fontStretch', 'letterSpacing', 'fontKerning', 'fontFeatureSettings', 'fontVariationSettings', 'textTransform'].forEach((k) => { sp.style[k] = cs[k]; });
+  sp.textContent = inp.value || '';
+  return sp.getBoundingClientRect().width;
+}
+const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches); // PC(마우스): 올리면 열림, 모바일(터치): 누르기
   const isMobile = () => !/[?&]widget/.test(location.search) && !!(window.matchMedia && window.matchMedia('(max-width:700px)').matches);
   /* 손가락으로만 쓰는 기기(태블릿 등): 두 번 누르기가 잘 안 먹어서, 날짜 칸을 한 번 누르면 바로 입력창이 떠요 */
   const tapEdit = () => isMobile() || (!/[?&]widget/.test(location.search) && !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches));
@@ -1947,7 +1956,7 @@
         selDrag = { state };
       });
       inp.addEventListener('mousedown', (e) => { clearPicks(); if (e.button === 0) rowDrag = { row, on: false }; });
-      const fit = () => { if (!inp.isConnected) return; inp.style.width = '0px'; const sw0 = inp.scrollWidth; inp.style.setProperty('--tw', Math.max(sw0 - 6, 0) + 'px'); /* 줄 선택 표시를 글자 폭(좌우 여백 3px씩 뺀 값) 그대로 칠하려고 */ inp.style.width = Math.max(Math.ceil(sw0) + 6, 8) + 'px'; const un = () => { if (inp.scrollWidth - inp.clientWidth <= 4) inp.scrollLeft = 0; }; un(); requestAnimationFrame(un); /* 글자가 다 들어가는데 앞쪽이 밀려 잘려 있으면 되돌림(입력 직후 브라우저가 한 번 더 밀기도 해서 한 프레임 뒤에도 확인) */ }; // 배경색은 입력한 글자 뒤에만
+      const fit = () => { if (!inp.isConnected) return; inp.style.width = '0px'; const sw0 = inp.scrollWidth; inp.style.setProperty('--tw', textW(inp) + 'px'); /* 줄 선택 표시를 글자 폭(좌우 여백 3px씩 뺀 값) 그대로 칠하려고 */ inp.style.width = Math.max(Math.ceil(sw0) + 6, 8) + 'px'; const un = () => { if (inp.scrollWidth - inp.clientWidth <= 4) inp.scrollLeft = 0; }; un(); requestAnimationFrame(un); /* 글자가 다 들어가는데 앞쪽이 밀려 잘려 있으면 되돌림(입력 직후 브라우저가 한 번 더 밀기도 해서 한 프레임 뒤에도 확인) */ }; // 배경색은 입력한 글자 뒤에만
       requestAnimationFrame(fit);
       if (document.fonts) document.fonts.ready.then(() => requestAnimationFrame(fit)); // 글꼴이 늦게 와서 너비가 달라져도 다시 맞춰요
       ['compositionupdate', 'compositionend', 'keyup'].forEach((t) => inp.addEventListener(t, () => requestAnimationFrame(fit))); // 모바일 한글 입력: 조합 중인 마지막 글자까지 넓혀요
