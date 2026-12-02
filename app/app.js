@@ -1859,7 +1859,7 @@
       if (row._bl && (row._bl.dataset.raw !== (it.bl || '') || !row._bl.firstChild)) setBullet(row._bl, it.bl);
       ['fg', 'bg'].forEach((k) => { if (it[k]) row.style.setProperty('--t' + k, lgc(it[k])); else row.style.removeProperty('--t' + k); });
     };
-    const clearPicks = () => rows().forEach((r) => r.classList.remove('picked'));
+    const clearPicks = () => rows().forEach((r) => r.classList.remove('picked', 'solo'));
     // 선택한 줄이 있으면 그 줄들, 없으면 커서가 있는 줄
     const targets = (incEmpty) => { // incEmpty: 아직 글자를 안 쓴 줄도 포함 (색·크기는 미리 정할 수 있게)
       let rs = rows().filter((r) => r.classList.contains('picked'));
@@ -1885,13 +1885,13 @@
             inp0.setSelectionRange(k, inp0.value.length);
           }
           const full = inp0.value.length > 0 && inp0.selectionStart === 0 && inp0.selectionEnd === inp0.value.length;
-          r0.classList.toggle('picked', full);
+          r0.classList.toggle('picked', full); r0.classList.toggle('solo', full); // solo: 한 줄 안에서 고른 것 (보이는 표시는 브라우저 글자 선택을 그대로 써서 모양이 바뀌지 않게)
         }
         if (rowDrag.on) {
           box.classList.add('rowsel');
           if (window.getSelection) window.getSelection().removeAllRanges();
           const rs = rows(), a = rs.indexOf(rowDrag.row), b = rs.indexOf(cur), lo = Math.min(a, b), hi = Math.max(a, b);
-          rs.forEach((r, i) => r.classList.toggle('picked', i >= lo && i <= hi));
+          rs.forEach((r, i) => { r.classList.toggle('picked', i >= lo && i <= hi); r.classList.remove('solo'); });
         }
         return;
       }
@@ -1973,7 +1973,7 @@
         const li = last.querySelector('input'), pos = li.value.length - (v.length - e0); li.focus(); li.setSelectionRange(pos, pos);
         if (bar && bar.isConnected && opt.barHost) live();
       });
-      inp.addEventListener('input', () => { it.text = inp.value; fit(); row.classList.remove('picked'); }); // 글자를 고쳐 쓰면 줄 선택은 풀려요
+      inp.addEventListener('input', () => { it.text = inp.value; fit(); row.classList.remove('picked', 'solo'); }); // 글자를 고쳐 쓰면 줄 선택은 풀려요
       inp.addEventListener('scroll', () => { if (inp.scrollLeft && inp.scrollWidth - inp.clientWidth <= 4) inp.scrollLeft = 0; }); // 글자가 다 들어가는데 브라우저가 늦게 옆으로 밀면 그 순간 되돌림
       onEnter(inp, () => {
         if (inp.value.trim() === '' && row === rows().at(-1)) return; // 빈 줄에서 엔터는 아무 일도 안 해요 (닫기는 Esc · 바깥 클릭 · X)
