@@ -1501,7 +1501,7 @@ html, body { overscroll-behavior-y: none; } /* 폰에서 아래로 끌 때(이�
 /* 할 일 편집: 줄 선택·글자 선택 모두 '글자 뒤'에만 같은 연보라로 (줄 전체 배경 대신) */
 .ed .td.picked { background: none; border-radius: 0; }
 .ed .td.picked input { background-image: linear-gradient(color-mix(in srgb, var(--accent) 18%, transparent), color-mix(in srgb, var(--accent) 18%, transparent)); background-clip: content-box, border-box; background-repeat: no-repeat, repeat; background-size: calc(100% - 6px) 100%, auto; border-radius: 0; } /* 글자 영역만 칠해서 일반 글자 선택과 같은 모양 */
-.ed .td input::selection { background: color-mix(in srgb, var(--accent) 18%, transparent); color: inherit; }
+.ed .td input::selection { background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .ed .td.picked input::selection { background: transparent; }
 .ed .td.picked.solo input { background-image: none; } /* 한 줄 안의 선택은 브라우저 글자 선택 표시 그대로 */
 .ed .td.picked.solo input::selection { background: color-mix(in srgb, var(--accent) 18%, transparent); }
