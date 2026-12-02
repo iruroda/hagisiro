@@ -1954,6 +1954,14 @@
       inp.addEventListener('scroll', () => { if (inp.scrollLeft && inp.scrollWidth - inp.clientWidth <= 4) inp.scrollLeft = 0; }); // 글자가 다 들어가는데 브라우저가 늦게 옆으로 밀면 그 순간 되돌림
       onEnter(inp, () => {
         if (inp.value.trim() === '' && row === rows().at(-1)) return; // 빈 줄에서 엔터는 아무 일도 안 해요 (닫기는 Esc · 바깥 클릭 · X)
+        const s0 = inp.selectionStart, e0 = inp.selectionEnd, v = inp.value;
+        if (s0 != null && e0 != null && s0 < v.length) { // 글 가운데서 엔터: 커서 뒤쪽 글자가 아래 새 줄로 내려가요 (글자 모양은 이어받음)
+          const it0 = row._it, nr = mkRow({ text: v.slice(e0), done: false, fg: it0.fg, bg: it0.bg, sz: it0.sz, bl: it0.bl });
+          inp.value = v.slice(0, s0); inp.dispatchEvent(new Event('input'));
+          row.after(nr); const ni = nr.querySelector('input'); ni.focus(); ni.setSelectionRange(0, 0);
+          if (bar && bar.isConnected && opt.barHost) live();
+          return;
+        }
         const nr = mkRow({ text: '', done: false });
         row.after(nr); nr.querySelector('input').focus();
       });
