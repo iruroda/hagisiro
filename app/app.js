@@ -1903,8 +1903,6 @@
     const onUp = () => {
       selDrag = null;
       if (rowDrag) {
-        const r0 = rowDrag.row, inp0 = r0.querySelector('input');
-        if (!rowDrag.on && r0.classList.contains('picked') && r0.isConnected) inp0.setSelectionRange(inp0.value.length, inp0.value.length); // 줄이 선택되면 글자 선택 표시는 걷어요
         rowDrag = null; box.classList.remove('rowsel');
       }
     };
@@ -1950,7 +1948,7 @@
         e.preventDefault(); inp.focus(); const n = inp.value.length; inp.setSelectionRange(n, n);
         if (e.button === 0) { clearPicks(); rowDrag = { row, on: false, blank: true }; }
       });
-      inp.addEventListener('input', () => { it.text = inp.value; fit(); });
+      inp.addEventListener('input', () => { it.text = inp.value; fit(); row.classList.remove('picked'); }); // 글자를 고쳐 쓰면 줄 선택은 풀려요
       inp.addEventListener('scroll', () => { if (inp.scrollLeft && inp.scrollWidth - inp.clientWidth <= 4) inp.scrollLeft = 0; }); // 글자가 다 들어가는데 브라우저가 늦게 옆으로 밀면 그 순간 되돌림
       onEnter(inp, () => {
         if (inp.value.trim() === '' && row === rows().at(-1)) return; // 빈 줄에서 엔터는 아무 일도 안 해요 (닫기는 Esc · 바깥 클릭 · X)
