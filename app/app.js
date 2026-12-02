@@ -1908,6 +1908,13 @@
     };
     document.addEventListener('pointermove', onMove);
     document.addEventListener('pointerup', onUp);
+    const onCopy = (e) => { // 끌어서 고른 줄이 있으면 그 줄들의 글자를 줄바꿈으로 이어 복사
+      const ps = rows().filter((r) => r.classList.contains('picked') && r._it.text.trim());
+      if (!ps.length || !e.clipboardData) return;
+      e.clipboardData.setData('text/plain', ps.map((r) => r._it.text).join('\n'));
+      e.preventDefault();
+    };
+    document.addEventListener('copy', onCopy);
 
     function finish() {
       if (closed) return;
@@ -1916,6 +1923,7 @@
       if (bar) bar.remove();
       document.removeEventListener('pointermove', onMove);
       document.removeEventListener('pointerup', onUp);
+      document.removeEventListener('copy', onCopy);
       commitTodos(ds, rows().map((r) => r._it), origVirtual);
       S.editing = null;
       if (onDone) onDone();
@@ -1947,6 +1955,23 @@
         if (e.target === inp || bl.contains(e.target)) return;
         e.preventDefault(); inp.focus(); const n = inp.value.length; inp.setSelectionRange(n, n);
         if (e.button === 0) { clearPicks(); rowDrag = { row, on: false, blank: true }; }
+      });
+      inp.addEventListener('paste', (e) => { // 여러 줄을 붙여넣으면 줄마다 할 일 하나씩
+        const txt = ((e.clipboardData && e.clipboardData.getData('text')) || '').replace(/\r/g, '');
+        if (!/\n/.test(txt)) return;
+        const parts = txt.split('\n'); while (parts.length > 1 && parts.at(-1).trim() === '') parts.pop();
+        if (parts.length < 2) { e.preventDefault(); document.execCommand('insertText', false, parts[0] || ''); return; }
+        e.preventDefault();
+        const v = inp.value, s0 = inp.selectionStart, e0 = inp.selectionEnd, it0 = row._it;
+        inp.value = v.slice(0, s0) + parts[0]; inp.dispatchEvent(new Event('input'));
+        let last = row;
+        parts.slice(1).forEach((p, i) => {
+          const tail = i === parts.length - 2 ? v.slice(e0) : '';
+          const nr = mkRow({ text: p + tail, done: false, fg: it0.fg, bg: it0.bg, sz: it0.sz, bl: it0.bl });
+          last.after(nr); last = nr;
+        });
+        const li = last.querySelector('input'), pos = li.value.length - (v.length - e0); li.focus(); li.setSelectionRange(pos, pos);
+        if (bar && bar.isConnected && opt.barHost) live();
       });
       inp.addEventListener('input', () => { it.text = inp.value; fit(); row.classList.remove('picked'); }); // 글자를 고쳐 쓰면 줄 선택은 풀려요
       inp.addEventListener('scroll', () => { if (inp.scrollLeft && inp.scrollWidth - inp.clientWidth <= 4) inp.scrollLeft = 0; }); // 글자가 다 들어가는데 브라우저가 늦게 옆으로 밀면 그 순간 되돌림
