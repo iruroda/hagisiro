@@ -1947,7 +1947,7 @@
         selDrag = { state };
       });
       inp.addEventListener('mousedown', (e) => { clearPicks(); if (e.button === 0) rowDrag = { row, on: false }; });
-      const fit = () => { if (!inp.isConnected) return; inp.style.width = '0px'; inp.style.width = Math.max(Math.ceil(inp.scrollWidth) + 6, 8) + 'px'; const un = () => { if (inp.scrollWidth - inp.clientWidth <= 4) inp.scrollLeft = 0; }; un(); requestAnimationFrame(un); /* 글자가 다 들어가는데 앞쪽이 밀려 잘려 있으면 되돌림(입력 직후 브라우저가 한 번 더 밀기도 해서 한 프레임 뒤에도 확인) */ }; // 배경색은 입력한 글자 뒤에만
+      const fit = () => { if (!inp.isConnected) return; inp.style.width = '0px'; const sw0 = inp.scrollWidth; inp.style.setProperty('--tw', Math.max(sw0 - 6, 0) + 'px'); /* 줄 선택 표시를 글자 폭(좌우 여백 3px씩 뺀 값) 그대로 칠하려고 */ inp.style.width = Math.max(Math.ceil(sw0) + 6, 8) + 'px'; const un = () => { if (inp.scrollWidth - inp.clientWidth <= 4) inp.scrollLeft = 0; }; un(); requestAnimationFrame(un); /* 글자가 다 들어가는데 앞쪽이 밀려 잘려 있으면 되돌림(입력 직후 브라우저가 한 번 더 밀기도 해서 한 프레임 뒤에도 확인) */ }; // 배경색은 입력한 글자 뒤에만
       requestAnimationFrame(fit);
       if (document.fonts) document.fonts.ready.then(() => requestAnimationFrame(fit)); // 글꼴이 늦게 와서 너비가 달라져도 다시 맞춰요
       ['compositionupdate', 'compositionend', 'keyup'].forEach((t) => inp.addEventListener(t, () => requestAnimationFrame(fit))); // 모바일 한글 입력: 조합 중인 마지막 글자까지 넓혀요
