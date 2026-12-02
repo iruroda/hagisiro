@@ -1498,3 +1498,8 @@ button:disabled { pointer-events: none; }
 .fmtpop .ftxt { line-height: 1.5; word-break: keep-all; } /* 글만 있는 안내 말풍선 */
 .shead .hb + .ib { margin-left: 4px; } /* 제목 바로 뒤 안내 아이콘 간격 */
 html, body { overscroll-behavior-y: none; } /* 폰에서 아래로 끌 때(이번 주 보기 주 이동 등) 브라우저의 당겨서 새로고침이 되지 않게 */
+/* 할 일 편집: 줄 선택·글자 선택 모두 '글자 뒤'에만 같은 연보라로 (줄 전체 배경 대신) */
+.ed .td.picked { background: none; border-radius: 0; }
+.ed .td.picked input { background-image: linear-gradient(color-mix(in srgb, var(--accent) 18%, transparent), color-mix(in srgb, var(--accent) 18%, transparent)); }
+.ed .td input::selection { background: color-mix(in srgb, var(--accent) 18%, transparent); color: inherit; }
+.ed .td.picked input::selection { background: transparent; }
