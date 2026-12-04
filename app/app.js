@@ -1608,7 +1608,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     const row = (label, key, list) => {
       const r = el('div', { class: 'swr' }, el('span', { class: 'swl' }, label));
       list.forEach(([val, name]) => {
-        const b = el('button', { type: 'button', class: 'swb' + (key === 'bg' ? ' sq' : '') + (val ? '' : ' none') + ((cur && lgc(cur[key] || '') === val) ? ' on' : ''), 'aria-label': `${label} ${name}`, style: val ? `background:${val}` : null });
+        const b = el('button', { type: 'button', class: 'swb' + (key === 'bg' ? ' sq' : '') + (val ? '' : ' none') + ((cur && lgc(cur[key] || '') === val) ? ' on' : ''), 'aria-label': name, style: val ? `background:${val}` : null });
         b.addEventListener('click', (e) => {
           e.stopPropagation();
           r.querySelectorAll('.swb').forEach((x) => x.classList.remove('on')); b.classList.add('on');
