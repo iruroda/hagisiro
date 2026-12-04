@@ -75,7 +75,7 @@ input[type=text]:focus, textarea:focus, select:focus { border-color: var(--accen
 .cell.today .dn { background: var(--accent); color: #fff; border-radius: 99px; padding: 0 6px; min-width: 20px; text-align: center; }
 .sb { flex: 1; min-width: 0; display: flex; gap: 4px; align-items: center; margin: 0 4px; overflow: hidden; white-space: nowrap; font-size: var(--fs-2xs); color: var(--mut); }
 .sb i { font-style: normal; overflow: hidden; text-overflow: ellipsis; }
-.sb .hn { color: var(--sun); font-weight: 600; } .sb .tm { color: var(--teal); }
+.sb .hn { color: var(--sun); font-weight: 600; } .sb .tm { color: var(--text); }
 .cell.hol .dn { color: var(--sun); }
 .seg { gap: 2px; }
 .seg button { padding: 2px 9px; border-radius: var(--r-sm); font-size: var(--fs-sm); color: var(--mut); }
