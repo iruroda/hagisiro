@@ -2639,14 +2639,14 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       if (rec && rec.type === '결석') { // 결석은 조회~종례가 전부 빗금(건드릴 수 없음) + 가운데에 서류 제출 확인
         cells.push(el('td', { class: 'slc absc', colspan: slotN },
           el('div', { class: 'absw' + (needDoc(rec) ? '' : ' nodoc') }, Array.from({ length: slotN }, () => el('span', { class: 'sl t-결석' }, icon('slash'))), needDoc(rec) ? docChk(rec) : null)));
-        const rin = el('input', { type: 'text', class: 'rin', value: rec.reason || '', 'aria-label': `${s.name} 사유`, spellcheck: 'false' });
+        const rin = el('input', { type: 'text', class: 'rin', value: rec.reason || '', 'aria-label': `${s.name} 사유`, spellcheck: 'false', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', enterkeyhint: 'done' });
         rin.addEventListener('change', () => Data.put('att', { ...rec, reason: rin.value.trim() }));
         rin.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) rin.blur(); });
         cells.push(el('td', { class: 'rs' }, el('div', { class: 'rsw' }, rin)));
       } else if (rec) {
         const on = new Set(recCols(rec, last));
         for (let i = 0; i < slotN; i++) cells.push(el('td', { class: 'slc tg' + (on.has(i) ? ' sl t-' + rec.type : ''), onclick: () => toggleSlot(s, rec, i, ds, cls) }, on.has(i) ? icon('slash') : ''));
-        const rin = el('input', { type: 'text', class: 'rin', value: rec.reason || '', 'aria-label': `${s.name} 사유`, spellcheck: 'false' });
+        const rin = el('input', { type: 'text', class: 'rin', value: rec.reason || '', 'aria-label': `${s.name} 사유`, spellcheck: 'false', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', enterkeyhint: 'done' });
         rin.addEventListener('change', () => Data.put('att', { ...rec, reason: rin.value.trim() }));
         rin.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) rin.blur(); });
         cells.push(el('td', { class: 'rs' }, el('div', { class: 'rsw' }, rin)));
