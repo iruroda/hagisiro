@@ -1891,13 +1891,23 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       const row = inp && inp.closest('.td');
       if (!row || !box.contains(row) || e.touches.length !== 1) return;
       tdr = { row, x: e.touches[0].clientX, y: e.touches[0].clientY, on: false };
+      const me = tdr; // 길게 누르면(손가락을 안 움직이고) 폰의 글자 선택 대신 줄 선택으로 — 그대로 끌면 여러 줄
+      me.tm = setTimeout(() => {
+        if (tdr !== me || me.on) return;
+        me.on = true; clearPicks(); box.classList.add('rowsel');
+        const ai = document.activeElement; if (ai && ai.blur) ai.blur();
+        if (window.getSelection) window.getSelection().removeAllRanges();
+        row.classList.add('picked'); try { navigator.vibrate && navigator.vibrate(12); } catch (x) { /* noop */ }
+      }, 380);
     };
     const onTM = (e) => {
       if (!tdr || e.touches.length !== 1) return;
       const t = e.touches[0];
       if (!tdr.on) {
         const dx = t.clientX - tdr.x, dy = t.clientY - tdr.y;
+        if (Math.hypot(dx, dy) > 10) clearTimeout(tdr.tm);
         if (Math.abs(dy) < 8 || Math.abs(dy) < Math.abs(dx)) return;
+        clearTimeout(tdr.tm); box.classList.add('rowsel');
         if (!e.cancelable) { tdr = null; return; } // 이미 화면 스크롤이 시작됐으면 스크롤에 맡김
         tdr.on = true; clearPicks();
         const ai = document.activeElement; if (ai && ai.blur) ai.blur();
@@ -1907,7 +1917,9 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       rs.forEach((r, i) => { r.classList.toggle('picked', i >= lo && i <= hi); r.classList.remove('solo'); });
       if (window.getSelection) window.getSelection().removeAllRanges();
     };
-    const onTE = () => { tdr = null; };
+    const onTE = () => { if (tdr) clearTimeout(tdr.tm); tdr = null; box.classList.remove('rowsel'); };
+    const onCtx = (e) => { if (tdr && tdr.on) e.preventDefault(); };
+    document.addEventListener('contextmenu', onCtx);
     document.addEventListener('touchstart', onTS, { passive: true });
     document.addEventListener('touchmove', onTM, { passive: false });
     document.addEventListener('touchend', onTE); document.addEventListener('touchcancel', onTE);
@@ -1966,7 +1978,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       document.removeEventListener('copy', onCopy);
       document.removeEventListener('pointerdown', onPtrDown, true);
       document.removeEventListener('touchstart', onTS); document.removeEventListener('touchmove', onTM);
-      document.removeEventListener('touchend', onTE); document.removeEventListener('touchcancel', onTE);
+      document.removeEventListener('touchend', onTE); document.removeEventListener('touchcancel', onTE); document.removeEventListener('contextmenu', onCtx);
       commitTodos(ds, rows().map((r) => r._it), origVirtual);
       S.editing = null;
       if (onDone) onDone();
