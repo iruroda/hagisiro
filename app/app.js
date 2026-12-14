@@ -597,7 +597,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     const el0 = performance.now() - snap.t0;
     if (el0 > 0) { an.currentTime = el0; if (an2) an2.currentTime = el0; if (an3) an3.currentTime = el0; }
     S.belt = { an, an2, an3, done, snap };
-    an.onfinish = () => { if (S.belt && S.belt.an === an) { S.belt = null; done(); } };
+    an.onfinish = () => { if (S.belt && S.belt.an === an) { S.belt = null; done(); if (isMobile()) requestAnimationFrame(fitCellsMobile); } };
   }
   function animateMain(main, snap, ghost) {
     const k = viewKey(), sc = scopeNum();
@@ -804,7 +804,13 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     else main.append(S.view === 'att' ? attView() : S.view === 'consult' ? consultView() : calView());
     syncLoginWin();
     fitTop();
-    if (isMobile()) requestAnimationFrame(fitCellsMobile);
+    if (isMobile()) {
+      requestAnimationFrame(fitCellsMobile);
+      // 달 이동 애니메이션 중·직후에 칸 크기가 달라지면 '+N'이 잘못 남으므로, 달력 칸 영역 크기가 바뀔 때마다 다시 맞춰요
+      if (S.dro) { S.dro.disconnect(); S.dro = null; }
+      const g0 = $('#cal .days');
+      if (g0 && window.ResizeObserver) { let rq = 0; S.dro = new ResizeObserver(() => { cancelAnimationFrame(rq); rq = requestAnimationFrame(fitCellsMobile); }); S.dro.observe(g0); }
+    }
     snapCal();
     if (S.topSum && S.view === 'att') { // 통계는 날짜 줄(일별·주별) 또는 월별 화면 맨 위에 둠 — 맨 윗줄은 항상 고정
       const nx = S.sub === 'month' ? null : $('#main .dhead .dttl + .ib');
