@@ -3539,12 +3539,12 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     return `${base} ${n}`;
   }
 
-  /* ---------- 나이스 출결 입력: 기간 안의 출결을 골라 위젯이 나이스 화면에 넣어요 ---------- */
+  /* ---------- 나이스 입력: 기간 안의 출결을 골라 위젯이 나이스 화면에 넣어요. 진행·결과는 글자 대신 모양으로: 입력 중엔 슬라임, 끝나면 들어간 기록은 목록에서 빠지고 건너뛰거나 실패한 기록만 붉게 남아요 ---------- */
   function openNeis(cls) {
     const m = $('#modal');
     m.hidden = false; m.replaceChildren();
     const close = () => { m.hidden = true; m.replaceChildren(); };
-    const bridge = window.hagisiroWidget && window.hagisiroWidget.neisRun;
+    const W = window.hagisiroWidget, bridge = W && W.neisRun;
     const sd = parseYmd(S.sel || ymd(new Date())), mon = new Date(sd.getFullYear(), sd.getMonth(), sd.getDate() - ((sd.getDay() + 6) % 7)), fri = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 4);
     const sIn = el('input', { type: 'date', value: ymd(mon), 'aria-label': '시작일' });
     const eIn = el('input', { type: 'date', value: ymd(fri), 'aria-label': '종료일' });
@@ -3552,46 +3552,43 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     const allCb = el('input', { type: 'checkbox', 'aria-label': '전체 선택' });
     const cnt = el('span', { class: 'mut' });
     const list = el('div', { class: 'nlist' });
-    let overwrite = false;
+    let overwrite = false, busy = false;
+    const issue = {}; // 기록 id → 나이스에 못 넣은 이유 (붉게 남는 기록)
     const go = el('button', { class: 'pri', type: 'button', disabled: true }, '입력');
     const picked = new Set();
-    const rows = () => S.att.filter((a) => a.classId === cls.id && a.date >= sIn.value && a.date <= eIn.value && (doneCb.checked || !a.neis))
+    const rows = () => S.att.filter((a) => a.classId === cls.id && a.date >= sIn.value && a.date <= eIn.value && (doneCb.checked || !a.neis || issue[a.id]))
       .sort((a, b) => a.date.localeCompare(b.date) || (a.no || 0) - (b.no || 0));
     const draw = () => {
       const rs = rows();
       [...picked].forEach((id) => { if (!rs.some((a) => a.id === id)) picked.delete(id); });
       list.replaceChildren(...(rs.length ? rs.map((a) => {
         const st = cls.students.find((x) => x.id === a.studentId);
-        const row = el('button', { type: 'button', class: 'srow' + (picked.has(a.id) ? ' on' : '') + (a.neis ? ' ok' : ''), 'aria-pressed': picked.has(a.id) ? 'true' : 'false',
-          onclick: () => { if (picked.has(a.id)) picked.delete(a.id); else picked.add(a.id); row.classList.toggle('on', picked.has(a.id)); row.setAttribute('aria-pressed', picked.has(a.id) ? 'true' : 'false'); sync(); } },
+        const cb = el('input', { type: 'checkbox', checked: picked.has(a.id), 'aria-label': '선택', onchange: () => { if (cb.checked) picked.add(a.id); else picked.delete(a.id); sync(); } });
+        return el('label', { class: 'srow nsel' + (a.neis && !issue[a.id] ? ' ok' : '') + (issue[a.id] ? ' bad' : '') }, cb,
           el('span', { class: 'sd' }, `${parseYmd(a.date).getMonth() + 1}.${parseYmd(a.date).getDate()}.(${DOW[parseYmd(a.date).getDay()]})`),
           el('span', { class: 'st' }, `${st ? st.no : a.no} ${st ? st.name : a.name} · ${kindLabel(a)} ${recLabel(a)}${a.reason ? ' · ' + a.reason : ''}`),
-          a.neis ? el('span', { class: 'mut small' }, '나이스 반영') : null);
-        return row;
+          issue[a.id] ? el('span', { class: 'small' }, issue[a.id]) : (a.neis ? el('span', { class: 'mut small' }, '나이스 반영') : null));
       }) : [el('div', { class: 'mut nempty' }, '이 기간에 입력할 출결이 없어요')]));
       sync();
     };
     const sync = () => {
       const rs = rows();
-      allCb.checked = !!rs.length && rs.every((a) => picked.has(a.id)); allCb.disabled = !rs.length;
+      allCb.checked = !!rs.length && rs.every((a) => picked.has(a.id)); allCb.disabled = busy || !rs.length;
       cnt.textContent = `${rs.length}건 중 ${picked.size}건 선택`;
       go.textContent = `입력 (${picked.size}건)`;
-      go.disabled = !bridge || !picked.size;
+      go.disabled = busy || !bridge || !picked.size;
     };
     allCb.addEventListener('change', () => { const rs = rows(); picked.clear(); if (allCb.checked) rs.forEach((a) => picked.add(a.id)); draw(); });
     [sIn, eIn].forEach((i) => i.addEventListener('change', draw)); doneCb.addEventListener('change', draw);
-    const setMode = (v) => { overwrite = v; modeSeg.replaceChildren(...segBtns()); slidePills(); };
     const segBtns = () => [el('button', { type: 'button', class: overwrite ? '' : 'on', onclick: () => setMode(false) }, '건너뛰기'), el('button', { type: 'button', class: overwrite ? 'on' : '', onclick: () => setMode(true) }, '덮어쓰기')];
+    const setMode = (v) => { overwrite = v; modeSeg.replaceChildren(...segBtns()); slidePills(); };
     const modeSeg = el('div', { class: 'seg' }, ...segBtns());
     /* 나이스 로그인 비밀번호: 이 PC에서만 풀리게 암호화해 저장하고, 저장된 값은 화면으로 돌려주지 않아요 (저장돼 있으면 점으로만 보임) */
     const PW_MASK = '••••••••';
     const pwIn = el('input', { type: 'password', autocomplete: 'off', 'aria-label': '나이스 비밀번호' });
-    if (window.hagisiroWidget && window.hagisiroWidget.neisPwHas) window.hagisiroWidget.neisPwHas().then((h) => { if (h && !pwIn.value) pwIn.value = PW_MASK; }).catch(() => {});
-    pwIn.addEventListener('change', () => { if (pwIn.value !== PW_MASK) window.hagisiroWidget.neisPwSet(pwIn.value).then(() => { if (pwIn.value) pwIn.value = PW_MASK; }).catch((e) => console.error(e)); });
+    if (W && W.neisPwHas) W.neisPwHas().then((h) => { if (h && !pwIn.value) pwIn.value = PW_MASK; }).catch(() => {});
+    pwIn.addEventListener('change', () => { if (pwIn.value !== PW_MASK) W.neisPwSet(pwIn.value).then(() => { if (pwIn.value) pwIn.value = PW_MASK; }).catch((e) => console.error(e)); });
     pwIn.addEventListener('focus', () => { if (pwIn.value === PW_MASK) pwIn.select(); });
-    const body = el('div', {});
-    const foot = el('div', { class: 'dlgf' });
-    const dlg = el('div', { class: 'dlg ndlg' });
 
     /* 선택한 기록 → 위젯에 넘길 계획 (교시 값: 0 조회, 1~7 교시, 99 종례) */
     const buildPlan = () => {
@@ -3604,58 +3601,43 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       });
       return Object.keys(by).sort().map((d) => ({ date: d, items: by[d].sort((x, y) => x.no - y.no) }));
     };
-    const mdd = (d) => `${+d.slice(5, 7)}.${+d.slice(8, 10)}.`;
-    const setFoot = (...c) => foot.replaceChildren(...c.filter(Boolean));
-
-    const showBrief = (rep, planArr) => {
-      const nm = {}; planArr.forEach((d) => d.items.forEach((it) => { nm[d.date + '|' + it.no] = it; }));
-      const ln = (txt, cls2) => el('div', { class: 'nbl' + (cls2 ? ' ' + cls2 : '') }, txt);
-      const sec = (title, arr, fmt, cls2) => arr.length ? [el('div', { class: 'nbt ' + (cls2 || '') }, `${title} ${arr.length}건`), ...arr.map((x) => ln(fmt(x)))] : [];
-      body.replaceChildren(el('div', { class: 'nbrief' },
-        el('div', { class: 'nbsum' }, `나이스에 ${rep.done}건 입력했어요`, rep.same ? ` · 이미 같은 값 ${rep.same}건` : '', rep.skipped.length ? ` · 건너뜀 ${rep.skipped.length}건` : '', (rep.failed.length + rep.mismatch.length) ? ` · 확인 필요 ${rep.failed.length + rep.mismatch.length}건` : ''),
-        ...sec('건너뜀', rep.skipped, (x) => `${mdd(x.date)} ${x.no} ${x.name} · 나이스 ${x.neis || '-'} → 앱 ${(nm[x.date + '|' + x.no] || {}).kind || ''}${x.why && !x.neis ? ' (' + x.why + ')' : ''}`),
-        ...sec('입력 실패', rep.failed, (x) => `${mdd(x.date)} ${x.no} ${x.name} · ${x.why}`, 'bad'),
-        ...sec('저장 후 값이 달라요', rep.mismatch, (x) => `${mdd(x.date)} ${x.no} ${x.name} · 나이스 ${x.neis || '-'}`, 'bad')));
-      setFoot();
-    };
-    const runNeis = async (planArr) => {
-      body.replaceChildren(el('div', { class: 'mut nempty' }, '나이스에 입력하는 중이에요. 이 창을 닫지 마세요.'));
-      setFoot(el('span', { class: 'grow' }), el('button', { class: 'pri', type: 'button', disabled: true }, '입력 중…'));
-      let rep;
-      try { const script = await fetch('../tools/neis/fill.js', { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : null)).catch(() => null); rep = await window.hagisiroWidget.neisRun(planArr.map((d) => ({ date: d.date, items: d.items.map(({ no, name, kind, reason, slots }) => ({ no, name, kind, reason, slots })) })), { overwrite }, script); }
-      catch (e) {
-        body.replaceChildren(el('div', { class: 'nbrief' }, el('div', { class: 'nbsum bad' }, '나이스에 입력하지 못했어요'), el('div', { class: 'nbl' }, String((e && e.message) || e))));
-        setFoot(); return;
+    const run = async () => {
+      const planArr = buildPlan();
+      busy = true; list.style.minHeight = list.offsetHeight + 'px'; list.classList.add('busy');
+      list.replaceChildren(el('div', { class: 'ldg', role: 'status', 'aria-label': '나이스에 입력하는 중' }, SLIME(40))); sync();
+      let rep = null, err = '';
+      try {
+        const script = await fetch('../tools/neis/fill.js', { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : null)).catch(() => null);
+        rep = await W.neisRun(planArr.map((d) => ({ date: d.date, items: d.items.map(({ no, name, kind, reason, slots }) => ({ no, name, kind, reason, slots })) })), { overwrite }, script);
+      } catch (e) { err = String((e && e.message) || e); }
+      busy = false; list.classList.remove('busy'); list.style.minHeight = '';
+      if (rep) {
+        const bad = {};
+        [...rep.skipped.map((x) => [x, x.neis ? `나이스 ${x.neis}` : x.why]), ...rep.failed.map((x) => [x, x.why]), ...rep.mismatch.map((x) => [x, `나이스 ${x.neis || '-'}`])].forEach(([x, t]) => { bad[x.date + '|' + x.no] = t; });
+        planArr.forEach((d) => d.items.forEach((it) => {
+          const a = S.att.find((x) => x.id === it.id); if (!a) return;
+          if (bad[d.date + '|' + it.no]) issue[a.id] = bad[d.date + '|' + it.no];
+          else { delete issue[a.id]; Data.put('att', { ...a, neis: Date.now() }); }
+        }));
+        picked.clear(); draw();
+      } else {
+        draw(); list.prepend(el('div', { class: 'nbl bad' }, err));
       }
-      /* 나이스에 들어갔거나 이미 같은 값이었던 기록만 '반영'으로 표시 */
-      const bad = new Set([...rep.skipped, ...rep.failed, ...rep.mismatch].map((x) => x.date + '|' + x.no));
-      planArr.forEach((d) => d.items.forEach((it) => { if (bad.has(d.date + '|' + it.no)) return; const a = S.att.find((x) => x.id === it.id); if (a) Data.put('att', { ...a, neis: Date.now() }); }));
-      showBrief(rep, planArr);
     };
-    const showConfirm = () => {
-      const planArr = buildPlan(), n = planArr.reduce((t, d) => t + d.items.length, 0);
-      body.replaceChildren(el('div', { class: 'nbrief' },
-        el('div', { class: 'nbsum' }, `${mdd(planArr[0].date)}${planArr.length > 1 ? ' ~ ' + mdd(planArr[planArr.length - 1].date) : ''} ${n}건을 나이스에 입력해요`),
-        el('div', { class: 'nbl' }, overwrite ? '나이스에 이미 다른 값이 있으면 지우고 앱의 값으로 바꿔요.' : '나이스에 이미 다른 값이 있으면 건너뛰고, 끝난 뒤 어떤 기록을 건너뛰었는지 알려 드려요.'),
-        el('div', { class: 'nbl mut' }, '날짜마다 저장까지 자동으로 해요. 출결마감은 누르지 않아요.')));
-      setFoot(el('span', { class: 'grow' }), el('button', { class: 'ghost', type: 'button', onclick: () => { mountList(); } }, '뒤로'), el('button', { class: 'pri', type: 'button', onclick: () => runNeis(planArr) }, '나이스에 입력'));
-    };
-    go.addEventListener('click', showConfirm);
-    const mountList = () => {
-      body.replaceChildren(
-        el('div', { class: 'mk mopts docent' }, el('span', { class: 'pl' }, '기간'), sIn, el('span', { class: 'mut' }, '~'), eIn,
-          el('label', { class: 'rchk' }, doneCb, el('span', {}, '입력한 기록도 보기')),
-          el('span', { class: 'pl' }, '나이스에 이미 값이 있으면'), modeSeg,
-          ...(window.hagisiroWidget && window.hagisiroWidget.neisPwSet ? [el('span', { class: 'pl' }, '나이스 비밀번호'), pwIn] : [])),
-        el('div', { class: 'nhead' }, el('label', { class: 'rchk' }, allCb, el('span', {}, '전체 선택')), cnt),
-        list);
-      setFoot(el('span', { class: 'grow' }), go);
-      draw(); slidePills();
-    };
-    dlg.append(el('div', { class: 'shead' }, hb('neisin', '나이스 입력'), el('span', { class: 'grow' }), el('button', { class: 'ib', type: 'button', onclick: close, 'aria-label': '닫기' }, icon('close'))), body, foot);
+    go.addEventListener('click', run);
+
+    const dlg = el('div', { class: 'dlg ndlg' });
+    dlg.append(el('div', { class: 'shead' }, hb('neisin', '나이스 입력'), el('span', { class: 'grow' }), el('button', { class: 'ib', type: 'button', onclick: close, 'aria-label': '닫기' }, icon('close'))),
+      el('div', { class: 'mk mopts docent' }, el('span', { class: 'pl' }, '기간'), sIn, el('span', { class: 'mut' }, '~'), eIn,
+        el('label', { class: 'rchk' }, doneCb, el('span', {}, '입력한 기록도 보기')),
+        el('span', { class: 'pl' }, '나이스에 이미 값이 있으면'), modeSeg,
+        ...(W && W.neisPwSet ? [el('span', { class: 'pl' }, '나이스 비밀번호'), pwIn] : [])),
+      el('div', { class: 'nhead' }, el('label', { class: 'rchk' }, allCb, el('span', {}, '전체 선택')), cnt),
+      list,
+      el('div', { class: 'dlgf' }, el('span', { class: 'grow' }), go));
     m.append(el('div', { class: 'back', onclick: close }), dlg);
-    mountList();
-    if (!bridge) body.append(el('div', { class: 'mut nempty' }, '나이스 입력은 위젯 앱에서만 쓸 수 있어요'));
+    draw(); slidePills();
+    if (!bridge) list.append(el('div', { class: 'mut nempty' }, '나이스 입력은 위젯 앱에서만 쓸 수 있어요'));
   }
 
   /* ---------- 명단 편집 ---------- */

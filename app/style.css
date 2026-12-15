@@ -1511,9 +1511,12 @@ html, body { overscroll-behavior-y: none; } /* 폰에서 아래로 끌 때(이�
 .ndlg .mopts { flex-wrap: wrap; }
 .ndlg .mopts input[type=date] { width: auto; }
 .ndlg input[type=password] { width: 140px; }
-.nlist .srow { width: 100%; }
-.nlist .srow.on { background: var(--sel); }
+.nlist .srow { cursor: pointer; }
+.nlist .srow input { accent-color: var(--accent); flex: none; }
 .nlist .srow.ok { opacity: .55; }
+.nlist .srow.bad, .nlist .srow.bad .sd { color: var(--sun); }
+.nlist.busy { display: flex; align-items: center; justify-content: center; }
+.nbl.bad { color: var(--sun); padding: 6px 8px; font-size: var(--fs-sm); }
 .nhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; font-size: var(--fs-md); }
 .nlist { max-height: min(46vh, 360px); overflow: auto; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .nempty { padding: 24px 0; text-align: center; }

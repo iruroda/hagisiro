@@ -25,6 +25,11 @@
     "allow-hide",
     "allow-login-mode",
     "allow-notify",
-    "allow-ctx-menu"
+    "allow-ctx-menu",
+    "allow-save-file",
+    "allow-neis-open",
+    "allow-neis-run",
+    "allow-neis-pw-set",
+    "allow-neis-pw-has"
   ]
 }
