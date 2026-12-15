@@ -1408,7 +1408,7 @@ button:disabled { pointer-events: none; }
 .cbt .ab:first-child { margin-left: 0; }
 .dlg.consday { width: fit-content; min-width: 240px; max-width: min(430px, 92vw); }
 .cdlist { display: flex; }
-.cdt { display: block; padding: 0; margin-bottom: 4px; font-size: var(--fs-md); font-weight: 700; color: var(--mut); text-align: left; }
+.cdt { display: block; padding: 0; margin-bottom: 4px; font-size: var(--fs-md); font-weight: 700; color: var(--text); text-align: left; }
 .cdt:hover { color: var(--accent); }
 .cdr { display: flex; align-items: baseline; gap: 10px; padding: 5px 0; font-size: var(--fs-lg); }
 .cdr b { font-weight: 600; font-variant-numeric: tabular-nums; }
