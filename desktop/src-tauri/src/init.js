@@ -17,6 +17,7 @@
     hide: () => quiet(I('hide')),
     loginMode: (v) => quiet(I('login_mode', { v: !!v })),
     installed: () => I('installed'),
+    saveFile: (name, text) => I('save_file', { name, text }),
     neisOpen: () => I('neis_open'),
     neisRun: (plan, opts, script) => I('neis_run', { plan, opts: opts || {}, script: script || null }),
   };

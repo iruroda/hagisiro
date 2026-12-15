@@ -472,11 +472,27 @@ fn ctx_menu(app: AppHandle, window: WebviewWindow) {
     if let Ok((m, _, _)) = menu(&app, true) { let _ = window.popup_menu(&m); }
 }
 
+/// 파일로 저장: 위젯(WebView2)은 웹의 다운로드를 처리하지 못해서, 받은 내용을 '다운로드' 폴더에 쓰고 탐색기에서 그 파일을 보여줘요
+#[tauri::command(async)]
+fn save_file(name: String, text: String) -> Result<String, String> {
+    let home = std::env::var_os("USERPROFILE").map(PathBuf::from).ok_or("사용자 폴더를 찾지 못했어요")?;
+    let dir = home.join("Downloads");
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let clean: String = name.chars().map(|c| if r#"\/:*?"<>|"#.contains(c) { '_' } else { c }).collect();
+    let (stem, ext) = match clean.rfind('.') { Some(i) => (clean[..i].to_string(), clean[i..].to_string()), None => (clean.clone(), String::new()) };
+    let mut p = dir.join(&clean);
+    let mut n = 1;
+    while p.exists() { p = dir.join(format!("{} ({}){}", stem, n, ext)); n += 1; }
+    fs::write(&p, text.as_bytes()).map_err(|e| e.to_string())?;
+    let _ = std::process::Command::new("explorer.exe").arg(format!("/select,{}", p.display())).spawn();
+    Ok(p.display().to_string())
+}
+
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| reveal(app)))
         .plugin(tauri_plugin_notification::init())
-        .invoke_handler(tauri::generate_handler![wb_get, wb_set, wb_done, installed, as_get, as_set, min_w, z_get, z_set, quit, hide, login_mode, notify, ctx_menu, neis::neis_open, neis::neis_run])
+        .invoke_handler(tauri::generate_handler![wb_get, wb_set, wb_done, installed, as_get, as_set, min_w, z_get, z_set, quit, hide, login_mode, notify, ctx_menu, neis::neis_open, neis::neis_run, save_file])
         .on_menu_event(|app, e| match e.id().as_ref() {
             "open" => reveal(app),
             "hide" => { if let Some(w) = app.get_webview_window("main") { let _ = w.hide(); } sync_tray(app); }

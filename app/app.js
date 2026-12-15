@@ -1248,6 +1248,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
   const loginErr = (e) => console.error(e);
 
   function download(name, text, type) {
+    if (window.hagisiroWidget && window.hagisiroWidget.saveFile) { window.hagisiroWidget.saveFile(name, text).catch((e) => console.error(e)); return; } // 위젯: 다운로드 폴더에 저장
     const a = el('a', { href: URL.createObjectURL(new Blob([text], { type })), download: name });
     document.body.append(a); a.click(); a.remove();
   }
