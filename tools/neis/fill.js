@@ -57,21 +57,26 @@
     click(b); await sleep(600);
     await until(() => readRows().length > 0, 10000);
   }
+  /* 날짜 이동: 일자 칸 값과 표 제목(조회된 날짜)이 모두 목표일 때까지 확인한다. 조회 직후에는 표 제목이 옛 날짜로 남아 있으므로 바뀔 때까지 기다린다 */
   async function goDate(ds) {
-    const cur = gridDate();
-    if (cur === ds) return;
     const input = document.querySelector('input[aria-label="일자"]');
     if (!input) throw new Error('일자 칸 없음');
+    const fmt = () => input.value.replace(/\.$/, '').replace(/\./g, '-');
+    if (fmt() === ds && gridDate() === ds) return;
     const minus = document.querySelector('[aria-label="일자빼기"]'), plus = document.querySelector('[aria-label="일자더하기"]');
     if (!minus || !plus) throw new Error('− + 버튼 없음');
-    let diff = dayNum(ds) - dayNum(cur || input.value.replace(/\./g, '-').replace(/-$/, ''));
-    const fmt = () => input.value.replace(/\.$/, '').replace(/\./g, '-');
-    let guard = Math.abs(diff) + 3;
+    const diff = dayNum(ds) - dayNum(fmt());
     if (Math.abs(diff) > 400) throw new Error('날짜 차이가 너무 큼');
+    let guard = Math.abs(diff) + 3;
     while (fmt() !== ds && guard-- > 0) { click(diff < 0 ? minus : plus); await sleep(60); }
     if (fmt() !== ds) throw new Error('날짜 이동 실패: ' + input.value);
-    await inquire();
-    if (gridDate() !== ds) throw new Error('조회 날짜 불일치: ' + gridDate());
+    for (let t = 0; ; t++) {
+      const b = btn('조회'); if (!b) throw new Error('조회 버튼 없음');
+      click(b);
+      if (await until(() => gridDate() === ds && readRows().length > 0, 4000)) break;
+      if (t >= 3) throw new Error('조회 날짜 불일치: ' + gridDate());
+    }
+    await sleep(400);
   }
 
   /* ---------- 출결구분 · 사유 · 깨끗이 ---------- */
@@ -79,8 +84,8 @@
   async function selectKind(label) {
     const cb = combo(); if (!cb) throw new Error('출결구분 콤보 없음');
     if (cb.innerText.trim() === label) return;
-    click(cb); await sleep(400);
-    const opts = () => [...document.querySelectorAll('[role=option]')];
+    const opts = () => [...document.querySelectorAll('[role=option]')].filter(vis);
+    for (let t = 0; t < 3 && !opts().length; t++) { click(cb); await sleep(450); }
     const lb = opts()[0] && opts()[0].closest('[role=listbox]');
     if (!lb) throw new Error('목록 안 열림');
     const wheel = (dy) => { const r = lb.getBoundingClientRect(); lb.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: dy, deltaMode: 0, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, view: window })); };
@@ -106,7 +111,8 @@
   /* '깨끗이'를 켠 상태에서 마감 칸을 누르면 그 학생 값이 지워진다. 꺼진 상태에서 누르면 '출결마감구분' 팝업이 열리므로, 켜진 것을 확인한 뒤에만 누른다 */
   async function setErase(on) {
     const box = eraseBox(); if (!box) throw new Error('깨끗이 없음');
-    for (let i = 0; i < 3 && eraseOn() !== on; i++) { click(box); await sleep(250); }
+    const icon = () => document.querySelector('.cl-checkbox-icon[role=checkbox]');
+    for (let i = 0; i < 4 && eraseOn() !== on; i++) { click(i % 2 === 0 ? box : (icon() || box)); await sleep(250); }
     if (eraseOn() !== on) throw new Error('깨끗이 상태 전환 실패');
   }
   async function eraseRow(r) {
