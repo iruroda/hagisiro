@@ -106,12 +106,13 @@
     if (inp.value !== (text || '')) throw new Error('사유 입력 실패');
   }
   const eraseBox = () => [...document.querySelectorAll('.cl-control.cl-checkbox')].find((x) => vis(x) && /깨끗이/.test(x.innerText));
-  const eraseOn = () => { const i = document.querySelector('.cl-checkbox-icon[role=checkbox]'); return !!i && i.getAttribute('aria-checked') === 'true'; };
+  const eraseIcon = () => { const b = eraseBox(); return b && b.querySelector('.cl-checkbox-icon[role=checkbox]'); };
+  const eraseOn = () => { const i = eraseIcon(); return !!i && i.getAttribute('aria-checked') === 'true'; };
   const markPopup = () => [...document.querySelectorAll('*')].find((x) => vis(x) && x.children.length === 0 && x.innerText === '출결마감구분');
   /* '깨끗이'를 켠 상태에서 마감 칸을 누르면 그 학생 값이 지워진다. 꺼진 상태에서 누르면 '출결마감구분' 팝업이 열리므로, 켜진 것을 확인한 뒤에만 누른다 */
   async function setErase(on) {
     const box = eraseBox(); if (!box) throw new Error('깨끗이 없음');
-    const icon = () => document.querySelector('.cl-checkbox-icon[role=checkbox]');
+    const icon = eraseIcon;
     for (let i = 0; i < 4 && eraseOn() !== on; i++) { click(i % 2 === 0 ? box : (icon() || box)); await sleep(250); }
     if (eraseOn() !== on) throw new Error('깨끗이 상태 전환 실패');
   }
