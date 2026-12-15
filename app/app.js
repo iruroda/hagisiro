@@ -593,7 +593,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       an3 = node.animate(dir > 0
         ? [{ clipPath: `inset(0 ${100 - D}% 0 0)` }, { clipPath: 'inset(0 100% 0 0)' }]
         : [{ clipPath: `inset(0 0 0 ${100 - D}%)` }, { clipPath: 'inset(0 0 0 100%)' }], fo);
-      done = () => { flatOff(); t.classList.remove('tflat'); t.style.cssText = saved; if (clip.isConnected) clip.replaceWith(t); if (t._fit) t._fit(); };
+      done = () => { flatOff(); t.classList.remove('tflat'); t.style.cssText = saved; if (clip.isConnected) clip.replaceWith(t); if (t._fit) t._fit(); if (S.afterBelt) { const f = S.afterBelt; S.afterBelt = null; f(); } }; // 옮겨 붙이면 표 스크롤이 0으로 돌아가서, 맞춰 둘 위치가 있으면 다시 맞춤
     }
     const el0 = performance.now() - snap.t0;
     if (el0 > 0) { an.currentTime = el0; if (an2) an2.currentTime = el0; if (an3) an3.currentTime = el0; }
@@ -2457,7 +2457,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     TYPES.forEach((t) => head.append(el('th', { class: 'sum t-' + t }, SHORT[t])));
     const tbody = el('tbody');
     cls.students.slice().sort((a, b) => a.no - b.no).forEach((s) => {
-      const tr = el('tr', {}, el('td', { class: 'c1' }, s.no), el('td', { class: 'c2' }, s.name));
+      const tr = el('tr', { 'data-sid': s.id }, el('td', { class: 'c1' }, s.no), el('td', { class: 'c2' }, s.name));
       for (let d = 1; d <= dim; d++) {
         const ds = dsOf(d); const w = new Date(S.y, S.m, d).getDay();
         const arr = by[s.id + '|' + ds];
@@ -2477,7 +2477,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     tbl.addEventListener('click', (e) => {
       const c = e.target.closest('[data-d]');
       if (!c) return;
-      setSel(c.dataset.d); setSub('day');
+      S.attFocus = c.closest('tr').dataset.sid || null; setSel(c.dataset.d); setSub('day');
     });
     frag.append(mkWrap(tbl, { auto: true }));
     S.topSum = el('div', { class: 'msum' }, sumLine(recs)); S.topSum._ids = recs.map((a) => a.id);
@@ -2535,7 +2535,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     const students = cls.students.slice().sort((a, b) => a.no - b.no)
       .filter((s) => S.weekAll || all.some((a) => a.studentId === s.id));
     students.forEach((s) => {
-      const tr = el('tr', {}, el('td', { class: 'c1' }, s.no), el('td', { class: 'c2' }, s.name));
+      const tr = el('tr', { 'data-sid': s.id }, el('td', { class: 'c1' }, s.no), el('td', { class: 'c2' }, s.name));
       let n = 0;
       cols.forEach((i) => {
         const arr = by[s.id + '|' + keys[i]] || [];
@@ -2557,7 +2557,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     tbl.addEventListener('click', (e) => {
       if (e.target.closest('.docchk')) return; // 서류 체크는 날짜 이동 없이 바로 저장
       const c = e.target.closest('[data-d]');
-      if (c) { setSel(c.dataset.d); setSub('day'); }
+      if (c) { S.attFocus = c.closest('tr').dataset.sid || null; setSel(c.dataset.d); setSub('day'); }
     });
     if (!students.length) wrap.append(el('div', { class: 'empty mut' }, '기록 없음'));
     else wrap.append(mkWrap(tbl, { auto: true, extra: S.weekAll ? 0 : (cls.students.length - students.length) * 28 }));
@@ -2729,7 +2729,18 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       if (!list.length) addRow(s, null, true);
     });
 
-    wrap.append(mkWrap(el('table', { class: 'mt dt' }, el('thead', {}, head), tbody), { auto: true }));
+    const dw = mkWrap(el('table', { class: 'mt dt' }, el('thead', {}, head), tbody), { auto: true });
+    wrap.append(dw);
+    /* 월별·주별에서 학생 칸을 눌러 넘어왔으면 그 학생 줄이 보이게 표만 스크롤 (표 머리글 아래 가운데쯤) */
+    const fid = S.attFocus; S.attFocus = null;
+    const toFocus = () => {
+      const r = tbody.querySelector(`tr[data-sid="${fid}"]`); if (!r || !r.isConnected) return;
+      let sc = r.parentElement; while (sc && !(sc.scrollHeight > sc.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+      if (!sc) sc = document.scrollingElement; // 창 자체가 스크롤되는 경우
+      const top = r.getBoundingClientRect().top - (sc === document.scrollingElement ? 0 : sc.getBoundingClientRect().top) + sc.scrollTop;
+      sc.scrollTop = Math.max(0, top - (sc.clientHeight - r.offsetHeight) / 2);
+    };
+    if (fid) { S.afterBelt = toFocus; requestAnimationFrame(toFocus); setTimeout(() => { if (S.afterBelt === toFocus) S.afterBelt = null; }, 1000); }
     S.topSum = el('div', { class: 'msum' }, sumLine(recs)); S.topSum._ids = recs.map((a) => a.id);
     if (last === 0) wrap.append(el('div', { class: 'mut small' }, '수업 없음'));
     return wrap;
