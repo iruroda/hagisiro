@@ -3566,7 +3566,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
         const cb = el('input', { type: 'checkbox', checked: picked.has(a.id), 'aria-label': '선택', onchange: () => { if (cb.checked) picked.add(a.id); else picked.delete(a.id); sync(); } });
         return el('label', { class: 'srow nsel' + (a.neis && !issue[a.id] ? ' ok' : '') + (issue[a.id] ? ' bad' : '') }, cb,
           el('span', { class: 'sd' }, `${parseYmd(a.date).getMonth() + 1}.${parseYmd(a.date).getDate()}.(${DOW[parseYmd(a.date).getDay()]})`),
-          el('span', { class: 'st' }, `${st ? st.no : a.no} ${st ? st.name : a.name} · `, el('span', { class: 'nk t-' + a.type }, kindLabel(a)), ` ${recLabel(a)}${a.reason ? ' · ' + a.reason : ''}`),
+          el('span', { class: 'st' }, `${st ? st.no : a.no} ${st ? st.name : a.name} · `, el('span', { class: 'nk t-' + a.type }, `${kindLabel(a)} ${recLabel(a)}`), a.reason ? el('span', { class: 'mut' }, ` · ${a.reason}`) : null),
           issue[a.id] ? el('span', { class: 'small' }, issue[a.id]) : (a.neis ? el('span', { class: 'mut small' }, '나이스 반영') : null));
       }) : [el('div', { class: 'mut small sempty' }, '출결 없음')]));
       sync();
