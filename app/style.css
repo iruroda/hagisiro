@@ -763,7 +763,7 @@ body.widget #top { padding-left: 8px; }
 .fld.rtext, .rform .fld { width: 100%; }
 .qrow .fld { flex: 1; }
 .fld .sqi { width: 100%; }
-.rchk input, .mk input { accent-color: var(--accent); }
+.rchk input, .mk input, .nrow input { accent-color: var(--accent); }
 .rchk input { position: relative; top: -1px; } /* 체크박스가 글씨 줄 가운데보다 1.5px 아래로 보여서(캡처 측정: 상자 중심 135, 글씨 중심 133.5) 1px(화면 150%에서 1.5px) 올림 */
 
 /* 상담 만들기 폼 입력칸 */
@@ -1349,9 +1349,9 @@ body.widget #top .tab .ic { transform: none; }
 .pt tbody tr { height: 44px; }
 .pt tbody td { height: 44px; }
 .psyms .blb { color: var(--mut); width: 28px; height: 28px; }
-.progbar input[type=date] { font: inherit; font-size: var(--fs-md); color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r); padding: 5px 8px; }
+.progbar input[type=date], .ndlg input[type=date] { font: inherit; font-size: var(--fs-md); color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r); padding: 5px 8px; }
 
-.progbar input[type=date]::-webkit-calendar-picker-indicator { background: currentColor; opacity: 1; cursor: pointer; width: 15px; height: 15px; padding: 0; margin-left: 4px; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.15' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='3'/%3E%3Cpath d='M3.5 10.5h17M8 3v4M16 3v4'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.15' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='3'/%3E%3Cpath d='M3.5 10.5h17M8 3v4M16 3v4'/%3E%3C/svg%3E") center / contain no-repeat; }.progdlg.nosub .progbar, .progdlg.nosub .pt { opacity: .4; }
+.progbar input[type=date]::-webkit-calendar-picker-indicator, .ndlg input[type=date]::-webkit-calendar-picker-indicator { background: currentColor; opacity: 1; cursor: pointer; width: 15px; height: 15px; padding: 0; margin-left: 4px; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.15' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='3'/%3E%3Cpath d='M3.5 10.5h17M8 3v4M16 3v4'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.15' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='3'/%3E%3Cpath d='M3.5 10.5h17M8 3v4M16 3v4'/%3E%3C/svg%3E") center / contain no-repeat; }.progdlg.nosub .progbar, .progdlg.nosub .pt { opacity: .4; }
 
 .schcur .schnm { overflow: visible; }
 .schcur .schnm input { width: 100%; }
@@ -1510,7 +1510,7 @@ html, body { overscroll-behavior-y: none; } /* 폰에서 아래로 끌 때(이�
 /* 나이스 출결 입력 팝업 */
 .ndlg { width: min(560px, 94vw); }
 .ndlg .mopts { flex-wrap: wrap; }
-.ndlg .mopts input[type=date] { width: 138px; }
+.ndlg .mopts input[type=date] { width: auto; }
 .nhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 2px; font-size: var(--fs-sm); }
 .nlist { max-height: min(46vh, 360px); overflow: auto; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .nrow { display: grid; grid-template-columns: 16px 74px 28px 70px minmax(0, 1.1fr) minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 7px 4px; font-size: var(--fs-md); cursor: pointer; border-bottom: 1px solid var(--line); }
