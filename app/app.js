@@ -3639,11 +3639,12 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     go.addEventListener('click', showConfirm);
     const mountList = () => {
       body.replaceChildren(
-        el('div', { class: 'mk mopts docent' }, el('span', { class: 'pl' }, '기간'), sIn, el('span', { class: 'mut' }, '~'), eIn, el('span', { class: 'grow' }),
-          el('label', { class: 'rchk' }, doneCb, el('span', {}, '입력한 기록도 보기'))),
+        el('div', { class: 'mk mopts docent' }, el('span', { class: 'pl' }, '기간'), sIn, el('span', { class: 'mut' }, '~'), eIn,
+          el('label', { class: 'rchk' }, doneCb, el('span', {}, '입력한 기록도 보기')),
+          el('span', { class: 'pl' }, '나이스에 이미 값이 있으면'), modeSeg),
         el('div', { class: 'nhead' }, el('label', { class: 'rchk' }, allCb, el('span', {}, '전체 선택')), cnt),
         list);
-      setFoot(el('span', { class: 'mut' }, '나이스에 이미 값이 있으면'), modeSeg, el('span', { class: 'grow' }),
+      setFoot(el('span', { class: 'grow' }),
         window.hagisiroWidget && window.hagisiroWidget.neisOpen ? el('button', { class: 'ghost', type: 'button', onclick: () => window.hagisiroWidget.neisOpen().catch((e) => body.append(el('div', { class: 'nbl bad' }, String((e && e.message) || e)))) }, '나이스 열기') : null,
         el('button', { class: 'ghost', type: 'button', onclick: close }, '닫기'), go);
       draw(); slidePills();
