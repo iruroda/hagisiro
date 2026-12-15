@@ -183,10 +183,18 @@
       for (const { it, r } of todo) {
         try {
           await setReason(it.reason || '');
-          for (const c of plan(it.kind, it.slots)) {
+          const clicks = plan(it.kind, it.slots), want2 = expectMarks(it.kind, it.slots);
+          const curMarks = () => marks(readRows().find((x) => x.row === r.row));
+          for (const c of clicks) {
             await selectKind(c.kind);
             const cur = readRows().find((x) => x.row === r.row);
             click(cur.el[c.at]); await sleep(250);
+          }
+          /* 해제 직후 입력하면 일부 칸(조회 등)이 비어 있는 경우가 있다. 같은 클릭은 빈 칸만 채우므로 부족하면 한 번 더 누른다 */
+          for (let t = 0; t < 2; t++) {
+            await sleep(300);
+            if (want2.every((i) => curMarks().includes(i))) break;
+            for (const c of clicks) { await selectKind(c.kind); click(readRows().find((x) => x.row === r.row).el[c.at]); await sleep(250); }
           }
           applied.push(it);
         } catch (e) { rep.failed.push({ date: day.date, no: it.no, name: it.name, why: e.message }); }
