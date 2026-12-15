@@ -391,9 +391,9 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     if (S.cloud) {
       const shift = (ds, n) => { const d = parseYmd(ds); return ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)); };
       const rg = { from: shift(r.from, -70), to: shift(r.to, 70) }; S.wWin = rg;
-      S.unsubs.push(S.cloud.watch('todos', rg, (d) => { S.todos = d; renderSoon(); }, cloudErr));
-      S.unsubs.push(S.cloud.watch('att', rg, (d) => { S.att = d.map(normRec); renderSoon(); }, cloudErr));
-      S.unsubs.push(S.cloud.watch('days', rg, (d) => { S.days = d; renderSoon(); }, cloudErr));
+      S.unsubs.push(S.cloud.watch('todos', rg, (d) => { const same = S.ready && sameList(S.todos, d); S.todos = d; if (!same) renderSoon(); }, cloudErr));
+      S.unsubs.push(S.cloud.watch('att', rg, (d) => { const n = d.map(normRec), same = S.ready && sameList(S.att, n); S.att = n; if (!same) renderSoon(); }, cloudErr));
+      S.unsubs.push(S.cloud.watch('days', rg, (d) => { const same = S.ready && sameList(S.days, d); S.days = d; if (!same) renderSoon(); }, cloudErr));
       // 없앤 Google 캘린더 연동의 흔적 정리(예전에 켜 둔 계정만 한 번)
       if (ls.get('hagisiro:gcal') === '1') { ls.set('hagisiro:gcal', '0'); S.cloud.clearAll('gcal').catch(() => {}); }
     }
@@ -430,13 +430,13 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
   function watchStatic() {
     S.unsubStatic.forEach((f) => f()); S.unsubStatic = []; S.setLoaded = false;
     S.clsLoaded = false;
-    S.unsubStatic.push(S.cloud.watch('classes', null, (d) => { S.classes = d.sort(byOrd); S.clsLoaded = true; renderSoon(); }, cloudErr));
-    S.unsubStatic.push(S.cloud.watch('settings', null, (d) => { S.settings = d; S.setLoaded = true; if (pullSchool()) { S.meal = {}; loadMeal(); } renderSoon(); }, cloudErr));
-    S.unsubStatic.push(S.cloud.watchDday((d) => { S.ddays = d; renderSoon(); }, cloudErr));
-    S.unsubStatic.push(S.cloud.watchAlarm((d) => { S.alms = d; if (!$('#modal .sdlg')) renderSoon(); }, cloudErr));
-    S.unsubStatic.push(S.cloud.watch('repeats', null, (d) => { S.repeats = d; renderSoon(); }, cloudErr));
+    S.unsubStatic.push(S.cloud.watch('classes', null, (d) => { const n = d.sort(byOrd), same = S.ready && S.clsLoaded && sameList(S.classes, n); S.classes = n; S.clsLoaded = true; if (!same) renderSoon(); }, cloudErr));
+    S.unsubStatic.push(S.cloud.watch('settings', null, (d) => { const same = S.ready && S.setLoaded && sameList(S.settings, d); S.settings = d; S.setLoaded = true; if (pullSchool()) { S.meal = {}; loadMeal(); } if (!same) renderSoon(); }, cloudErr));
+    S.unsubStatic.push(S.cloud.watchDday((d) => { const same = S.ready && sameList(S.ddays, d); S.ddays = d; if (!same) renderSoon(); }, cloudErr));
+    S.unsubStatic.push(S.cloud.watchAlarm((d) => { const same = S.ready && sameList(S.alms, d); S.alms = d; if (!same && !$('#modal .sdlg')) renderSoon(); }, cloudErr));
+    S.unsubStatic.push(S.cloud.watch('repeats', null, (d) => { const same = S.ready && sameList(S.repeats, d); S.repeats = d; if (!same) renderSoon(); }, cloudErr));
     watchConsults();
-    S.unsubStatic.push(S.cloud.watch('docs', null, (d) => { S.docs = d; if (!$('#modal .docdlg, #modal .progdlg')) renderSoon(); }, cloudErr));
+    S.unsubStatic.push(S.cloud.watch('docs', null, (d) => { const same = S.ready && sameList(S.docs, d); S.docs = d; if (!same && !$('#modal .docdlg, #modal .progdlg')) renderSoon(); }, cloudErr));
   }
 
   /* ================= 부팅 / 로그인 ================= */
@@ -777,6 +777,9 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
 
   /* ================= 렌더 ================= */
   /* 서버에서 데이터가 연달아 올 때(처음 열 때·새로고침) 화면을 그때마다 새로 그리지 않고 한 번에 모아서 그려요 */
+  /* 내가 방금 저장한 값이 서버에서 그대로 돌아온 경우(눌러서 바로 저장하는 체크박스 등)엔 화면을 다시 그리지 않아요: 같은 내용이라 다시 그리면 깜빡이기만 해요 */
+  const skey = (o) => JSON.stringify(o, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((r, x) => { r[x] = v[x]; return r; }, {}) : v));
+  const sameList = (a, b) => { if (!a || !b || a.length !== b.length) return false; const m = new Map(a.map((x) => [x.id, skey(x)])); return b.every((x) => m.get(x.id) === skey(x)); };
   let renderT = 0;
   function renderSoon() { if (!renderT) renderT = setTimeout(() => { renderT = 0; render(); }, 30); }
   function render() {
@@ -2467,7 +2470,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       setSel(c.dataset.d); setSub('day');
     });
     frag.append(mkWrap(tbl, { auto: true }));
-    S.topSum = el('div', { class: 'msum' }, sumLine(recs));
+    S.topSum = el('div', { class: 'msum' }, sumLine(recs)); S.topSum._ids = recs.map((a) => a.id);
     return frag;
   }
 
@@ -2477,9 +2480,10 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
   function docChk(rec, mode) {
     const cb = el('input', { type: 'checkbox', checked: !!rec.doc, 'aria-label': '서류 제출 확인' });
     cb.addEventListener('change', () => {
-      const w = cb.closest('.mwrap'), st = w ? [w.scrollTop, w.scrollLeft] : null; // 다시 그린 뒤에도 보던 자리에 머물러요
-      Data.put('att', { ...rec, doc: cb.checked }); render();
-      if (st) { const back = () => { const n = $('#main .mwrap'); if (n) { n.scrollTop = st[0]; n.scrollLeft = st[1]; } }; back(); requestAnimationFrame(back); setTimeout(back, 80); setTimeout(back, 300); }
+      Data.put('att', { ...rec, doc: cb.checked });
+      // 화면 전체를 다시 그리지 않고(깜빡임) 위쪽 '서류 미제출 N'만 제자리에서 바꿔요
+      const ms = $('#main .msum');
+      if (ms && ms._ids) { const m = new Map(S.att.map((a) => [a.id, a])); ms.replaceChildren(...[].concat(sumLine(ms._ids.map((i) => m.get(i)).filter(Boolean)))); }
     });
     return el('label', { class: 'docchk rchk', title: mode === 'nolabel' ? '서류 제출 확인' : null }, cb, mode === 'nolabel' ? null : el('span', {}, '서류 제출 확인'));
   }
@@ -2548,7 +2552,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     if (!students.length) wrap.append(el('div', { class: 'empty mut' }, '기록 없음'));
     else wrap.append(mkWrap(tbl, { auto: true, extra: S.weekAll ? 0 : (cls.students.length - students.length) * 28 }));
 
-    S.topSum = el('div', { class: 'msum' }, sumLine(all));
+    S.topSum = el('div', { class: 'msum' }, sumLine(all)); S.topSum._ids = all.map((a) => a.id);
     return wrap;
   }
 
@@ -2716,7 +2720,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     });
 
     wrap.append(mkWrap(el('table', { class: 'mt dt' }, el('thead', {}, head), tbody), { auto: true }));
-    S.topSum = el('div', { class: 'msum' }, sumLine(recs));
+    S.topSum = el('div', { class: 'msum' }, sumLine(recs)); S.topSum._ids = recs.map((a) => a.id);
     if (last === 0) wrap.append(el('div', { class: 'mut small' }, '수업 없음'));
     return wrap;
   }
