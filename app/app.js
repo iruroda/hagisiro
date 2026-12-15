@@ -3547,7 +3547,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     const sd = parseYmd(S.sel || ymd(new Date())), mon = new Date(sd.getFullYear(), sd.getMonth(), sd.getDate() - ((sd.getDay() + 6) % 7)), fri = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 4);
     const sIn = el('input', { type: 'date', value: ymd(mon), 'aria-label': '시작일' });
     const eIn = el('input', { type: 'date', value: ymd(fri), 'aria-label': '종료일' });
-    const doneCb = el('input', { type: 'checkbox', 'aria-label': '입력한 기록도 보기' });
+    const doneCb = el('input', { type: 'checkbox', 'aria-label': '나이스에 입력한 기록도 보기' });
     const allCb = el('input', { type: 'checkbox', 'aria-label': '전체 선택' });
     const cnt = el('span', { class: 'mut' });
     const list = el('div', { class: 'srl nlist' });
@@ -3629,7 +3629,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     dlg.append(el('div', { class: 'shead' }, hb('neisin', '나이스 입력'), el('span', { class: 'grow' }), el('button', { class: 'ib', type: 'button', onclick: close, 'aria-label': '닫기' }, icon('close'))),
       el('div', { class: 'mk nset' },
         el('div', {}, el('span', { class: 'pl' }, '기간'), sIn, el('span', { class: 'mut' }, '~'), eIn),
-        el('label', { class: 'rchk' }, el('span', { class: 'pl' }, '입력한 기록도 보기'), doneCb),
+        el('label', { class: 'rchk' }, el('span', { class: 'pl' }, '나이스에 입력한 기록도 보기'), doneCb),
         el('div', {}, el('span', { class: 'pl' }, '나이스에 이미 기록이 있으면'), modeSeg),
         ...(W && W.neisPwSet ? [el('div', {}, el('span', { class: 'pl' }, '나이스 비밀번호'), pwIn)] : [])),
       el('div', { class: 'nhead' }, el('label', { class: 'rchk' }, allCb, el('span', {}, '전체 선택')), cnt),
