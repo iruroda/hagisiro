@@ -3562,14 +3562,12 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       [...picked].forEach((id) => { if (!rs.some((a) => a.id === id)) picked.delete(id); });
       list.replaceChildren(...(rs.length ? rs.map((a) => {
         const st = cls.students.find((x) => x.id === a.studentId);
-        const cb = el('input', { type: 'checkbox', checked: picked.has(a.id), 'aria-label': '선택', onchange: () => { if (cb.checked) picked.add(a.id); else picked.delete(a.id); sync(); } });
-        return el('label', { class: 'nrow' + (a.neis ? ' ok' : '') }, cb,
-          el('span', { class: 'nd' }, `${parseYmd(a.date).getMonth() + 1}.${parseYmd(a.date).getDate()}.(${DOW[parseYmd(a.date).getDay()]})`),
-          el('span', { class: 'nn' }, st ? st.no : a.no),
-          el('b', { class: 'nm' }, st ? st.name : a.name),
-          el('span', { class: 'nk' }, kindLabel(a), el('small', { class: 'mut' }, ' ' + recLabel(a))),
-          el('span', { class: 'nr mut' }, a.reason || ''),
-          a.neis ? el('span', { class: 'nflag' }, '나이스 반영') : null);
+        const row = el('button', { type: 'button', class: 'srow' + (picked.has(a.id) ? ' on' : '') + (a.neis ? ' ok' : ''), 'aria-pressed': picked.has(a.id) ? 'true' : 'false',
+          onclick: () => { if (picked.has(a.id)) picked.delete(a.id); else picked.add(a.id); row.classList.toggle('on', picked.has(a.id)); row.setAttribute('aria-pressed', picked.has(a.id) ? 'true' : 'false'); sync(); } },
+          el('span', { class: 'sd' }, `${parseYmd(a.date).getMonth() + 1}.${parseYmd(a.date).getDate()}.(${DOW[parseYmd(a.date).getDay()]})`),
+          el('span', { class: 'st' }, `${st ? st.no : a.no} ${st ? st.name : a.name} · ${kindLabel(a)} ${recLabel(a)}${a.reason ? ' · ' + a.reason : ''}`),
+          a.neis ? el('span', { class: 'mut small' }, '나이스 반영') : null);
+        return row;
       }) : [el('div', { class: 'mut nempty' }, '이 기간에 입력할 출결이 없어요')]));
       sync();
     };
@@ -3612,7 +3610,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
         ...sec('건너뜀', rep.skipped, (x) => `${mdd(x.date)} ${x.no} ${x.name} · 나이스 ${x.neis || '-'} → 앱 ${(nm[x.date + '|' + x.no] || {}).kind || ''}${x.why && !x.neis ? ' (' + x.why + ')' : ''}`),
         ...sec('입력 실패', rep.failed, (x) => `${mdd(x.date)} ${x.no} ${x.name} · ${x.why}`, 'bad'),
         ...sec('저장 후 값이 달라요', rep.mismatch, (x) => `${mdd(x.date)} ${x.no} ${x.name} · 나이스 ${x.neis || '-'}`, 'bad')));
-      setFoot(el('span', { class: 'grow' }), el('button', { class: 'pri', type: 'button', onclick: close }, '닫기'));
+      setFoot();
     };
     const runNeis = async (planArr) => {
       body.replaceChildren(el('div', { class: 'mut nempty' }, '나이스에 입력하는 중이에요. 이 창을 닫지 마세요.'));
@@ -3621,7 +3619,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       try { const script = await fetch('../tools/neis/fill.js', { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : null)).catch(() => null); rep = await window.hagisiroWidget.neisRun(planArr.map((d) => ({ date: d.date, items: d.items.map(({ no, name, kind, reason, slots }) => ({ no, name, kind, reason, slots })) })), { overwrite }, script); }
       catch (e) {
         body.replaceChildren(el('div', { class: 'nbrief' }, el('div', { class: 'nbsum bad' }, '나이스에 입력하지 못했어요'), el('div', { class: 'nbl' }, String((e && e.message) || e))));
-        setFoot(el('span', { class: 'grow' }), el('button', { class: 'pri', type: 'button', onclick: close }, '닫기')); return;
+        setFoot(); return;
       }
       /* 나이스에 들어갔거나 이미 같은 값이었던 기록만 '반영'으로 표시 */
       const bad = new Set([...rep.skipped, ...rep.failed, ...rep.mismatch].map((x) => x.date + '|' + x.no));
@@ -3644,9 +3642,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
           el('span', { class: 'pl' }, '나이스에 이미 값이 있으면'), modeSeg),
         el('div', { class: 'nhead' }, el('label', { class: 'rchk' }, allCb, el('span', {}, '전체 선택')), cnt),
         list);
-      setFoot(el('span', { class: 'grow' }),
-        window.hagisiroWidget && window.hagisiroWidget.neisOpen ? el('button', { class: 'ghost', type: 'button', onclick: () => window.hagisiroWidget.neisOpen().catch((e) => body.append(el('div', { class: 'nbl bad' }, String((e && e.message) || e)))) }, '나이스 열기') : null,
-        el('button', { class: 'ghost', type: 'button', onclick: close }, '닫기'), go);
+      setFoot(el('span', { class: 'grow' }), go);
       draw(); slidePills();
     };
     dlg.append(el('div', { class: 'shead' }, hb('neisin', '나이스 입력'), el('span', { class: 'grow' }), el('button', { class: 'ib', type: 'button', onclick: close, 'aria-label': '닫기' }, icon('close'))), body, foot);

@@ -62,6 +62,7 @@ fn eval(ws: &mut cdp::Ws, id: u32, expr: &str, wait: bool) -> Result<String, Str
 /// plan: [{date, items:[{no,name,kind,reason,slots}]}], opts: {overwrite}
 #[tauri::command(async)]
 pub fn neis_run(plan: Value, opts: Value, script: Option<String>) -> Result<Value, String> {
+    neis_open()?; // 위젯 전용 나이스 창이 없으면 먼저 띄워요
     let path = tab_path()?;
     let mut ws = cdp::Ws::open(PORT, &path, 1800)?;
     // 스크립트는 앱(웹)이 최신본을 넘겨줘요. 그래야 나이스 쪽 수정이 위젯 재설치 없이 반영돼요. 없으면 exe 안의 것을 써요
