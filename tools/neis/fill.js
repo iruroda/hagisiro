@@ -112,7 +112,8 @@
     await selectKind('출석');
     for (const i of marks(r)) {
       const cur = readRows().find((x) => x.row === r.row);
-      click(cur.el[i]); await sleep(250);
+      click(cur.el[i]);
+      await until(() => !readRows().find((x) => x.row === r.row).cells[i], 2500, 100);
     }
     if (markPopup()) { const c = btn('닫기'); if (c) click(c); throw new Error('출결마감구분 팝업이 열림(해제 실패)'); }
     const left = marks(readRows().find((x) => x.row === r.row));
