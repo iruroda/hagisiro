@@ -2407,8 +2407,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       S.classes.map((c) => el('option', { value: c.id, selected: c.id === cls.id }, c.name)));
     const seg = (v, label) => el('button', { class: 'sg-b' + (S.sub === v ? ' on' : ''), onclick: () => setSub(v) }, label);
     root.append(el('div', { class: 'abar' }, sel,
-      el('button', { class: 'ghost sm', disabled: none, onclick: () => openRoster(cls.id) }, icon('users'), '학급 수정'),
-      el('button', { class: 'ghost sm', onclick: () => openRoster(null) }, icon('userplus'), '학급 추가'),
+      el('button', { class: 'ghost sm', onclick: openClasses }, icon('users'), '학급 편집'),
       el('div', { class: 'seg' }, seg('day', '일별'), seg('week', '주별'), seg('month', '월별')),
       el('span', { class: 'grow' }),
       el('button', { class: 'ghost sm', disabled: none, onclick: openSettings }, icon('sliders'), '교시 설정'),
@@ -3526,6 +3525,32 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     const used = new Set(names.map((n) => String(n || '').trim()));
     let n = 1; while (used.has(`${base} ${n}`)) n++;
     return `${base} ${n}`;
+  }
+
+  /* 학급 편집: 학급 목록에서 수정·삭제·추가를 한 곳에서 (급식의 '학교 편집'과 같은 방식) */
+  function openClasses() {
+    const layer = el('div', { class: 'askw' });
+    const close = () => layer.remove();
+    const list = el('div', { class: 'schlist' });
+    const drawList = () => {
+      list.replaceChildren(...S.classes.map((c) => el('div', { class: 'schcur' },
+        el('span', { class: 'schnm' }, c.name, el('small', { class: 'mut' }, ` ${c.students.length}명`)),
+        el('button', { class: 'ghost sm', type: 'button', onclick: () => { close(); openRoster(c.id); } }, icon('users'), '수정'),
+        el('button', { class: 'ghost sm danger', type: 'button', onclick: async () => {
+          if (!(await ask(`${c.name}${eul(c.name)} 삭제할까요? 출결 기록도 함께 삭제돼요.`))) return;
+          S.att.filter((a) => a.classId === c.id).forEach((a) => Data.del('att', a.id));
+          Data.del('classes', c.id); if (S.clsId === c.id) S.clsId = null;
+          render(); drawList();
+        } }, icon('trash'), '삭제'))));
+      list.hidden = !S.classes.length;
+    };
+    layer.append(el('div', { class: 'back', onclick: close }),
+      el('div', { class: 'dlg' },
+        el('div', { class: 'shead' }, hb('users', '학급 편집'), el('button', { class: 'ib', type: 'button', onclick: close, 'aria-label': '닫기' }, icon('close'))),
+        list,
+        el('div', { class: 'schq' }, el('button', { class: 'ghost sm', type: 'button', onclick: () => { close(); openRoster(null); } }, icon('userplus'), '학급 추가'))));
+    drawList();
+    document.body.append(layer);
   }
 
   /* ---------- 명단 편집 ---------- */
