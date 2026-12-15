@@ -3551,7 +3551,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     const doneCb = el('input', { type: 'checkbox', 'aria-label': '입력한 기록도 보기' });
     const allCb = el('input', { type: 'checkbox', 'aria-label': '전체 선택' });
     const cnt = el('span', { class: 'mut' });
-    const list = el('div', { class: 'nlist' });
+    const list = el('div', { class: 'srl nlist' });
     let overwrite = false, busy = false;
     const issue = {}; // 기록 id → 나이스에 못 넣은 이유 (붉게 남는 기록)
     const go = el('button', { class: 'pri', type: 'button', disabled: true }, '입력');
@@ -3568,7 +3568,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
           el('span', { class: 'sd' }, `${parseYmd(a.date).getMonth() + 1}.${parseYmd(a.date).getDate()}.(${DOW[parseYmd(a.date).getDay()]})`),
           el('span', { class: 'st' }, `${st ? st.no : a.no} ${st ? st.name : a.name} · ${kindLabel(a)} ${recLabel(a)}${a.reason ? ' · ' + a.reason : ''}`),
           issue[a.id] ? el('span', { class: 'small' }, issue[a.id]) : (a.neis ? el('span', { class: 'mut small' }, '나이스 반영') : null));
-      }) : [el('div', { class: 'mut nempty' }, '이 기간에 입력할 출결이 없어요')]));
+      }) : [el('div', { class: 'mut small sempty' }, '출결 없음')]));
       sync();
     };
     const sync = () => {
@@ -3638,7 +3638,6 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       el('div', { class: 'dlgf' }, el('span', { class: 'grow' }), go));
     m.append(el('div', { class: 'back', onclick: close }), dlg);
     draw(); slidePills();
-    if (!bridge) list.append(el('div', { class: 'mut nempty' }, '나이스 입력은 위젯 앱에서만 쓸 수 있어요'));
   }
 
   /* ---------- 명단 편집 ---------- */
