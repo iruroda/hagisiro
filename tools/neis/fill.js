@@ -85,7 +85,7 @@
     const cb = combo(); if (!cb) throw new Error('출결구분 콤보 없음');
     if (cb.innerText.trim() === label) return;
     const opts = () => [...document.querySelectorAll('[role=option]')].filter(vis);
-    for (let t = 0; t < 3 && !opts().length; t++) { click(cb); await sleep(450); }
+    for (let t = 0; t < 3 && !opts().length; t++) { click(cb); await until(() => opts().length, 1800, 100); }
     const lb = opts()[0] && opts()[0].closest('[role=listbox]');
     if (!lb) throw new Error('목록 안 열림');
     const wheel = (dy) => { const r = lb.getBoundingClientRect(); lb.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: dy, deltaMode: 0, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, view: window })); };
