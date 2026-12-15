@@ -72,3 +72,48 @@ pub fn neis_run(plan: Value, opts: Value, script: Option<String>) -> Result<Valu
     let out = eval(&mut ws, 2, &expr, true)?;
     serde_json::from_str(&out).map_err(|e| format!("결과를 읽지 못했어요: {}", e))
 }
+
+// ---------- 나이스 로그인 비밀번호: 이 PC의 이 Windows 계정에서만 풀 수 있게 암호화(DPAPI)해서 저장해요. 웹 화면으로는 돌려주지 않아요 ----------
+mod pw {
+    use std::path::PathBuf;
+    use windows_sys::Win32::Foundation::LocalFree;
+    use windows_sys::Win32::Security::Cryptography::{CryptProtectData, CryptUnprotectData, CRYPT_INTEGER_BLOB};
+
+    fn file() -> Result<PathBuf, String> {
+        Ok(std::env::var_os("APPDATA").map(PathBuf::from).ok_or("APPDATA 없음")?.join("Hagisiro").join("neis.pw"))
+    }
+    fn blob(b: &[u8]) -> CRYPT_INTEGER_BLOB { CRYPT_INTEGER_BLOB { cbData: b.len() as u32, pbData: b.as_ptr() as *mut u8 } }
+    unsafe fn take(out: CRYPT_INTEGER_BLOB) -> Vec<u8> {
+        let v = std::slice::from_raw_parts(out.pbData, out.cbData as usize).to_vec();
+        LocalFree(out.pbData as _);
+        v
+    }
+    pub fn set(text: &str) -> Result<(), String> {
+        let f = file()?;
+        if text.is_empty() { let _ = std::fs::remove_file(&f); return Ok(()); }
+        let enc = unsafe {
+            let inb = blob(text.as_bytes());
+            let mut out: CRYPT_INTEGER_BLOB = std::mem::zeroed();
+            if CryptProtectData(&inb, std::ptr::null(), std::ptr::null(), std::ptr::null(), std::ptr::null(), 0, &mut out) == 0 { return Err("비밀번호를 암호화하지 못했어요".into()); }
+            take(out)
+        };
+        if let Some(d) = f.parent() { std::fs::create_dir_all(d).map_err(|e| e.to_string())?; }
+        std::fs::write(f, enc).map_err(|e| e.to_string())
+    }
+    pub fn has() -> bool { file().map(|f| f.exists()).unwrap_or(false) }
+    #[allow(dead_code)]
+    pub fn get() -> Option<String> {
+        let enc = std::fs::read(file().ok()?).ok()?;
+        unsafe {
+            let inb = blob(&enc);
+            let mut out: CRYPT_INTEGER_BLOB = std::mem::zeroed();
+            if CryptUnprotectData(&inb, std::ptr::null_mut(), std::ptr::null(), std::ptr::null(), std::ptr::null(), 0, &mut out) == 0 { return None; }
+            String::from_utf8(take(out)).ok()
+        }
+    }
+}
+
+#[tauri::command(async)]
+pub fn neis_pw_set(pw: String) -> Result<(), String> { pw::set(&pw) }
+#[tauri::command(async)]
+pub fn neis_pw_has() -> bool { pw::has() }

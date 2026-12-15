@@ -3583,6 +3583,12 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     const setMode = (v) => { overwrite = v; modeSeg.replaceChildren(...segBtns()); slidePills(); };
     const segBtns = () => [el('button', { type: 'button', class: overwrite ? '' : 'on', onclick: () => setMode(false) }, '건너뛰기'), el('button', { type: 'button', class: overwrite ? 'on' : '', onclick: () => setMode(true) }, '덮어쓰기')];
     const modeSeg = el('div', { class: 'seg' }, ...segBtns());
+    /* 나이스 로그인 비밀번호: 이 PC에서만 풀리게 암호화해 저장하고, 저장된 값은 화면으로 돌려주지 않아요 (저장돼 있으면 점으로만 보임) */
+    const PW_MASK = '••••••••';
+    const pwIn = el('input', { type: 'password', autocomplete: 'off', 'aria-label': '나이스 비밀번호' });
+    if (window.hagisiroWidget && window.hagisiroWidget.neisPwHas) window.hagisiroWidget.neisPwHas().then((h) => { if (h && !pwIn.value) pwIn.value = PW_MASK; }).catch(() => {});
+    pwIn.addEventListener('change', () => { if (pwIn.value !== PW_MASK) window.hagisiroWidget.neisPwSet(pwIn.value).then(() => { if (pwIn.value) pwIn.value = PW_MASK; }).catch((e) => console.error(e)); });
+    pwIn.addEventListener('focus', () => { if (pwIn.value === PW_MASK) pwIn.select(); });
     const body = el('div', {});
     const foot = el('div', { class: 'dlgf' });
     const dlg = el('div', { class: 'dlg ndlg' });
@@ -3639,7 +3645,8 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       body.replaceChildren(
         el('div', { class: 'mk mopts docent' }, el('span', { class: 'pl' }, '기간'), sIn, el('span', { class: 'mut' }, '~'), eIn,
           el('label', { class: 'rchk' }, doneCb, el('span', {}, '입력한 기록도 보기')),
-          el('span', { class: 'pl' }, '나이스에 이미 값이 있으면'), modeSeg),
+          el('span', { class: 'pl' }, '나이스에 이미 값이 있으면'), modeSeg,
+          ...(window.hagisiroWidget && window.hagisiroWidget.neisPwSet ? [el('span', { class: 'pl' }, '나이스 비밀번호'), pwIn] : [])),
         el('div', { class: 'nhead' }, el('label', { class: 'rchk' }, allCb, el('span', {}, '전체 선택')), cnt),
         list);
       setFoot(el('span', { class: 'grow' }), go);
