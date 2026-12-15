@@ -91,7 +91,7 @@
     const wheel = (dy) => { const r = lb.getBoundingClientRect(); lb.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: dy, deltaMode: 0, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, view: window })); };
     for (let i = 0; i < 12; i++) {
       const o = opts().find((x) => x.innerText.trim() === label);
-      if (o) { click(o); await sleep(300); if (cb.innerText.trim() === label) return; }
+      if (o) { click(o); await until(() => cb.innerText.trim() === label, 1800, 100); if (cb.innerText.trim() === label) return; }
       wheel(i < 6 ? -120 : 120); await sleep(150);
     }
     throw new Error('출결구분 선택 실패: ' + label);
