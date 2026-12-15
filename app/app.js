@@ -3631,7 +3631,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       el('div', { class: 'mk nset' },
         el('div', {}, el('span', { class: 'pl' }, '기간'), sIn, el('span', { class: 'mut' }, '~'), eIn),
         el('label', { class: 'rchk' }, el('span', { class: 'pl' }, '입력한 기록도 보기'), doneCb),
-        el('div', {}, el('span', { class: 'pl' }, '나이스에 이미 값이 있으면'), modeSeg),
+        el('div', {}, el('span', { class: 'pl' }, '나이스에 이미 기록이 있으면'), modeSeg),
         ...(W && W.neisPwSet ? [el('div', {}, el('span', { class: 'pl' }, '나이스 비밀번호'), pwIn)] : [])),
       el('div', { class: 'nhead' }, el('label', { class: 'rchk' }, allCb, el('span', {}, '전체 선택')), cnt),
       list,
