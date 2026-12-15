@@ -79,7 +79,7 @@
     await sleep(400);
   }
 
-  /* ---------- 출결구분 · 사유 · 깨끗이 ---------- */
+  /* ---------- 출결구분 · 사유 · 기존 값 해제 ---------- */
   const combo = () => document.querySelector('[role=combobox][aria-label^="출석/결석"]');
   async function selectKind(label) {
     const cb = combo(); if (!cb) throw new Error('출결구분 콤보 없음');
@@ -105,21 +105,18 @@
     await sleep(150);
     if (inp.value !== (text || '')) throw new Error('사유 입력 실패');
   }
-  const eraseBox = () => [...document.querySelectorAll('.cl-control.cl-checkbox')].find((x) => vis(x) && /깨끗이/.test(x.innerText));
-  const eraseIcon = () => { const b = eraseBox(); return b && b.querySelector('.cl-checkbox-icon[role=checkbox]'); };
-  const eraseOn = () => { const i = eraseIcon(); return !!i && i.getAttribute('aria-checked') === 'true'; };
   const markPopup = () => [...document.querySelectorAll('*')].find((x) => vis(x) && x.children.length === 0 && x.innerText === '출결마감구분');
-  /* '깨끗이'를 켠 상태에서 마감 칸을 누르면 그 학생 값이 지워진다. 꺼진 상태에서 누르면 '출결마감구분' 팝업이 열리므로, 켜진 것을 확인한 뒤에만 누른다 */
-  async function setErase(on) {
-    const box = eraseBox(); if (!box) throw new Error('깨끗이 없음');
-    const icon = eraseIcon;
-    for (let i = 0; i < 4 && eraseOn() !== on; i++) { click(i % 2 === 0 ? box : (icon() || box)); await sleep(250); }
-    if (eraseOn() !== on) throw new Error('깨끗이 상태 전환 실패');
-  }
+  /* 기존 값 해제: 출결구분을 '출석'으로 두고 표시된 칸을 다시 누르면 칸별로 해제된다('깨끗이'는 실제 마우스 입력이 필요해 쓰지 않는다).
+     마감 칸의 종류 이름은 남지만, 이어서 새 종류를 입력하면 바뀐다. 호출한 쪽이 반드시 새 값을 입력해야 한다 */
   async function eraseRow(r) {
-    await setErase(true);
-    try { click(r.el.mg); await sleep(350); } finally { await setErase(false); }
-    if (markPopup()) { const c = btn('닫기'); if (c) click(c); throw new Error('출결마감구분 팝업이 열림(지우기 실패)'); }
+    await selectKind('출석');
+    for (const i of marks(r)) {
+      const cur = readRows().find((x) => x.row === r.row);
+      click(cur.el[i]); await sleep(250);
+    }
+    if (markPopup()) { const c = btn('닫기'); if (c) click(c); throw new Error('출결마감구분 팝업이 열림(해제 실패)'); }
+    const left = marks(readRows().find((x) => x.row === r.row));
+    if (left.length) throw new Error('기존 값 해제 실패: ' + left.map((i) => COLS[i]).join(','));
   }
 
   /* ---------- 교시 → 클릭 계획 ---------- */
