@@ -801,11 +801,15 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     beltEnd();
     const snap = wantBelt(main);
     const ghost = !snap && S.lastKey != null && !needLogin() && !noAnim() && viewKey() !== S.lastKey && main.firstElementChild ? main.firstElementChild.cloneNode(true) : null; // 화면 종류가 바뀔 때도 기존 화면을 뒤에 남겨둬요
+    /* 같은 화면을 다시 그릴 때(빗금 칸 누르기 등)는 표의 스크롤 위치를 그대로 유지해요 */
+    const sameView = S.lastKey != null && viewKey() === S.lastKey;
+    const keepScroll = sameView ? [...main.querySelectorAll('.mwrap')].map((n) => [n.scrollTop, n.scrollLeft]) : [];
     main.replaceChildren();
     if (!needLogin() && S.view === 'cal' && !S.todoTourShown) setTimeout(maybeTodoTour, 900);
     if (needLogin()) main.append(loginView());
     else if (S.ready && S.view === 'consult' && !S.cloud) { S.view = 'cal'; main.append(calView()); } // 로그인 전에는 상담 탭이 없으므로 캘린더로
     else main.append(S.view === 'att' ? attView() : S.view === 'consult' ? consultView() : calView());
+    if (keepScroll.length) main.querySelectorAll('.mwrap').forEach((n, i) => { const p = keepScroll[i]; if (p) { n.scrollTop = p[0]; n.scrollLeft = p[1]; } });
     syncLoginWin();
     fitTop();
     if (isMobile()) {
