@@ -3600,7 +3600,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       return Object.keys(by).sort().map((d) => ({ date: d, items: by[d].sort((x, y) => x.no - y.no) }));
     };
     const mdd = (d) => `${+d.slice(5, 7)}.${+d.slice(8, 10)}.`;
-    const setFoot = (...c) => foot.replaceChildren(...c);
+    const setFoot = (...c) => foot.replaceChildren(...c.filter(Boolean));
 
     const showBrief = (rep, planArr) => {
       const nm = {}; planArr.forEach((d) => d.items.forEach((it) => { nm[d.date + '|' + it.no] = it; }));
