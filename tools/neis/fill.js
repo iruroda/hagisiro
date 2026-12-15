@@ -1,0 +1,204 @@
+/* Hagisiro → 나이스 출결 입력 (일일출결관리 화면에서 실행하는 페이지 스크립트)
+ *
+ *   await HagisiroNeis.run(plan, { overwrite: false })
+ *
+ * plan  = [{ date: '2026-12-14', items: [{ no, name, kind: '질병지각', reason: '', slots: [0,1,2,99] }] }]
+ *         slots: 앱의 교시 값 (0 조회, 1~7 교시, 99 종례)
+ * 반환   = { done, same, skipped: [{date,no,name,why,neis}], failed: [...], mismatch: [...] }
+ *
+ * 규칙: 출결마감은 절대 누르지 않는다. 날짜를 옮기기 전에 반드시 저장한다(나이스는 저장 안 하고 날짜를 옮기면 지워짐).
+ * 나이스에서 칸을 누르면 기존 값에 합쳐지므로, 기존 값이 있는 학생은 건너뛰거나(overwrite=false) 지우고 다시 입력(overwrite=true)한다. */
+(function () {
+  const COLS = ['조회', '1교시', '2교시', '3교시', '4교시', '5교시', '6교시', '7교시', '종례'];
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const vis = (e) => e && e.offsetParent !== null;
+
+  function ev(el, t) {
+    const r = el.getBoundingClientRect();
+    const o = { bubbles: true, cancelable: true, view: window, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, button: 0, pointerId: 1, pointerType: 'mouse', isPrimary: true };
+    el.dispatchEvent(t.startsWith('pointer') ? new PointerEvent(t, o) : new MouseEvent(t, o));
+  }
+  const click = (el) => ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach((t) => ev(el, t));
+  async function until(fn, ms = 8000, step = 150) {
+    const end = Date.now() + ms;
+    for (;;) { const v = fn(); if (v) return v; if (Date.now() > end) return null; await sleep(step); }
+  }
+  const cells = () => [...document.querySelectorAll('[role=gridcell]')];
+  const labelOf = (c) => (c.getAttribute('aria-label') || '');
+  const valOf = (c) => labelOf(c).replace(/^\d+행 \S+\s*/, '').replace(/\s*(읽기전용|편집창)\s*$/, '').trim();
+  const btn = (text) => [...document.querySelectorAll('button,[role=button],a')].find((x) => vis(x) && x.innerText && x.innerText.trim() === text);
+
+  /* ---------- 읽기 ---------- */
+  function gridDate() {
+    const m = document.body.innerText.match(/3학년 \d+반 (\d{4})\.(\d{2})\.(\d{2})\./);
+    return m ? `${m[1]}-${m[2]}-${m[3]}` : null;
+  }
+  function readRows() {
+    const rows = {};
+    cells().forEach((c) => {
+      const m = labelOf(c).match(/^(\d+)행 (번호|성명|마감|조회|[1-7]교시|종례)/);
+      if (!m) return;
+      const r = (rows[m[1]] = rows[m[1]] || { row: +m[1], cells: Array(9).fill('') , el: {} });
+      const k = m[2];
+      if (k === '번호') r.no = c.innerText.trim();
+      else if (k === '성명') r.name = c.innerText.trim();
+      else if (k === '마감') { r.mg = valOf(c); r.el.mg = c; }
+      else { const i = COLS.indexOf(k); r.cells[i] = valOf(c); r.el[i] = c; }
+    });
+    return Object.values(rows);
+  }
+  const marks = (r) => r.cells.map((v, i) => (v ? i : -1)).filter((i) => i >= 0);
+  const empty = (r) => !r.mg && !marks(r).length;
+
+  /* ---------- 날짜 이동 ---------- */
+  const dayNum = (ds) => Date.UTC(+ds.slice(0, 4), +ds.slice(5, 7) - 1, +ds.slice(8, 10)) / 86400000;
+  async function inquire() {
+    const b = btn('조회'); if (!b) throw new Error('조회 버튼 없음');
+    click(b); await sleep(600);
+    await until(() => readRows().length > 0, 10000);
+  }
+  async function goDate(ds) {
+    const cur = gridDate();
+    if (cur === ds) return;
+    const input = document.querySelector('input[aria-label="일자"]');
+    if (!input) throw new Error('일자 칸 없음');
+    const minus = document.querySelector('[aria-label="일자빼기"]'), plus = document.querySelector('[aria-label="일자더하기"]');
+    if (!minus || !plus) throw new Error('− + 버튼 없음');
+    let diff = dayNum(ds) - dayNum(cur || input.value.replace(/\./g, '-').replace(/-$/, ''));
+    const fmt = () => input.value.replace(/\.$/, '').replace(/\./g, '-');
+    let guard = Math.abs(diff) + 3;
+    if (Math.abs(diff) > 400) throw new Error('날짜 차이가 너무 큼');
+    while (fmt() !== ds && guard-- > 0) { click(diff < 0 ? minus : plus); await sleep(60); }
+    if (fmt() !== ds) throw new Error('날짜 이동 실패: ' + input.value);
+    await inquire();
+    if (gridDate() !== ds) throw new Error('조회 날짜 불일치: ' + gridDate());
+  }
+
+  /* ---------- 출결구분 · 사유 · 깨끗이 ---------- */
+  const combo = () => document.querySelector('[role=combobox][aria-label^="출석/결석"]');
+  async function selectKind(label) {
+    const cb = combo(); if (!cb) throw new Error('출결구분 콤보 없음');
+    if (cb.innerText.trim() === label) return;
+    click(cb); await sleep(400);
+    const opts = () => [...document.querySelectorAll('[role=option]')];
+    const lb = opts()[0] && opts()[0].closest('[role=listbox]');
+    if (!lb) throw new Error('목록 안 열림');
+    const wheel = (dy) => { const r = lb.getBoundingClientRect(); lb.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: dy, deltaMode: 0, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, view: window })); };
+    for (let i = 0; i < 12; i++) {
+      const o = opts().find((x) => x.innerText.trim() === label);
+      if (o) { click(o); await sleep(300); if (cb.innerText.trim() === label) return; }
+      wheel(i < 6 ? -120 : 120); await sleep(150);
+    }
+    throw new Error('출결구분 선택 실패: ' + label);
+  }
+  async function setReason(text) {
+    const inp = [...document.querySelectorAll('input')].find((i) => vis(i) && i.getAttribute('aria-label') === '사유' && /여러 학생/.test(i.title));
+    if (!inp) throw new Error('사유 칸 없음');
+    inp.focus(); inp.select();
+    if (text) document.execCommand('insertText', false, text); else document.execCommand('delete');
+    inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); inp.blur();
+    await sleep(150);
+    if (inp.value !== (text || '')) throw new Error('사유 입력 실패');
+  }
+  const eraseBox = () => [...document.querySelectorAll('.cl-control.cl-checkbox')].find((x) => vis(x) && /깨끗이/.test(x.innerText));
+  const eraseOn = () => { const i = document.querySelector('.cl-checkbox-icon[role=checkbox]'); return !!i && i.getAttribute('aria-checked') === 'true'; };
+  const markPopup = () => [...document.querySelectorAll('*')].find((x) => vis(x) && x.children.length === 0 && x.innerText === '출결마감구분');
+  /* '깨끗이'를 켠 상태에서 마감 칸을 누르면 그 학생 값이 지워진다. 꺼진 상태에서 누르면 '출결마감구분' 팝업이 열리므로, 켜진 것을 확인한 뒤에만 누른다 */
+  async function setErase(on) {
+    const box = eraseBox(); if (!box) throw new Error('깨끗이 없음');
+    for (let i = 0; i < 3 && eraseOn() !== on; i++) { click(box); await sleep(250); }
+    if (eraseOn() !== on) throw new Error('깨끗이 상태 전환 실패');
+  }
+  async function eraseRow(r) {
+    await setErase(true);
+    try { click(r.el.mg); await sleep(350); } finally { await setErase(false); }
+    if (markPopup()) { const c = btn('닫기'); if (c) click(c); throw new Error('출결마감구분 팝업이 열림(지우기 실패)'); }
+  }
+
+  /* ---------- 교시 → 클릭 계획 ---------- */
+  const toIdx = (s) => (s >= 99 ? 8 : s);
+  function plan(kind, slots) {
+    const cat = kind.replace(/(결석|지각|조퇴|결과)$/, ''), type = kind.slice(cat.length);
+    const S = [...new Set(slots.map(toIdx))].sort((a, b) => a - b);
+    if (S.some((i) => i < 0 || i > 8)) return null;
+    if (S.length === 9) return [{ kind: cat + '결석', at: 1 }];
+    const runs = [];
+    S.forEach((i) => { const l = runs[runs.length - 1]; if (l && i === l[1] + 1) l[1] = i; else runs.push([i, i]); });
+    const clicks = [];
+    runs.forEach(([a, b]) => {
+      if (type === '결과') { for (let i = a; i <= b; i++) clicks.push({ kind: cat + '결과', at: i }); }
+      else if (a === 0) clicks.push({ kind: cat + '지각', at: b });
+      else if (b === 8) clicks.push({ kind: cat + '조퇴', at: a });
+      else for (let i = a; i <= b; i++) clicks.push({ kind: cat + '결과', at: i });
+    });
+    // 기록의 종류와 같은 클릭을 마지막에 (마감 칸에 그 종류가 남도록)
+    clicks.sort((x, y) => (x.kind === kind) - (y.kind === kind));
+    return clicks;
+  }
+  const expectMarks = (kind, slots) => [...new Set(slots.map(toIdx))].sort((a, b) => a - b);
+
+  /* ---------- 저장 ---------- */
+  async function save() {
+    const b = btn('저장'); if (!b) throw new Error('저장 버튼 없음');
+    click(b);
+    const dlg = await until(() => [...document.querySelectorAll('*')].find((x) => vis(x) && x.children.length === 0 && /저장하시겠습니까/.test(x.innerText || '')), 4000);
+    if (!dlg) throw new Error('저장 확인창 없음');
+    const ok = () => [...document.querySelectorAll('button,[role=button]')].find((x) => vis(x) && x.innerText.trim() === '확인');
+    click(await until(ok, 2000)); await sleep(500);
+    const res = await until(() => [...document.querySelectorAll('*')].find((x) => vis(x) && x.children.length === 0 && /저장했습니다|존재합니다|오류|실패/.test(x.innerText || '')), 6000);
+    const text = res ? res.innerText.trim() : '';
+    const ok2 = await until(ok, 2000); if (ok2) click(ok2);
+    await sleep(400);
+    if (!/저장했습니다/.test(text)) throw new Error('저장 실패: ' + (text || '응답 없음'));
+  }
+
+  /* ---------- 실행 ---------- */
+  async function run(planArr, opt = {}) {
+    const rep = { done: 0, same: 0, skipped: [], failed: [], mismatch: [] };
+    for (const day of planArr) {
+      try { await goDate(day.date); } catch (e) { day.items.forEach((it) => rep.failed.push({ date: day.date, no: it.no, name: it.name, why: e.message })); continue; }
+      const rows = readRows();
+      const todo = [];
+      for (const it of day.items) {
+        const r = rows.find((x) => String(x.no) === String(it.no));
+        if (!r || (it.name && r.name && r.name.replace(/\s/g, '') !== it.name.replace(/\s/g, ''))) { rep.failed.push({ date: day.date, no: it.no, name: it.name, why: '나이스에서 학생을 찾지 못함' }); continue; }
+        const want = expectMarks(it.kind, it.slots);
+        if (!plan(it.kind, it.slots)) { rep.skipped.push({ date: day.date, no: it.no, name: it.name, why: '나이스에 없는 교시', neis: '' }); continue; }
+        if (!empty(r)) {
+          const same = JSON.stringify(marks(r)) === JSON.stringify(want);
+          if (same) { rep.same++; continue; }
+          if (!opt.overwrite) { rep.skipped.push({ date: day.date, no: it.no, name: it.name, why: '나이스에 다른 값이 있음', neis: r.mg + ' ' + marks(r).map((i) => COLS[i]).join(',') }); continue; }
+          if (opt.dryRun) { todo.push({ it, r }); continue; }
+          try { await eraseRow(r); } catch (e) { rep.failed.push({ date: day.date, no: it.no, name: it.name, why: e.message }); continue; }
+        }
+        todo.push({ it, r });
+      }
+      if (opt.dryRun) { todo.forEach(({ it }) => rep.done++); continue; }
+      let applied = [];
+      for (const { it, r } of todo) {
+        try {
+          await setReason(it.reason || '');
+          for (const c of plan(it.kind, it.slots)) {
+            await selectKind(c.kind);
+            const cur = readRows().find((x) => x.row === r.row);
+            click(cur.el[c.at]); await sleep(250);
+          }
+          applied.push(it);
+        } catch (e) { rep.failed.push({ date: day.date, no: it.no, name: it.name, why: e.message }); }
+      }
+      try { await setReason(''); } catch (e) { /* 무시 */ }
+      if (applied.length) {
+        try { await save(); await inquire(); } catch (e) { applied.forEach((it) => rep.failed.push({ date: day.date, no: it.no, name: it.name, why: e.message })); continue; }
+        const after = readRows();
+        for (const it of applied) {
+          const r = after.find((x) => String(x.no) === String(it.no));
+          if (r && JSON.stringify(marks(r)) === JSON.stringify(expectMarks(it.kind, it.slots))) rep.done++;
+          else rep.mismatch.push({ date: day.date, no: it.no, name: it.name, neis: r ? r.mg + ' ' + marks(r).map((i) => COLS[i]).join(',') : '' });
+        }
+      }
+    }
+    return rep;
+  }
+
+  window.HagisiroNeis = { run, readRows, plan, gridDate, goDate, eraseRow, selectKind, save, inquire };
+})();
