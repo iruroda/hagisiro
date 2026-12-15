@@ -52,6 +52,9 @@ impl St {
 }
 
 /* ---------- 화면(모니터) 정보: 윈도우 API ---------- */
+mod cdp;
+mod neis;
+
 mod w32 {
     use windows_sys::Win32::Foundation::{BOOL, LPARAM, POINT, RECT};
     use windows_sys::Win32::Graphics::Gdi::{EnumDisplayMonitors, GetMonitorInfoW, MonitorFromPoint, HDC, HMONITOR, MONITORINFO, MONITOR_DEFAULTTOPRIMARY};
@@ -473,7 +476,7 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| reveal(app)))
         .plugin(tauri_plugin_notification::init())
-        .invoke_handler(tauri::generate_handler![wb_get, wb_set, wb_done, installed, as_get, as_set, min_w, z_get, z_set, quit, hide, login_mode, notify, ctx_menu])
+        .invoke_handler(tauri::generate_handler![wb_get, wb_set, wb_done, installed, as_get, as_set, min_w, z_get, z_set, quit, hide, login_mode, notify, ctx_menu, neis::neis_open, neis::neis_run])
         .on_menu_event(|app, e| match e.id().as_ref() {
             "open" => reveal(app),
             "hide" => { if let Some(w) = app.get_webview_window("main") { let _ = w.hide(); } sync_tray(app); }

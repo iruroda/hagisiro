@@ -3642,7 +3642,9 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
           el('label', { class: 'rchk' }, doneCb, el('span', {}, '입력한 기록도 보기'))),
         el('div', { class: 'nhead' }, el('label', { class: 'rchk' }, allCb, el('span', {}, '전체 선택')), cnt),
         list);
-      setFoot(el('span', { class: 'mut' }, '나이스에 이미 값이 있으면'), modeSeg, el('span', { class: 'grow' }), el('button', { class: 'ghost', type: 'button', onclick: close }, '닫기'), go);
+      setFoot(el('span', { class: 'mut' }, '나이스에 이미 값이 있으면'), modeSeg, el('span', { class: 'grow' }),
+        window.hagisiroWidget && window.hagisiroWidget.neisOpen ? el('button', { class: 'ghost', type: 'button', onclick: () => window.hagisiroWidget.neisOpen().catch((e) => body.append(el('div', { class: 'nbl bad' }, String((e && e.message) || e)))) }, '나이스 열기') : null,
+        el('button', { class: 'ghost', type: 'button', onclick: close }, '닫기'), go);
       draw(); slidePills();
     };
     dlg.append(el('div', { class: 'shead' }, hb('neisin', '나이스 출결 입력'), el('span', { class: 'grow' }), el('button', { class: 'ib', type: 'button', onclick: close, 'aria-label': '닫기' }, icon('close'))), body, foot);
