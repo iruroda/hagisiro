@@ -1230,7 +1230,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
         .sort((a, b) => { const fa = a.date >= today, fb = b.date >= today; return fa !== fb ? (fa ? -1 : 1) : (fa ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date)); });
       const rules = S.repeats.filter((r) => r.text && r.text.toLowerCase().includes(k));
       if (!hit.length && !rules.length) { list.append(el('div', { class: 'mut small sempty' }, '일치하는 할 일 없음')); fit(); return; }
-      hit.slice(0, 100).forEach((t) => {
+      hit.forEach((t) => {
         const d = parseYmd(t.date);
         list.append(el('button', { type: 'button', class: 'srow' + (t.done ? ' done' : ''), onclick: () => { close(); gotoDate(t.date); } },
           el('span', { class: 'sd' }, `${d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() + '.' : ''}${d.getMonth() + 1}.${d.getDate()}. (${DOW[d.getDay()]})`),
@@ -1238,7 +1238,6 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       });
       rules.forEach((r) => list.append(el('button', { type: 'button', class: 'srow', onclick: () => { close(); openRepeatManage(); } },
         el('span', { class: 'sd' }, '반복'), el('span', { class: 'st' }, r.text), el('span', { class: 'mut small' }, ruleSummary(r)))));
-      if (hit.length > 100) list.append(el('div', { class: 'mut small sempty' }, `위 100개만 보여요 (전체 ${hit.length}개)`));
       fit();
     };
     q.addEventListener('input', run);
@@ -3818,7 +3817,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
         el('div', { class: 'cdlist' }, e.it.map(({ c, bs }) => el('div', { class: 'cdg' },
           el('button', { type: 'button', class: 'cdt', onclick: () => { close(); S.cs = { c }; setView('consult'); } }, c.title || '상담'),
           bs.slice().sort((x, y) => String(x.id).localeCompare(String(y.id))).map((b) => el('div', { class: 'cdr' },
-            el('b', {}, `${String(b.id).slice(9, 11)}:${String(b.id).slice(11, 13)}`), el('span', {}, `${b.name}${b.info ? ' (' + b.info + ')' : ''}`))))))));
+            el('b', {}, `${String(b.id).slice(9, 11)}:${String(b.id).slice(11, 13)}`), el('span', {}, b.name, b.info ? el('span', { class: 'mut' }, ` (${b.info})`) : null))))))));
   }
   function openAttDay(ds) {
     const m = $('#modal');
@@ -3834,7 +3833,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
           el('button', { type: 'button', class: 'cdt', onclick: () => { close(); S.clsId = c.id; ls.set('hagisiro:cls', c.id); setSel(ds); S.sub = 'day'; ls.set('hagisiro:sub', 'day'); setView('att'); } }, c.name),
           rs.slice().sort((x, y) => noOf(c, x) - noOf(c, y)).map((a) => el('div', { class: 'cdr' },
             el('b', {}, `${stOf(c, a).no || ''} ${stOf(c, a).name || ''}`.trim()),
-            el('span', {}, `${kindLabel(a)} ${recLabel(a)}${a.reason ? ' · ' + a.reason : ''}`))))))));
+            el('span', {}, el('span', { class: 'nk t-' + a.type }, `${kindLabel(a)} ${recLabel(a)}`), a.reason ? el('span', { class: 'mut' }, ` · ${a.reason}`) : null))))))));
   }
   function openMeal(ds) {
     const m = $('#modal');

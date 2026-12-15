@@ -1517,7 +1517,7 @@ html, body { overscroll-behavior-y: none; } /* 폰에서 아래로 끌 때(이�
 .nlist .srow { cursor: pointer; }
 .nlist .srow input { accent-color: var(--accent); flex: none; }
 .nlist .srow.ok { opacity: .55; }
-.nlist .nk { color: var(--tc); font-weight: 600; }
+.nk { color: var(--tc); font-weight: 600; }
 .nlist .srow.bad, .nlist .srow.bad .sd, .nlist .srow.bad .nk { color: var(--sun); }
 .nlist.busy { display: flex; align-items: center; justify-content: center; }
 .nbl.bad { color: var(--sun); padding: 6px 8px; font-size: var(--fs-sm); }
