@@ -1520,5 +1520,11 @@ html, body { overscroll-behavior-y: none; } /* 폰에서 아래로 끌 때(이�
 .nrow .nk, .nrow .nr, .nrow .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nrow .nflag { font-size: var(--fs-2xs); color: var(--accent); white-space: nowrap; }
 .nempty { padding: 24px 0; text-align: center; }
+.nbrief { padding: 10px 2px; display: flex; flex-direction: column; gap: 6px; max-height: min(52vh, 420px); overflow: auto; }
+.nbsum { font-size: var(--fs-md); font-weight: 700; }
+.nbt { margin-top: 8px; font-size: var(--fs-sm); font-weight: 700; }
+.nbl { font-size: var(--fs-sm); }
+.nbsum.bad, .nbt.bad { color: var(--danger, #d33); }
+.ndlg .dlgf { flex-wrap: wrap; align-items: center; }
 .ndlg .dlgf .mut { font-size: var(--fs-sm); }
 .ndlg .mopts .rchk span { font-weight: 400; }
