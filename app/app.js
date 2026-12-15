@@ -2416,7 +2416,8 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       S.classes.map((c) => el('option', { value: c.id, selected: c.id === cls.id }, c.name)));
     const seg = (v, label) => el('button', { class: 'sg-b' + (S.sub === v ? ' on' : ''), onclick: () => setSub(v) }, label);
     root.append(el('div', { class: 'abar' }, sel,
-      el('button', { class: 'ghost sm', onclick: () => openRoster(none ? null : cls.id) }, icon('users'), '학급 편집'),
+      el('button', { class: 'ghost sm', disabled: none, onclick: () => openRoster(cls.id) }, icon('users'), '학급 수정'),
+      el('button', { class: 'ghost sm', onclick: () => openRoster(null) }, icon('userplus'), '학급 추가'),
       el('div', { class: 'seg' }, seg('day', '일별'), seg('week', '주별'), seg('month', '월별')),
       el('span', { class: 'grow' }),
       el('button', { class: 'ghost sm', disabled: none, onclick: openSettings }, icon('sliders'), '교시 설정'),
@@ -3590,26 +3591,13 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
 
   /* ---------- 명단 편집 ---------- */
   function openRoster(cid) {
-    let c = cid && S.classes.find((x) => x.id === cid);
+    const c = cid && S.classes.find((x) => x.id === cid);
     const m = $('#modal');
     m.hidden = false; m.replaceChildren();
     const close = () => { m.hidden = true; m.replaceChildren(); };
     const name = el('input', { type: 'text', value: c ? c.name : '', 'aria-label': '학급 이름' });
     const ta = el('textarea', { rows: '14', spellcheck: 'false', placeholder: '1 김네모\n2 이세모\n\n엑셀이나 한글의 표를 복사해 붙여 넣을 수 있어요.', 'aria-label': '명단' });
-    const rosterText = (k) => (k ? k.students.slice().sort((a, b) => a.no - b.no).map((s) => `${s.no} ${s.name}`).join('\n') : '');
-    ta.value = rosterText(c);
-    let base = ta.value + '\u0001' + name.value; // 열었을 때(또는 학급을 바꿨을 때)의 내용 — 달라졌으면 저장 안 한 변경이 있는 거예요
-    const NEW = '__new';
-    const pick = el('select', { 'aria-label': '학급' }, S.classes.map((k) => el('option', { value: k.id, selected: !!c && k.id === c.id }, k.name)), el('option', { value: NEW, selected: !c }, '＋ 새 학급'));
-    const delBtn = el('button', { class: 'ghost sm danger', type: 'button', hidden: !c, onclick: () => remove() }, icon('trash'), '삭제');
-    let prev = c ? c.id : NEW;
-    pick.addEventListener('change', async () => {
-      if (ta.value + '\u0001' + name.value !== base && !(await ask('저장하지 않은 변경이 있어요. 버리고 다른 학급으로 옮길까요?'))) { pick.value = prev; pick.dispatchEvent(new Event('input')); return; }
-      c = pick.value === NEW ? null : S.classes.find((x) => x.id === pick.value);
-      prev = pick.value;
-      name.value = c ? c.name : ''; ta.value = rosterText(c); base = ta.value + '\u0001' + name.value;
-      delBtn.hidden = !c; chkSave(); (c ? ta : name).focus();
-    });
+    ta.value = c ? c.students.slice().sort((a, b) => a.no - b.no).map((s) => `${s.no} ${s.name}`).join('\n') : '';
 
     function parseList() {
       const list = [];
@@ -3649,14 +3637,16 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       S.att.filter((a) => a.classId === c.id).forEach((a) => Data.del('att', a.id));
       Data.del('classes', c.id); S.clsId = null; close(); render();
     }
-    /* 내 시간표·일과 시간표 팝업과 같은 배치: 위쪽 줄에 항목 고르기(왼쪽) · 버튼(오른쪽), 아래는 내용 */
     m.append(el('div', { class: 'back', onclick: close }),
       el('div', { class: 'dlg rosdlg' },
-        el('div', { class: 'shead' }, hb('users', '학급 편집'), el('span', { class: 'grow' }), el('button', { class: 'ib', type: 'button', onclick: close, 'aria-label': '닫기' }, icon('close'))),
-        el('div', { class: 'mk mopts docent' }, pick, delBtn, el('span', { class: 'grow' }),
-          sv = el('button', { class: 'ghost sm', type: 'button', onclick: save }, icon('check'), '저장')),
-        el('div', { class: 'pfr' }, el('span', { class: 'pl' }, '학급 이름'), fld(name)),
-        el('div', { class: 'pfr col' }, el('span', { class: 'pl' }, '학생 번호 · 이름'), fld(ta))));
+        el('div', { class: 'shead' }, hb(c ? 'users' : 'userplus', c ? '학급 수정' : '학급 추가'), el('button', { class: 'ib', type: 'button', onclick: close, 'aria-label': '닫기' }, icon('close'))),
+        el('div', { class: 'pfr' }, el('span', { class: 'pl' }, '학급 이름'), fld(name),
+          c ? el('button', { class: 'ghost sm danger', type: 'button', onclick: remove }, icon('trash'), '삭제') : null),
+        el('div', { class: 'pfr col' }, el('span', { class: 'pl' }, '학생 번호 · 이름'), fld(ta)),
+        el('div', { class: 'dlgf' },
+          el('span', { class: 'grow' }),
+          el('button', { class: 'ghost', onclick: close }, '취소'),
+          sv = el('button', { class: 'pri', onclick: save }, '저장'))));
     const chkSave = () => { sv.disabled = !parseList().length; };
     ta.addEventListener('input', chkSave); chkSave();
     (c ? ta : name).focus();
