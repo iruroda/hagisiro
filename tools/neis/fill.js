@@ -187,6 +187,7 @@
       let applied = [];
       for (const { it, r } of todo) {
         try {
+          await selectKind(plan(it.kind, it.slots)[0].kind); /* 출석 상태에서는 사유 칸이 막혀 있어 먼저 입력할 종류로 바꾼다 */
           await setReason(it.reason || '');
           const clicks = plan(it.kind, it.slots), want2 = expectMarks(it.kind, it.slots);
           const curMarks = () => marks(readRows().find((x) => x.row === r.row));
