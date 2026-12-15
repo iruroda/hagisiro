@@ -3617,7 +3617,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       body.replaceChildren(el('div', { class: 'mut nempty' }, '나이스에 입력하는 중이에요. 이 창을 닫지 마세요.'));
       setFoot(el('span', { class: 'grow' }), el('button', { class: 'pri', type: 'button', disabled: true }, '입력 중…'));
       let rep;
-      try { rep = await window.hagisiroWidget.neisRun(planArr.map((d) => ({ date: d.date, items: d.items.map(({ no, name, kind, reason, slots }) => ({ no, name, kind, reason, slots })) })), { overwrite }); }
+      try { const script = await fetch('../tools/neis/fill.js', { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : null)).catch(() => null); rep = await window.hagisiroWidget.neisRun(planArr.map((d) => ({ date: d.date, items: d.items.map(({ no, name, kind, reason, slots }) => ({ no, name, kind, reason, slots })) })), { overwrite }, script); }
       catch (e) {
         body.replaceChildren(el('div', { class: 'nbrief' }, el('div', { class: 'nbsum bad' }, '나이스에 입력하지 못했어요'), el('div', { class: 'nbl' }, String((e && e.message) || e))));
         setFoot(el('span', { class: 'grow' }), el('button', { class: 'pri', type: 'button', onclick: close }, '닫기')); return;

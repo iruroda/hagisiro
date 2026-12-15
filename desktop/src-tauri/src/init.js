@@ -18,7 +18,7 @@
     loginMode: (v) => quiet(I('login_mode', { v: !!v })),
     installed: () => I('installed'),
     neisOpen: () => I('neis_open'),
-    neisRun: (plan, opts) => I('neis_run', { plan, opts: opts || {} }),
+    neisRun: (plan, opts, script) => I('neis_run', { plan, opts: opts || {}, script: script || null }),
   };
   // 웹 알림 대신 윈도우 알림으로 (WebView2는 웹 알림을 제대로 못 띄워요)
   class WidgetNotification {

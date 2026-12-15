@@ -61,10 +61,12 @@ fn eval(ws: &mut cdp::Ws, id: u32, expr: &str, wait: bool) -> Result<String, Str
 
 /// plan: [{date, items:[{no,name,kind,reason,slots}]}], opts: {overwrite}
 #[tauri::command(async)]
-pub fn neis_run(plan: Value, opts: Value) -> Result<Value, String> {
+pub fn neis_run(plan: Value, opts: Value, script: Option<String>) -> Result<Value, String> {
     let path = tab_path()?;
     let mut ws = cdp::Ws::open(PORT, &path, 1800)?;
-    eval(&mut ws, 1, FILL_JS, false)?;
+    // 스크립트는 앱(웹)이 최신본을 넘겨줘요. 그래야 나이스 쪽 수정이 위젯 재설치 없이 반영돼요. 없으면 exe 안의 것을 써요
+    let js = script.filter(|t| t.contains("HagisiroNeis")).unwrap_or_else(|| FILL_JS.to_string());
+    eval(&mut ws, 1, &js, false)?;
     let expr = format!("(async()=>JSON.stringify(await window.HagisiroNeis.run({}, {})))()", plan, opts);
     let out = eval(&mut ws, 2, &expr, true)?;
     serde_json::from_str(&out).map_err(|e| format!("결과를 읽지 못했어요: {}", e))
