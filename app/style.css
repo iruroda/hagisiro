@@ -1506,3 +1506,19 @@ html, body { overscroll-behavior-y: none; } /* 폰에서 아래로 끌 때(이�
 .ed .td.picked.solo input { background-image: none; } /* 한 줄 안의 선택은 브라우저 글자 선택 표시 그대로 */
 .ed .td.picked.solo input::selection { background: color-mix(in srgb, var(--accent) 18%, transparent); }
 @media (pointer: coarse) { .ed .td input { touch-action: none; } } /* 터치: 글자 칸에서 위아래로 끌 때 화면이 먼저 스크롤되어 줄 선택이 끊기지 않게 */
+
+/* 나이스 출결 입력 팝업 */
+.ndlg { width: min(560px, 94vw); }
+.ndlg .mopts { flex-wrap: wrap; }
+.ndlg .mopts input[type=date] { width: 138px; }
+.nhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 2px; font-size: var(--fs-sm); }
+.nlist { max-height: min(46vh, 360px); overflow: auto; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.nrow { display: grid; grid-template-columns: 16px 74px 28px 70px minmax(0, 1.1fr) minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 7px 4px; font-size: var(--fs-md); cursor: pointer; border-bottom: 1px solid var(--line); }
+.nrow:last-child { border-bottom: 0; }
+.nrow.ok { opacity: .55; }
+.nrow .nn { color: var(--mut); text-align: right; }
+.nrow .nk, .nrow .nr, .nrow .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nrow .nflag { font-size: var(--fs-2xs); color: var(--accent); white-space: nowrap; }
+.nempty { padding: 24px 0; text-align: center; }
+.ndlg .dlgf .mut { font-size: var(--fs-sm); }
+.ndlg .mopts .rchk span { font-weight: 400; }

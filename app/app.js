@@ -87,6 +87,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     more: '<circle cx="5.5" cy="12" r="1.9" class="f"/><circle cx="12" cy="12" r="1.9" class="f"/><circle cx="18.5" cy="12" r="1.9" class="f"/>',
     close: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
     download: '<path d="M12 4.5v10M7.5 10.5l4.5 4.5 4.5-4.5M5.5 19.5h13"/>',
+    neisin: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.2"/><path d="M3.5 9.5h17M9.5 9.5v10M12.6 14.5h4.6M15.2 12.4l2.1 2.1-2.1 2.1"/>',
     users: '<g transform="translate(12 12) scale(1.005) translate(-12.25 -12.35)" stroke-width="2.138"><circle cx="9" cy="8.5" r="3.3"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17.3" cy="9.3" r="2.4"/><path d="M16.8 14.4c2.3.1 3.8 1.7 4.2 4.3"/></g>',
     plus: '<path d="M12 5.5v13M5.5 12h13"/>',
     phone: '<g transform="translate(12 12) scale(0.956) translate(-12.05 -11.90)" stroke-width="2.249"><path d="M3.43 6.98Q3.02 5.54 4.16 4.37Q5.00 3.20 6.44 3.20L7.88 3.20Q9.32 3.20 9.97 4.49L11.35 7.28Q11.84 8.24 11.07 9.01L10.04 10.04Q11.00 13.00 13.96 13.96L14.99 12.93Q15.76 12.16 16.72 12.65L19.51 14.03Q20.80 14.68 20.80 16.12L20.80 17.56Q20.80 19.00 19.63 19.84Q18.46 20.98 17.02 20.57Q5.50 18.40 3.43 6.98z"/></g>',
@@ -2411,7 +2412,8 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       el('div', { class: 'seg' }, seg('day', '일별'), seg('week', '주별'), seg('month', '월별')),
       el('span', { class: 'grow' }),
       el('button', { class: 'ghost sm', disabled: none, onclick: openSettings }, icon('sliders'), '교시 설정'),
-      el('button', { class: 'ghost sm', disabled: none, onclick: () => exportCsv(cls) }, icon('download'), '파일로 저장')));
+      el('button', { class: 'ghost sm', disabled: none, onclick: () => exportCsv(cls) }, icon('download'), '파일로 저장'),
+      el('button', { class: 'ghost sm', disabled: none, onclick: () => openNeis(cls) }, icon('neisin'), '나이스 입력')));
 
     const q = el('input', { id: 'q', type: 'text', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'done', 'aria-label': '출결 입력', disabled: none });
     q.addEventListener('input', preview);
@@ -3525,6 +3527,57 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     const used = new Set(names.map((n) => String(n || '').trim()));
     let n = 1; while (used.has(`${base} ${n}`)) n++;
     return `${base} ${n}`;
+  }
+
+  /* ---------- 나이스 출결 입력: 기간 안의 출결을 골라 나이스에 넣어요 (지금은 고르는 화면까지) ---------- */
+  function openNeis(cls) {
+    const m = $('#modal');
+    m.hidden = false; m.replaceChildren();
+    const close = () => { m.hidden = true; m.replaceChildren(); };
+    const sd = parseYmd(S.sel || ymd(new Date())), mon = new Date(sd.getFullYear(), sd.getMonth(), sd.getDate() - ((sd.getDay() + 6) % 7)), fri = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 4);
+    const sIn = el('input', { type: 'date', value: ymd(mon), 'aria-label': '시작일' });
+    const eIn = el('input', { type: 'date', value: ymd(fri), 'aria-label': '종료일' });
+    const doneCb = el('input', { type: 'checkbox', 'aria-label': '입력한 기록도 보기' });
+    const allCb = el('input', { type: 'checkbox', 'aria-label': '전체 선택' });
+    const cnt = el('span', { class: 'mut' });
+    const list = el('div', { class: 'nlist' });
+    const go = el('button', { class: 'pri', type: 'button', disabled: true, title: '나이스 연결은 아직 준비 중이에요' }, '입력');
+    const picked = new Set();
+    const rows = () => S.att.filter((a) => a.classId === cls.id && a.date >= sIn.value && a.date <= eIn.value && (doneCb.checked || !a.neis))
+      .sort((a, b) => a.date.localeCompare(b.date) || (a.no || 0) - (b.no || 0));
+    const draw = () => {
+      const rs = rows();
+      [...picked].forEach((id) => { if (!rs.some((a) => a.id === id)) picked.delete(id); });
+      list.replaceChildren(...(rs.length ? rs.map((a) => {
+        const st = cls.students.find((x) => x.id === a.studentId);
+        const cb = el('input', { type: 'checkbox', checked: picked.has(a.id), 'aria-label': '선택', onchange: () => { if (cb.checked) picked.add(a.id); else picked.delete(a.id); sync(); } });
+        return el('label', { class: 'nrow' + (a.neis ? ' ok' : '') }, cb,
+          el('span', { class: 'nd' }, `${parseYmd(a.date).getMonth() + 1}.${parseYmd(a.date).getDate()}.(${DOW[parseYmd(a.date).getDay()]})`),
+          el('span', { class: 'nn' }, st ? st.no : a.no),
+          el('b', { class: 'nm' }, st ? st.name : a.name),
+          el('span', { class: 'nk' }, kindLabel(a), el('small', { class: 'mut' }, ' ' + recLabel(a))),
+          el('span', { class: 'nr mut' }, a.reason || ''),
+          a.neis ? el('span', { class: 'nflag' }, '나이스 반영') : null);
+      }) : [el('div', { class: 'mut nempty' }, '이 기간에 입력할 출결이 없어요')]));
+      sync();
+    };
+    const sync = () => {
+      const rs = rows();
+      allCb.checked = !!rs.length && rs.every((a) => picked.has(a.id)); allCb.disabled = !rs.length;
+      cnt.textContent = `${rs.length}건 중 ${picked.size}건 선택`;
+      go.textContent = `입력 (${picked.size}건)`;
+    };
+    allCb.addEventListener('change', () => { const rs = rows(); picked.clear(); if (allCb.checked) rs.forEach((a) => picked.add(a.id)); draw(); });
+    [sIn, eIn].forEach((i) => i.addEventListener('change', draw)); doneCb.addEventListener('change', draw);
+    m.append(el('div', { class: 'back', onclick: close }),
+      el('div', { class: 'dlg ndlg' },
+        el('div', { class: 'shead' }, hb('neisin', '나이스 출결 입력'), el('span', { class: 'grow' }), el('button', { class: 'ib', type: 'button', onclick: close, 'aria-label': '닫기' }, icon('close'))),
+        el('div', { class: 'mk mopts docent' }, el('span', { class: 'pl' }, '기간'), sIn, el('span', { class: 'mut' }, '~'), eIn, el('span', { class: 'grow' }),
+          el('label', { class: 'rchk' }, doneCb, el('span', {}, '입력한 기록도 보기'))),
+        el('div', { class: 'nhead' }, el('label', { class: 'rchk' }, allCb, el('span', {}, '전체 선택')), cnt),
+        list,
+        el('div', { class: 'dlgf' }, el('span', { class: 'mut' }, '나이스에 넣는 기능은 아직 준비 중이에요'), el('span', { class: 'grow' }), el('button', { class: 'ghost', type: 'button', onclick: close }, '닫기'), go)));
+    draw();
   }
 
   /* ---------- 명단 편집 ---------- */
