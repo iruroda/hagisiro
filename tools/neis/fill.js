@@ -110,14 +110,19 @@
      마감 칸의 종류 이름은 남지만, 이어서 새 종류를 입력하면 바뀐다. 호출한 쪽이 반드시 새 값을 입력해야 한다 */
   async function eraseRow(r) {
     await selectKind('출석');
-    for (const i of marks(r)) {
-      const cur = readRows().find((x) => x.row === r.row);
-      click(cur.el[i]);
-      await until(() => !readRows().find((x) => x.row === r.row).cells[i], 2500, 100);
+    const cur = () => marks(readRows().find((x) => x.row === r.row));
+    /* 조회 칸을 먼저 누르면 뒤따르는 칸 해제와 엮여 남는 경우가 있어 조회는 맨 마지막에 누르고, 남은 칸은 두 번까지 다시 누른다 */
+    for (let pass = 0; pass < 3 && cur().length; pass++) {
+      const order = cur().sort((x, y) => (x === 0) - (y === 0) || x - y);
+      for (const i of order) {
+        if (!cur().includes(i)) continue;
+        click(readRows().find((x) => x.row === r.row).el[i]);
+        await until(() => !cur().includes(i), 2500, 100);
+      }
+      await sleep(300);
     }
     if (markPopup()) { const c = btn('닫기'); if (c) click(c); throw new Error('출결마감구분 팝업이 열림(해제 실패)'); }
-    const left = marks(readRows().find((x) => x.row === r.row));
-    if (left.length) throw new Error('기존 값 해제 실패: ' + left.map((i) => COLS[i]).join(','));
+    if (cur().length) throw new Error('기존 값 해제 실패: ' + cur().map((i) => COLS[i]).join(','));
   }
 
   /* ---------- 교시 → 클릭 계획 ---------- */
