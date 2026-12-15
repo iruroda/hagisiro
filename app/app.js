@@ -3648,7 +3648,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
         el('button', { class: 'ghost', type: 'button', onclick: close }, '닫기'), go);
       draw(); slidePills();
     };
-    dlg.append(el('div', { class: 'shead' }, hb('neisin', '나이스 출결 입력'), el('span', { class: 'grow' }), el('button', { class: 'ib', type: 'button', onclick: close, 'aria-label': '닫기' }, icon('close'))), body, foot);
+    dlg.append(el('div', { class: 'shead' }, hb('neisin', '나이스 입력'), el('span', { class: 'grow' }), el('button', { class: 'ib', type: 'button', onclick: close, 'aria-label': '닫기' }, icon('close'))), body, foot);
     m.append(el('div', { class: 'back', onclick: close }), dlg);
     mountList();
     if (!bridge) body.append(el('div', { class: 'mut nempty' }, '나이스 입력은 위젯 앱에서만 쓸 수 있어요'));
