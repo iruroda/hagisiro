@@ -2421,7 +2421,6 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       el('div', { class: 'seg' }, seg('day', '일별'), seg('week', '주별'), seg('month', '월별')),
       el('span', { class: 'grow' }),
       el('button', { class: 'ghost sm', disabled: none, onclick: openSettings }, icon('sliders'), '교시 설정'),
-      el('button', { class: 'ghost sm', disabled: none, onclick: () => exportCsv(cls) }, icon('download'), '파일로 저장'),
       el('button', { class: 'ghost sm', disabled: none, onclick: () => openNeis(cls) }, icon('neisin'), '나이스 입력')));
 
     const q = el('input', { id: 'q', type: 'text', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'done', 'aria-label': '출결 입력', disabled: none });
@@ -2900,16 +2899,6 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     setSel(r.items[0].date); // 입력한 날짜의 일별 보기로 이동
     render();
     const nq = $('#q'); if (nq) nq.focus();
-  }
-
-  function exportCsv(cls) {
-    const rows = [['날짜', '요일', '번호', '이름', '종류', '사유구분', '구분', '교시범위', '사유']];
-    monthRecs(cls).sort((a, b) => a.date.localeCompare(b.date) || (a.no || 0) - (b.no || 0)).forEach((a) => {
-      const st = cls.students.find((x) => x.id === a.studentId);
-      rows.push([a.date, DOW[parseYmd(a.date).getDay()], st ? st.no : a.no, st ? st.name : a.name, kindLabel(a), a.cat, a.type, recLabel(a), a.reason || '']);
-    });
-    const csv = '﻿' + rows.map((r) => r.map((c) => `"${String(c == null ? '' : c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
-    download(`${cls.name}_${S.y}-${pad(S.m + 1)}_출결.csv`, csv, 'text/csv;charset=utf-8');
   }
 
   /* ---------- 연락처 · 일과 시간표 · 내 시간표 (엑셀/이미지/직접 입력) ---------- */
