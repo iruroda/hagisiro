@@ -87,6 +87,36 @@ mod w32 {
     pub fn to_bottom(hwnd: isize) {
         unsafe { SetWindowPos(hwnd as _, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE); }
     }
+    /* 파일로 저장: 윈도우 '다른 이름으로 저장' 창으로 저장 위치를 고름. 취소하면 None */
+    pub fn save_dialog(owner: isize, name: &str, init_dir: &str) -> Option<std::path::PathBuf> {
+        use windows_sys::Win32::System::Com::{CoInitializeEx, CoUninitialize, COINIT_APARTMENTTHREADED};
+        use windows_sys::Win32::UI::Controls::Dialogs::{GetSaveFileNameW, OPENFILENAMEW, OFN_EXPLORER, OFN_NOCHANGEDIR, OFN_OVERWRITEPROMPT, OFN_PATHMUSTEXIST};
+        let w = |s: &str| s.encode_utf16().chain(std::iter::once(0)).collect::<Vec<u16>>();
+        let ext = name.rsplit_once('.').map(|(_, e)| e.to_lowercase()).unwrap_or_default();
+        let label = match ext.as_str() { "csv" => "CSV 파일", "json" => "JSON 파일", _ => "파일" };
+        let filter: Vec<u16> = format!("{label}\0*.{ext}\0모든 파일\0*.*\0\0").encode_utf16().collect();
+        let mut buf = vec![0u16; 1024];
+        for (i, c) in name.encode_utf16().take(1000).enumerate() { buf[i] = c; }
+        let dir = w(init_dir); let def = w(&ext);
+        unsafe {
+            CoInitializeEx(std::ptr::null(), COINIT_APARTMENTTHREADED as _);
+            let mut o: OPENFILENAMEW = std::mem::zeroed();
+            o.lStructSize = std::mem::size_of::<OPENFILENAMEW>() as u32;
+            o.hwndOwner = owner as _;
+            o.lpstrFilter = filter.as_ptr();
+            o.nFilterIndex = 1;
+            o.lpstrFile = buf.as_mut_ptr();
+            o.nMaxFile = buf.len() as u32;
+            o.lpstrInitialDir = dir.as_ptr();
+            if !ext.is_empty() { o.lpstrDefExt = def.as_ptr(); }
+            o.Flags = OFN_EXPLORER | OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
+            let ok = GetSaveFileNameW(&mut o) != 0;
+            CoUninitialize();
+            if !ok { return None; }
+        }
+        let n = buf.iter().position(|&c| c == 0).unwrap_or(buf.len());
+        Some(std::path::PathBuf::from(String::from_utf16_lossy(&buf[..n])))
+    }
 }
 
 fn sf(w: &WebviewWindow) -> f64 { w.scale_factor().unwrap_or(1.0) }
@@ -472,19 +502,15 @@ fn ctx_menu(app: AppHandle, window: WebviewWindow) {
     if let Ok((m, _, _)) = menu(&app, true) { let _ = window.popup_menu(&m); }
 }
 
-/// 파일로 저장: 위젯(WebView2)은 웹의 다운로드를 처리하지 못해서, 받은 내용을 '다운로드' 폴더에 쓰고 탐색기에서 그 파일을 보여줘요
+/// 파일로 저장: 위젯(WebView2)은 웹의 다운로드를 처리하지 못해서, 윈도우 '다른 이름으로 저장' 창으로 위치를 고르게 하고 직접 씀. 취소하면 빈 문자열
 #[tauri::command(async)]
-fn save_file(name: String, text: String) -> Result<String, String> {
-    let home = std::env::var_os("USERPROFILE").map(PathBuf::from).ok_or("사용자 폴더를 찾지 못했어요")?;
-    let dir = home.join("Downloads");
-    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+fn save_file(window: WebviewWindow, name: String, text: String) -> Result<String, String> {
     let clean: String = name.chars().map(|c| if r#"\/:*?"<>|"#.contains(c) { '_' } else { c }).collect();
-    let (stem, ext) = match clean.rfind('.') { Some(i) => (clean[..i].to_string(), clean[i..].to_string()), None => (clean.clone(), String::new()) };
-    let mut p = dir.join(&clean);
-    let mut n = 1;
-    while p.exists() { p = dir.join(format!("{} ({}){}", stem, n, ext)); n += 1; }
+    let dir = std::env::var_os("USERPROFILE").map(|h| PathBuf::from(h).join("Downloads").display().to_string()).unwrap_or_default();
+    let owner = window.hwnd().map(|h| h.0 as isize).unwrap_or(0);
+    let picked = std::thread::spawn(move || w32::save_dialog(owner, &clean, &dir)).join().map_err(|_| "저장 창 오류".to_string())?;
+    let Some(p) = picked else { return Ok(String::new()) };
     fs::write(&p, text.as_bytes()).map_err(|e| e.to_string())?;
-    let _ = std::process::Command::new("explorer.exe").arg(format!("/select,{}", p.display())).spawn();
     Ok(p.display().to_string())
 }
 
