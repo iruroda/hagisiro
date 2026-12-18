@@ -28,7 +28,7 @@ function modal(...kids) {
 const backIcon = () => { const i = el('span', { class: 'ic' }); i.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12h-15M11 5.5L4.5 12 11 18.5"/></svg>'; return i; };
 const msg = (t) => { root.replaceChildren(el('p', { class: 'mut' }, t)); };
 
-if (!cid || !(window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey)) { msg('올바르지 않은 링크예요.'); throw new Error('no cid'); }
+if (!cid || !(window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey)) { msg('잘못된 링크'); throw new Error('no cid'); }
 
 const db = getFirestore(initializeApp(window.FIREBASE_CONFIG));
 const sidParts = (sid) => { const [d, t] = sid.split('_'); return { y: +d.slice(0, 4), m: +d.slice(4, 6), d: +d.slice(6, 8), hh: t.slice(0, 2), mm: t.slice(2, 4) }; };
@@ -58,12 +58,12 @@ const ready = () => /^\d{5}$/.test(f.sid.value) && f.name.value.trim() && /^\d{4
 (async () => {
   try {
     const s = await getDoc(doc(db, 'consults', cid));
-    if (!s.exists()) { msg('상담표를 찾을 수 없어요.'); return; }
+    if (!s.exists()) { msg('상담표 없음'); return; }
     C = s.data();
-  } catch (e) { msg('불러오지 못했어요.'); return; }
+  } catch (e) { msg('불러오기 실패'); return; }
   const mine0 = loadMine();
   if (mine0._n) { f.name.value = mine0._n; f.sid.value = /^\d{5}$/.test(mine0._i || '') ? mine0._i : ''; }
-  onSnapshot(collection(db, 'consults', cid, 'taken'), (snap) => { taken = new Set(snap.docs.map((d) => d.id)); draw(); }, () => msg('불러오지 못했어요.'));
+  onSnapshot(collection(db, 'consults', cid, 'taken'), (snap) => { taken = new Set(snap.docs.map((d) => d.id)); draw(); }, () => msg('불러오기 실패'));
   draw();
 })();
 
@@ -87,7 +87,7 @@ function draw() {
           return el('button', { class: 'chip' + (isT ? ' taken' : '') + (isMine ? ' mine' : ''), type: 'button', title: isT ? (isMine ? '내 신청' : '신청됨') : '',
             disabled: isT && !isMine, onclick: () => (isMine ? onTaken(sid, rec) : isT ? null : onFree(sid)) }, `${p.hh}:${p.mm}`);
         })));
-    }) : el('p', { class: 'mut' }, '신청할 수 있는 시간이 없어요.')].flat(Infinity).filter(Boolean);
+    }) : el('p', { class: 'mut' }, '신청 가능한 시간 없음')].flat(Infinity).filter(Boolean);
   const listMode = ready() && verified === curKey();
   drawSlots = () => { syncPick(); };
   const fs = [f.sid, f.name, f.pin];
@@ -96,7 +96,7 @@ function draw() {
   root.replaceChildren(...[
     el('h1', {}, C.title || '상담 신청'),
     C.note ? el('p', { class: 'note' }, C.note) : null,
-    C.closeAt ? el('p', { class: 'mut small' }, closed() ? '신청이 마감됐어요.' : `신청 마감 ${new Date(C.closeAt).getMonth() + 1}.${new Date(C.closeAt).getDate()}. ${String(new Date(C.closeAt).getHours()).padStart(2, '0')}:${String(new Date(C.closeAt).getMinutes()).padStart(2, '0')}`) : null,
+    C.closeAt ? el('p', { class: 'mut small' }, closed() ? '신청 마감' : `신청 마감 ${new Date(C.closeAt).getMonth() + 1}.${new Date(C.closeAt).getDate()}. ${String(new Date(C.closeAt).getHours()).padStart(2, '0')}:${String(new Date(C.closeAt).getMinutes()).padStart(2, '0')}`) : null,
     listMode ? el('div', { class: 'who' },
       el('button', { class: 'ib', type: 'button', 'aria-label': '이전', title: '이전', onclick: () => { verified = ''; draw(); } }, backIcon()),
       el('span', {}, `${f.name.value.trim()} (${f.sid.value})`)) : null,
@@ -123,7 +123,7 @@ async function pickTimes() {
     if (!closed()) await setDoc(pref(), { pin: f.pin.value });
     verified = curKey(); draw();
   } catch (e) {
-    if (e && e.code === 'permission-denied') alertBox('비밀번호가 맞지 않아요.'); else console.error(e);
+    if (e && e.code === 'permission-denied') alertBox('비밀번호 오류'); else console.error(e);
   } finally { busyPick = false; syncPick(); }
 }
 

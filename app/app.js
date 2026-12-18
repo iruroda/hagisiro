@@ -3135,7 +3135,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     if (window.XLSX) return Promise.resolve(window.XLSX);
     if (!sheetJs) sheetJs = new Promise((res, rej) => {
       document.head.append(el('script', { src: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
-        onload: () => res(window.XLSX), onerror: () => { sheetJs = null; rej(new Error('엑셀 변환 도구를 불러오지 못했어요. 인터넷 연결을 확인하거나 내용을 복사해 붙여넣어주세요.')); } }));
+        onload: () => res(window.XLSX), onerror: () => { sheetJs = null; rej(new Error('xlsx')); } }));
     });
     return sheetJs;
   }
@@ -3153,7 +3153,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       const t = clean.map((r) => r.slice(0, w).join('\t')).join('\n');
       return { kind: 'text', text: t };
     }
-    throw new Error('엑셀(.xlsx/.xls/.xlsm)이나 이미지 파일만 업로드할 수 있어요.');
+    throw new Error('type');
   }
   function compressImage(file) {
     return new Promise((res, rej) => {
@@ -3169,9 +3169,9 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
           max = Math.round(max * 0.8); q = Math.max(0.5, q - 0.06);
         }
         URL.revokeObjectURL(url);
-        if (out.length >= 900000) rej(new Error('이미지가 너무 커요. 더 작은 이미지를 업로드해 주세요.')); else res(out);
+        if (out.length >= 900000) rej(new Error('size')); else res(out);
       };
-      im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('이미지를 열지 못했어요.')); };
+      im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('image')); };
       im.src = url;
     });
   }
@@ -4248,7 +4248,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
         } catch (e) {
           console.error(e);
           ok.disabled = false;
-          if (e.code === 'pin-mismatch') await notice('비밀번호가 맞지 않아요.'); else if (e.code === 'dup') await notice('이미 신청한 상담이 있어요.');
+          if (e.code === 'pin-mismatch') await notice('비밀번호 오류'); else if (e.code === 'dup') await notice('이미 신청한 상담이 있어요.');
           fp.focus(); fp.select();
         }
       };
