@@ -36,14 +36,15 @@
   function readRows() {
     const rows = {};
     cells().forEach((c) => {
-      const m = labelOf(c).match(/^(\d+)행 (번호|성명|마감|조회|[1-7]교시|종례)/);
+      const m = labelOf(c).match(/^(\d+)행 (\S+)/);
       if (!m) return;
-      const r = (rows[m[1]] = rows[m[1]] || { row: +m[1], cells: Array(9).fill('') , el: {} });
+      const r = (rows[m[1]] = rows[m[1]] || { row: +m[1], cells: Array(9).fill('') , el: {}, col: {} });
       const k = m[2];
+      r.col[k] = valOf(c); /* 그 밖의 열(사유 등)도 이름으로 보관 */
       if (k === '번호') r.no = c.innerText.trim();
       else if (k === '성명') r.name = c.innerText.trim();
       else if (k === '마감') { r.mg = valOf(c); r.el.mg = c; }
-      else { const i = COLS.indexOf(k); r.cells[i] = valOf(c); r.el[i] = c; }
+      else { const i = COLS.indexOf(k); if (i >= 0) { r.cells[i] = valOf(c); r.el[i] = c; } }
     });
     return Object.values(rows);
   }
@@ -175,7 +176,10 @@
         const want = expectMarks(it.kind, it.slots);
         if (!plan(it.kind, it.slots)) { rep.skipped.push({ date: day.date, no: it.no, name: it.name, why: '나이스에 없는 교시', neis: '' }); continue; }
         if (!empty(r)) {
-          const same = JSON.stringify(marks(r)) === JSON.stringify(want);
+          const nz = (v) => String(v || '').replace(/\s/g, '');
+          const sameKind = !r.mg || nz(r.mg) === nz(it.kind);
+          const sameReason = !('사유' in r.col) || nz(r.col['사유']) === nz(it.reason); /* 사유 열을 읽을 수 있을 때만 비교 */
+          const same = sameKind && sameReason && JSON.stringify(marks(r)) === JSON.stringify(want);
           if (same) { rep.same++; continue; }
           if (!opt.overwrite) { rep.skipped.push({ date: day.date, no: it.no, name: it.name, why: '나이스에 다른 값이 있음', neis: r.mg + ' ' + marks(r).map((i) => COLS[i]).join(',') }); continue; }
           if (opt.dryRun) { todo.push({ it, r }); continue; }
