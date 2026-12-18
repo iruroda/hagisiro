@@ -1530,3 +1530,10 @@ html, body { overscroll-behavior-y: none; } /* 폰에서 아래로 끌 때(이�
 .nbsum.bad, .nbt.bad { color: var(--danger, #d33); }
 .ndlg .dlgf { flex-wrap: wrap; align-items: center; }
 .ndlg .dlgf .mut { font-size: var(--fs-sm); }
+
+/* 목록 통일: 반복 관리 목록은 알림·D-day 관리와 같은 평평한 행, 학교 검색 결과도 같은 행 */
+.rbody:has(> .srl) { overflow: visible; }
+.rbody > .srl .rinfo { min-width: 0; }
+.schres { gap: 2px; }
+.schrow.srow { border: 0; display: block; padding: 7px 8px; }
+.schrow.srow:hover { border-color: transparent; background: var(--bg2); }

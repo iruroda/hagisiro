@@ -2375,10 +2375,12 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       bar = sortBar([['new', '최신순'], ['old', '오래된순'], ['az', '오름차순'], ['za', '내림차순']], ord, (v) => { ord = v; show(); },
         el('button', { class: 'ghost sm', type: 'button', onclick: () => { editing = null; showForm(); } }, icon('plus'), '반복 추가'));
       dlg.insertBefore(bar, body);
-      if (!list.length) body.append(el('div', { class: 'mut small sempty' }, '반복 없음'));
+      const rl = el('div', { class: 'srl' });
+      body.append(rl);
+      if (!list.length) rl.append(el('div', { class: 'mut small sempty' }, '반복 없음'));
       list.forEach((r) => {
         const per = r.start + (r.end ? ` ~ ${r.end}` : ' ~ 계속');
-        body.append(el('div', { class: 'rrow' },
+        rl.append(el('div', { class: 'srow' },
           el('div', { class: 'rinfo' }, bulletRow(r), el('div', { class: 'mut small' }, `${ruleSummary(r)} · ${per}`)),
           el('button', { class: 'ib', type: 'button', 'aria-label': '수정', onclick: () => { editing = r; showForm(); } }, icon('edit')),
           el('button', { class: 'ib danger', type: 'button', 'aria-label': '삭제', onclick: () => delRule(r) }, icon('trash'))));
@@ -3353,13 +3355,13 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
           Data.put('docs', { ...c, type, name: nm, updated: c.updated || Date.now() }); changed = true;
         });
         return el('div', { class: 'schcur' }, el('span', { class: 'schnm' }, fld(inp)),
-          el('button', { class: 'ghost sm danger', type: 'button', disabled: !!d.virtual, onclick: async () => {
+          el('button', { class: 'ib danger', type: 'button', 'aria-label': '삭제', title: '삭제', disabled: !!d.virtual, onclick: async () => {
             if (!(await ask(`${docName(d)}${eul(docName(d))} 삭제할까요?`))) return;
             Data.del('docs', d.id);
             if (type === 'mytable') Data.del('docs', progId(d.id));
             if (PF.docSel[type] === d.id) delete PF.docSel[type];
             savePf(); changed = true; drawList();
-          } }, icon('trash'), '삭제'));
+          } }, icon('trash')));
       }));
     };
     const add = () => {
@@ -3960,12 +3962,12 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     const sbtn = el('button', { class: 'ghost sm', type: 'button', onclick: () => go() }, icon('search'), '검색');
     const drawList = () => {
       list.replaceChildren(...PF.schools.map((z) => el('div', { class: 'schcur' }, el('span', { class: 'schnm' }, z.name),
-        el('button', { class: 'ghost sm danger', type: 'button', onclick: async () => {
+        el('button', { class: 'ib danger', type: 'button', 'aria-label': '삭제', title: '삭제', onclick: async () => {
           if (!(await ask(`${z.name}${eul(z.name)} 삭제할까요?`))) return;
           PF.schools = PF.schools.filter((x) => x.code !== z.code);
           if (PF.school && PF.school.code === z.code) { PF.school = PF.schools[0] || null; }
           S.meal = {}; savePf(); loadMeal(); render(); changed = true; drawList();
-        } }, icon('trash'), '삭제'))));
+        } }, icon('trash')))));
       const full = PF.schools.length >= 5;
       list.hidden = !PF.schools.length; inp.disabled = full; sbtn.disabled = full;
     };
@@ -3976,7 +3978,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       busy = true; res.replaceChildren(loading());
       try {
         const rows = await neis('schoolInfo', { SCHUL_NM: q });
-        res.replaceChildren(...(rows.length ? rows.map((x) => el('button', { type: 'button', class: 'schrow', onclick: () => {
+        res.replaceChildren(...(rows.length ? rows.map((x) => el('button', { type: 'button', class: 'srow schrow', onclick: () => {
           const ns = { name: x.SCHUL_NM, edu: x.ATPT_OFCDC_SC_CODE, code: x.SD_SCHUL_CODE };
           PF.schools = PF.schools.filter((z) => z.code !== ns.code);
           PF.schools.push(ns);
