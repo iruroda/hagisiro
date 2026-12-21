@@ -28,9 +28,12 @@ fn connect(port: u16, secs: u64) -> Result<TcpStream, String> {
 }
 
 /// 127.0.0.1:port 에서 path 를 읽어 본문(JSON)을 돌려줘요. (HTTP/1.0 이라 조각나지 않고 한 번에 와요)
-pub fn http_get(port: u16, path: &str) -> Result<String, String> {
+pub fn http_get(port: u16, path: &str) -> Result<String, String> { http(port, "GET", path) }
+/// 새 탭 열기(/json/new)는 PUT 으로만 받아요
+pub fn http_put(port: u16, path: &str) -> Result<String, String> { http(port, "PUT", path) }
+fn http(port: u16, method: &str, path: &str) -> Result<String, String> {
     let mut s = connect(port, 5)?;
-    let req = format!("GET {} HTTP/1.0\r\nHost: 127.0.0.1:{}\r\n\r\n", path, port);
+    let req = format!("{} {} HTTP/1.0\r\nHost: 127.0.0.1:{}\r\nContent-Length: 0\r\n\r\n", method, path, port);
     s.write_all(req.as_bytes()).map_err(|e| e.to_string())?;
     let mut buf = Vec::new();
     s.read_to_end(&mut buf).map_err(|e| e.to_string())?;

@@ -19,10 +19,13 @@ fn browser() -> Option<PathBuf> {
     c.into_iter().find(|p| p.exists())
 }
 
-fn tab_path() -> Result<String, String> {
-    // 방금 띄운 브라우저는 나이스 탭이 생길 때까지 잠깐 걸려요
-    for _ in 0..40 {
+fn tab_path(url: &str) -> Result<String, String> {
+    // 방금 띄운 브라우저는 나이스 탭이 생길 때까지 잠깐 걸려요. 그래도 없으면(첫 실행 안내 화면 등) 나이스 탭을 새로 열어요
+    let mut seen = false;
+    for n in 0..40 {
+        if n == 6 { let _ = cdp::http_put(PORT, &format!("/json/new?{}", url)); }
         if let Ok(body) = cdp::http_get(PORT, "/json") {
+            seen = true;
             if let Ok(v) = serde_json::from_str::<Value>(&body) {
                 for t in v.as_array().into_iter().flatten() {
                     let is_neis = t["type"] == "page" && t["url"].as_str().map_or(false, |u| u.contains("neis.go.kr"));
@@ -35,15 +38,18 @@ fn tab_path() -> Result<String, String> {
         }
         std::thread::sleep(std::time::Duration::from_millis(500));
     }
-    Err("나이스 창 없음".into())
+    Err(if seen { "나이스 창 없음".into() } else { "브라우저 연결 안 됨".into() })
 }
 
 /// 나이스 열기: 위젯 전용 Chrome 창을 (이미 떠 있으면 그대로) 띄워요
+fn neis_url(edu: Option<&str>) -> String {
+    // 교육청 나이스 주소 (예: cbe → https://cbe.neis.go.kr)
+    match edu.filter(|e| e.len() == 3 && e.chars().all(|c| c.is_ascii_lowercase())) { Some(e) => format!("https://{}.neis.go.kr", e), None => "https://www.neis.go.kr".into() }
+}
 #[tauri::command(async)]
 pub fn neis_open(edu: Option<String>) -> Result<(), String> {
     if cdp::http_get(PORT, "/json/version").is_ok() { return Ok(()); }
-    // 교육청 나이스 주소 (예: cbe → https://cbe.neis.go.kr)
-    let url = match edu.filter(|e| e.len() == 3 && e.chars().all(|c| c.is_ascii_lowercase())) { Some(e) => format!("https://{}.neis.go.kr", e), None => "https://www.neis.go.kr".into() };
+    let url = neis_url(edu.as_deref());
     let exe = browser().ok_or("Chrome 이나 Edge 를 찾지 못했어요")?;
     let base = std::env::var_os("APPDATA").map(PathBuf::from).ok_or("APPDATA 없음")?.join("Hagisiro").join("neis-browser");
     std::fs::create_dir_all(&base).map_err(|e| e.to_string())?;
@@ -51,6 +57,8 @@ pub fn neis_open(edu: Option<String>) -> Result<(), String> {
         .arg(format!("--remote-debugging-port={}", PORT))
         .arg("--remote-allow-origins=http://127.0.0.1")
         .arg(format!("--user-data-dir={}", base.display()))
+        .arg("--no-first-run") // 새 프로필의 'Chrome에 로그인하세요' 첫 화면을 건너뛰어요
+        .arg("--no-default-browser-check")
         .arg(url)
         .spawn().map_err(|e| format!("브라우저를 열지 못했어요: {}", e))?;
     Ok(())
@@ -70,7 +78,7 @@ fn eval(ws: &mut cdp::Ws, id: u32, expr: &str, wait: bool) -> Result<String, Str
 #[tauri::command(async)]
 pub fn neis_run(plan: Value, opts: Value, script: Option<String>) -> Result<Value, String> {
     neis_open(opts["edu"].as_str().map(|s| s.to_string()))?; // 위젯 전용 나이스 창이 없으면 먼저 띄워요
-    let path = tab_path()?;
+    let path = tab_path(&neis_url(opts["edu"].as_str()))?;
     let mut ws = cdp::Ws::open(PORT, &path, 1800)?;
     // 스크립트는 앱(웹)이 최신본을 넘겨줘요. 그래야 나이스 쪽 수정이 위젯 재설치 없이 반영돼요. 없으면 exe 안의 것을 써요
     let js = script.filter(|t| t.contains("HagisiroNeis")).unwrap_or_else(|| FILL_JS.to_string());
