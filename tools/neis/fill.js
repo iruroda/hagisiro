@@ -223,5 +223,30 @@
     return rep;
   }
 
-  window.HagisiroNeis = { run, readRows, plan, gridDate, goDate, eraseRow, selectKind, save, inquire };
+  /* ---------- 로그인: 인증서 창을 열어 이름이 든 인증서를 고르고 비밀번호를 넣은 뒤 확인 ---------- */
+  const loginBtn = () => [...document.querySelectorAll('a,button')].find((b) => vis(b) && /인증서\s*로그인/.test(b.innerText || ''));
+  const pwBox = () => { const p = document.getElementById('certPassword'); return vis(p) ? p : null; };
+  async function login(name, pw) {
+    await until(() => loginBtn() || pwBox() || cells().length, 15000);
+    if (!loginBtn() && !pwBox()) return 'already';
+    window.__hgAlert = ''; window.alert = (m) => { window.__hgAlert = String(m || ' '); }; /* 나이스 알림창이 뜨면 스크립트가 멈추므로 내용만 받아 둔다 */
+    if (!pwBox()) { click(loginBtn()); if (!(await until(pwBox, 15000))) throw new Error('인증서 창이 열리지 않음'); }
+    await sleep(500);
+    const nm = String(name || '').replace(/\s/g, '');
+    const rows = [...document.querySelectorAll('tr')].filter((r) => vis(r) && r.querySelector('td'));
+    const row = rows.find((r) => nm && r.innerText.replace(/\s/g, '').includes(nm));
+    if (!row) throw new Error('인증서 없음: ' + name);
+    click(row.querySelector('td') || row); await sleep(300);
+    const p = pwBox(); p.focus();
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(p, pw);
+    ['input', 'change', 'keyup'].forEach((t) => p.dispatchEvent(new Event(t, { bubbles: true })));
+    await sleep(200);
+    const ok = [...document.querySelectorAll('button')].find((b) => vis(b) && b.innerText.trim() === '확인' && /kc-btn/.test(b.className));
+    if (!ok) throw new Error('인증서 확인 버튼 없음');
+    click(ok);
+    return 'clicked';
+  }
+  const loginState = () => JSON.stringify({ login: !!(loginBtn() || pwBox()), alert: window.__hgAlert || '', title: document.title, url: location.href });
+
+  window.HagisiroNeis = { run, login, loginState, readRows, plan, gridDate, goDate, eraseRow, selectKind, save, inquire };
 })();

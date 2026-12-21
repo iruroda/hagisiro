@@ -38,11 +38,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .pri { background: var(--accent); color: #fff; padding: 8px 16px; border-radius: var(--r-md); font-weight: 600; }
 .pri:hover { filter: brightness(1.08); }
 .link { color: var(--mut); text-decoration: underline; font-size: var(--fs-md); }
-input[type=text], textarea, select {
+input[type=text], .nsdlg input[type=password], textarea, select {
   font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line);
   border-radius: var(--r-md); padding: 6px 10px; outline: 0;
 }
-input[type=text]:focus, textarea:focus, select:focus { border-color: var(--accent); }
+input[type=text]:focus, .nsdlg input[type=password]:focus, textarea:focus, select:focus { border-color: var(--accent); }
 
 /* 상단 바 */
 #top { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-bottom: 1px solid var(--line); flex: none; }
@@ -1536,3 +1536,14 @@ html, body { overscroll-behavior-y: none; } /* 폰에서 아래로 끌 때(이�
 .schres { gap: 2px; }
 .schrow.srow { border: 0; display: block; padding: 7px 8px; }
 .schrow.srow:hover { border-color: transparent; background: var(--bg2); }
+
+/* 나이스 설정 */
+.nsdlg { width: min(400px, 94vw); }
+.nsdlg .nset { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 2px; }
+.nsdlg .nset > div { display: flex; align-items: center; gap: 8px; }
+.nsdlg .nset .pl { width: 120px; flex: none; }
+.nsdlg input[type=text], .nsdlg input[type=password] { width: 150px; box-sizing: border-box; }
+.ndd { width: 150px; }
+.nddb { width: 150px; box-sizing: border-box; text-align: left; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-md); padding: 6px 24px 6px 10px; cursor: pointer; }
+.nddb:focus { outline: 0; border-color: var(--accent); }
+.ndd .ttdd { width: 150px; box-sizing: border-box; }

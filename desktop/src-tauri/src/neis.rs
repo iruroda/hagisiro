@@ -20,23 +20,30 @@ fn browser() -> Option<PathBuf> {
 }
 
 fn tab_path() -> Result<String, String> {
-    let body = cdp::http_get(PORT, "/json")?;
-    let v: Value = serde_json::from_str(&body).map_err(|e| e.to_string())?;
-    for t in v.as_array().ok_or("탭 목록 형식이 달라요")? {
-        let is_neis = t["type"] == "page" && t["url"].as_str().map_or(false, |u| u.contains("neis.go.kr"));
-        if !is_neis { continue; }
-        if let Some(w) = t["webSocketDebuggerUrl"].as_str() {
-            let i = w.find("/devtools").ok_or("탭 주소 형식이 달라요")?;
-            return Ok(w[i..].to_string());
+    // 방금 띄운 브라우저는 나이스 탭이 생길 때까지 잠깐 걸려요
+    for _ in 0..40 {
+        if let Ok(body) = cdp::http_get(PORT, "/json") {
+            if let Ok(v) = serde_json::from_str::<Value>(&body) {
+                for t in v.as_array().into_iter().flatten() {
+                    let is_neis = t["type"] == "page" && t["url"].as_str().map_or(false, |u| u.contains("neis.go.kr"));
+                    if !is_neis { continue; }
+                    if let Some(w) = t["webSocketDebuggerUrl"].as_str() {
+                        if let Some(i) = w.find("/devtools") { return Ok(w[i..].to_string()); }
+                    }
+                }
+            }
         }
+        std::thread::sleep(std::time::Duration::from_millis(500));
     }
-    Err("나이스 탭을 찾지 못했어요. '나이스 열기'로 연 창에서 로그인하고 출결관리 화면(일일출결관리)을 열어 주세요.".into())
+    Err("나이스 창 없음".into())
 }
 
 /// 나이스 열기: 위젯 전용 Chrome 창을 (이미 떠 있으면 그대로) 띄워요
 #[tauri::command(async)]
-pub fn neis_open() -> Result<(), String> {
+pub fn neis_open(edu: Option<String>) -> Result<(), String> {
     if cdp::http_get(PORT, "/json/version").is_ok() { return Ok(()); }
+    // 교육청 나이스 주소 (예: cbe → https://cbe.neis.go.kr)
+    let url = match edu.filter(|e| e.len() == 3 && e.chars().all(|c| c.is_ascii_lowercase())) { Some(e) => format!("https://{}.neis.go.kr", e), None => "https://www.neis.go.kr".into() };
     let exe = browser().ok_or("Chrome 이나 Edge 를 찾지 못했어요")?;
     let base = std::env::var_os("APPDATA").map(PathBuf::from).ok_or("APPDATA 없음")?.join("Hagisiro").join("neis-browser");
     std::fs::create_dir_all(&base).map_err(|e| e.to_string())?;
@@ -44,7 +51,7 @@ pub fn neis_open() -> Result<(), String> {
         .arg(format!("--remote-debugging-port={}", PORT))
         .arg("--remote-allow-origins=http://127.0.0.1")
         .arg(format!("--user-data-dir={}", base.display()))
-        .arg("https://www.neis.go.kr")
+        .arg(url)
         .spawn().map_err(|e| format!("브라우저를 열지 못했어요: {}", e))?;
     Ok(())
 }
@@ -59,17 +66,37 @@ fn eval(ws: &mut cdp::Ws, id: u32, expr: &str, wait: bool) -> Result<String, Str
     Ok(r["result"]["result"]["value"].as_str().unwrap_or("").to_string())
 }
 
-/// plan: [{date, items:[{no,name,kind,reason,slots}]}], opts: {overwrite}
+/// plan: [{date, items:[{no,name,kind,reason,slots}]}], opts: {overwrite, edu, name}
 #[tauri::command(async)]
 pub fn neis_run(plan: Value, opts: Value, script: Option<String>) -> Result<Value, String> {
-    neis_open()?; // 위젯 전용 나이스 창이 없으면 먼저 띄워요
+    neis_open(opts["edu"].as_str().map(|s| s.to_string()))?; // 위젯 전용 나이스 창이 없으면 먼저 띄워요
     let path = tab_path()?;
     let mut ws = cdp::Ws::open(PORT, &path, 1800)?;
     // 스크립트는 앱(웹)이 최신본을 넘겨줘요. 그래야 나이스 쪽 수정이 위젯 재설치 없이 반영돼요. 없으면 exe 안의 것을 써요
     let js = script.filter(|t| t.contains("HagisiroNeis")).unwrap_or_else(|| FILL_JS.to_string());
-    eval(&mut ws, 1, &js, false)?;
+    let mut id = 1;
+    let mut next = || { id += 1; id };
+    eval(&mut ws, next(), &js, false)?;
+    // 로그인 화면이면 저장해 둔 이름·비밀번호로 인증서 로그인 (비밀번호는 여기서만 꺼내 쓰고 웹 화면으로 돌려주지 않아요)
+    let name = opts["name"].as_str().unwrap_or("").to_string();
+    let pw = pw::get().unwrap_or_default();
+    let st = eval(&mut ws, next(), &format!("(async()=>await window.HagisiroNeis.login({}, {}))()", json!(name), json!(pw)), true)?;
+    if st == "clicked" {
+        let mut done = false;
+        for _ in 0..60 {
+            std::thread::sleep(std::time::Duration::from_millis(1000));
+            let probe = "JSON.stringify({login: !!(document.getElementById('certPassword') && document.getElementById('certPassword').offsetParent) || [...document.querySelectorAll('a,button')].some(b=>b.offsetParent&&/인증서\\s*로그인/.test(b.innerText||'')), alert: window.__hgAlert||''})";
+            let Ok(r) = eval(&mut ws, next(), probe, false) else { continue };
+            let v: Value = serde_json::from_str(&r).unwrap_or(Value::Null);
+            if let Some(a) = v["alert"].as_str().filter(|a| !a.is_empty()) { return Err(format!("나이스 로그인 실패: {}", a.trim())); }
+            if v["login"] == false { done = true; break; }
+        }
+        if !done { return Err("나이스 로그인 시간 초과".into()); }
+        std::thread::sleep(std::time::Duration::from_millis(3000));
+        eval(&mut ws, next(), &js, false)?; // 로그인 뒤 새 화면에 스크립트를 다시 넣어요
+    }
     let expr = format!("(async()=>JSON.stringify(await window.HagisiroNeis.run({}, {})))()", plan, opts);
-    let out = eval(&mut ws, 2, &expr, true)?;
+    let out = eval(&mut ws, next(), &expr, true)?;
     serde_json::from_str(&out).map_err(|e| format!("결과를 읽지 못했어요: {}", e))
 }
 
@@ -101,7 +128,6 @@ mod pw {
         std::fs::write(f, enc).map_err(|e| e.to_string())
     }
     pub fn has() -> bool { file().map(|f| f.exists()).unwrap_or(false) }
-    #[allow(dead_code)]
     pub fn get() -> Option<String> {
         let enc = std::fs::read(file().ok()?).ok()?;
         unsafe {

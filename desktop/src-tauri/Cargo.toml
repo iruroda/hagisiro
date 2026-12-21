@@ -1,6 +1,6 @@
 [package]
 name = "hagisiro"
-version = "1.0.13"
+version = "1.0.14"
 description = "Hagisiro 바탕화면 위젯"
 authors = ["Iruroda"]
 edition = "2021"

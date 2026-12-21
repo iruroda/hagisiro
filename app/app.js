@@ -3546,6 +3546,55 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
   }
 
   /* ---------- 나이스 입력: 기간 안의 출결을 골라 위젯이 나이스 화면에 넣어요. 진행·결과는 글자 대신 모양으로: 입력 중엔 슬라임, 끝나면 들어간 기록은 목록에서 빠지고 건너뛰거나 실패한 기록만 붉게 남아요 ---------- */
+  /* ---------- 나이스 설정: 교육청 · 인증서 이름 · 인증서 비밀번호 (비밀번호는 이 PC에만 암호화해 저장, 다시 보여주지 않음) ---------- */
+  const NEIS_EDU = [['B10', '서울', 'sen'], ['C10', '부산', 'pen'], ['D10', '대구', 'dge'], ['E10', '인천', 'ice'], ['F10', '광주', 'gen'], ['G10', '대전', 'dje'], ['H10', '울산', 'use'], ['I10', '세종', 'sje'], ['J10', '경기', 'goe'],
+    ['K10', '강원', 'gwe'], ['M10', '충북', 'cbe'], ['N10', '충남', 'cne'], ['P10', '전북', 'jbe'], ['Q10', '전남', 'jne'], ['R10', '경북', 'gbe'], ['S10', '경남', 'gne'], ['T10', '제주', 'jje']];
+  const neisEdu = () => NEIS_EDU.find((e) => e[0] === (PF.neisEdu || (PF.school && PF.school.edu))) || null;
+  function openNeisSet() {
+    const W = window.hagisiroWidget;
+    let edu = (neisEdu() || [''])[0];
+    const PW_MASK = '••••••••';
+    const eduBtn = el('button', { type: 'button', class: 'nddb', 'aria-label': '교육청' });
+    const eduF = el('div', { class: 'ttf ndd' }, eduBtn);
+    const showEdu = () => { const e = NEIS_EDU.find((x) => x[0] === edu); eduBtn.textContent = e ? e[1] : ''; };
+    let dd = null;
+    const closeDD = () => { if (dd) { dd.remove(); dd = null; } };
+    eduBtn.addEventListener('click', () => {
+      if (dd) { closeDD(); return; }
+      dd = el('div', { class: 'ttdd' }, NEIS_EDU.map(([c, n]) => el('button', { type: 'button', class: 'ttdo' + (c === edu ? ' on' : ''), onclick: () => { edu = c; showEdu(); closeDD(); chk(); } }, n)));
+      eduF.append(dd);
+      const on = dd.querySelector('.on'); if (on) dd.scrollTop = Math.max(0, on.offsetTop - 70);
+    });
+    const nmIn = el('input', { type: 'text', maxlength: 20, autocomplete: 'off', spellcheck: 'false', value: PF.neisName || '', 'aria-label': '이름' });
+    const pwIn = el('input', { type: 'password', autocomplete: 'off', 'aria-label': '인증서 비밀번호' });
+    if (W && W.neisPwHas) W.neisPwHas().then((h) => { if (h && !pwIn.value) { pwIn.value = PW_MASK; chk(); } }).catch(() => {});
+    pwIn.addEventListener('focus', () => { if (pwIn.value === PW_MASK) pwIn.select(); });
+    const ok = el('button', { class: 'pri', type: 'button' }, '저장');
+    const chk = () => { ok.disabled = !edu || !nmIn.value.trim() || !pwIn.value; };
+    [nmIn, pwIn].forEach((x) => x.addEventListener('input', chk));
+    let w;
+    const done = () => { closeAsk(w); document.removeEventListener('keydown', key, true); document.removeEventListener('pointerdown', off, true); };
+    const key = (e) => { if (e.key === 'Escape') { e.stopPropagation(); if (dd) closeDD(); else done(); } };
+    const off = (e) => { if (dd && !eduF.contains(e.target)) closeDD(); };
+    ok.addEventListener('click', async () => {
+      if (ok.disabled) return;
+      PF.neisEdu = edu; PF.neisName = nmIn.value.trim(); savePf();
+      if (pwIn.value !== PW_MASK && W && W.neisPwSet) { try { await W.neisPwSet(pwIn.value); } catch (e) { console.error(e); return; } }
+      done();
+    });
+    w = el('div', { class: 'askw' }, el('div', { class: 'back', onclick: done }),
+      el('div', { class: 'dlg askd nsdlg' },
+        el('div', { class: 'shead' }, hb('sliders', '나이스 설정')),
+        el('div', { class: 'mk nset' },
+          el('div', {}, el('span', { class: 'pl' }, '교육청'), eduF),
+          el('div', {}, el('span', { class: 'pl' }, '이름'), nmIn),
+          el('div', {}, el('span', { class: 'pl' }, '인증서 비밀번호'), pwIn)),
+        el('div', { class: 'dlgf' }, el('span', { class: 'grow' }), el('button', { class: 'ghost', type: 'button', onclick: done }, '취소'), ok)));
+    showEdu(); chk();
+    document.addEventListener('keydown', key, true);
+    document.addEventListener('pointerdown', off, true);
+    document.body.append(w);
+  }
   function openNeis(cls) {
     const m = $('#modal');
     m.hidden = false; m.replaceChildren();
@@ -3590,11 +3639,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     const setMode = (v) => { overwrite = v; modeSeg.replaceChildren(...segBtns()); slidePills(); };
     const modeSeg = el('div', { class: 'seg' }, ...segBtns());
     /* 나이스 로그인 비밀번호: 이 PC에서만 풀리게 암호화해 저장하고, 저장된 값은 화면으로 돌려주지 않아요 (저장돼 있으면 점으로만 보임) */
-    const PW_MASK = '••••••••';
-    const pwIn = el('input', { type: 'password', autocomplete: 'off', 'aria-label': '나이스 비밀번호' });
-    if (W && W.neisPwHas) W.neisPwHas().then((h) => { if (h && !pwIn.value) pwIn.value = PW_MASK; }).catch(() => {});
-    pwIn.addEventListener('change', () => { if (pwIn.value !== PW_MASK) W.neisPwSet(pwIn.value).then(() => { if (pwIn.value) pwIn.value = PW_MASK; }).catch((e) => console.error(e)); });
-    pwIn.addEventListener('focus', () => { if (pwIn.value === PW_MASK) pwIn.select(); });
+    const setBtn = el('button', { class: 'ghost', type: 'button', onclick: () => openNeisSet() }, icon('sliders'), '나이스 설정');
 
     /* 선택한 기록 → 위젯에 넘길 계획 (교시 값: 0 조회, 1~7 교시, 99 종례) */
     const buildPlan = () => {
@@ -3614,7 +3659,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       let rep = null, err = '';
       try {
         const script = await fetch('../tools/neis/fill.js', { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : null)).catch(() => null);
-        rep = await W.neisRun(planArr.map((d) => ({ date: d.date, items: d.items.map(({ no, name, kind, reason, slots }) => ({ no, name, kind, reason, slots })) })), { overwrite }, script);
+        rep = await W.neisRun(planArr.map((d) => ({ date: d.date, items: d.items.map(({ no, name, kind, reason, slots }) => ({ no, name, kind, reason, slots })) })), { overwrite, edu: (neisEdu() || [])[2] || '', name: PF.neisName || '' }, script);
       } catch (e) { err = String((e && e.message) || e); }
       busy = false; list.classList.remove('busy'); list.style.minHeight = '';
       if (rep) {
@@ -3641,10 +3686,10 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
         el('div', {}, el('span', { class: 'pl' }, '기간'), sIn, el('span', { class: 'mut' }, '~'), eIn, monBtn),
         el('label', { class: 'rchk' }, el('span', { class: 'pl' }, '나이스에 입력한 기록도 보기'), doneCb),
         el('div', {}, el('span', { class: 'pl' }, '나이스에 이미 기록이 있으면'), modeSeg),
-        ...(W && W.neisPwSet ? [el('div', {}, el('span', { class: 'pl' }, '나이스 비밀번호'), pwIn)] : [])),
+),
       el('div', { class: 'nhead' }, el('label', { class: 'rchk' }, allCb, el('span', {}, '전체 선택')), cnt),
       list,
-      el('div', { class: 'dlgf' }, el('span', { class: 'grow' }), go));
+      el('div', { class: 'dlgf' }, setBtn, el('span', { class: 'grow' }), go));
     m.append(el('div', { class: 'back', onclick: close }), dlg);
     draw(); slidePills();
   }
