@@ -125,6 +125,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     excel: '<rect x="3.5" y="4" width="17" height="16" rx="3.2"/><path d="M15.3 4v16M15.3 9.3h5.2M15.3 14.7h5.2"/><path class="f" d="M6.5 8h1.95L12.3 16h-1.95zM10.35 8h1.95L8.45 16H6.5z"/>',
     today: '<rect x="3.5" y="5" width="17" height="15.5" rx="3.2"/><path d="M3.5 10.5h17M8 3v4M16 3v4"/><circle cx="12" cy="15.6" r="1.95" class="f"/>',
     calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="3.2"/><path d="M3.5 10.5h17M8 3v4M16 3v4"/>',
+    month: '<rect x="3.5" y="5" width="17" height="15.5" rx="3.2"/><path d="M3.5 10.5h17M8 3v4M16 3v4M8 14.3h.01M12 14.3h.01M16 14.3h.01M8 17.4h.01M12 17.4h.01M16 17.4h.01"/>',
     spade: '<g transform="translate(12 12) scale(0.98) translate(-12 -12)" fill="currentColor" stroke-width="2.65"><path d="M12 4.8C15 8 18 10 18 12.8a3 3 0 0 1-5.4 1.8c.1 1.4.4 2.7 1.2 4.6h-3.6c.8-1.9 1.1-3.2 1.2-4.6A3 3 0 0 1 6 12.8C6 10 9 8 12 4.8z"/></g>',
     b_sq: '<rect x="6.5" y="6.5" width="11" height="11" rx="2" class="f"/>',
     b_ring: '<circle cx="12" cy="12" r="4.6" stroke-width="2.2"/>',
@@ -955,9 +956,9 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     S.sel = ds; S.anchor = ds; const d = parseYmd(ds); S.y = d.getFullYear(); S.m = d.getMonth(); S.extra = {};
     watchRange(); render();
   }
-  function editTtl(span, withDay) { // withDay: 출결 일별·주별 제목에서는 일까지 골라요
+  function editTtl(span, withDay, onPick, ref0) { // withDay: 출결 일별·주별 제목에서는 일까지 골라요 · onPick(연, 월): 고른 달을 넘겨받는 곳(나이스 입력의 월 선택)
     if (document.querySelector('.ttpop')) return;
-    const ref = withDay ? parseYmd(S.sel) : weekMode() ? parseYmd(S.anchor) : new Date(S.y, S.m, 1);
+    const ref = ref0 ? ref0 : withDay ? parseYmd(S.sel) : weekMode() ? parseYmd(S.anchor) : new Date(S.y, S.m, 1);
     const yi = el('input', { type: 'text', inputmode: 'numeric', maxlength: 4, class: 'ttin y', value: ref.getFullYear(), 'aria-label': '연도' });
     const mi = el('input', { type: 'text', inputmode: 'numeric', maxlength: 2, class: 'ttin m', value: ref.getMonth() + 1, 'aria-label': '월' });
     const di = withDay ? el('input', { type: 'text', inputmode: 'numeric', maxlength: 2, class: 'ttin d', value: ref.getDate(), 'aria-label': '일' }) : null;
@@ -983,7 +984,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       if (ok && !(y >= 1900 && y <= 2200 && m >= 1 && m <= 12)) return;
       close();
       if (!ok) return;
-      if (di) { const dim = new Date(y, m, 0).getDate(); jumpToDate(ymd(new Date(y, m - 1, Math.min(Math.max(parseInt(di.value, 10) || 1, 1), dim)))); } else jumpTo(y, m - 1);
+      if (di) { const dim = new Date(y, m, 0).getDate(); jumpToDate(ymd(new Date(y, m - 1, Math.min(Math.max(parseInt(di.value, 10) || 1, 1), dim)))); } else if (onPick) onPick(y, m - 1); else jumpTo(y, m - 1);
     };
     const off = (e) => { if (!pop.contains(e.target)) close(); else if (dd && !dd.contains(e.target) && !e.target.closest('.ttin')) closeDD(); };
     [yi, mi, di].filter(Boolean).forEach((i) => {
@@ -997,7 +998,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     go.addEventListener('click', () => finish(true));
     document.body.append(pop);
     const r = span.getBoundingClientRect(), w = pop.offsetWidth;
-    pop.style.left = Math.max(6, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 6)) + 'px';
+    pop.style.left = Math.max(6, Math.min(onPick ? r.right - w : r.left + r.width / 2 - w / 2, innerWidth - w - 6)) + 'px'; // 월 선택 버튼은 팝업 오른쪽 끝에 있어 오른쪽을 맞춤
     pop.style.top = (r.bottom + 4) + 'px';
     setTimeout(() => document.addEventListener('pointerdown', off, true), 0);
     yi.focus();
@@ -3631,10 +3632,13 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     };
     go.addEventListener('click', run);
 
+    const monBtn = el('button', { type: 'button', class: 'ib', 'aria-label': '월 선택', title: '월 선택', onclick: () => editTtl(monBtn, false, (y, mo) => {
+      sIn.value = ymd(new Date(y, mo, 1)); eIn.value = ymd(new Date(y, mo + 1, 0)); draw();
+    }, parseYmd(sIn.value)) }, icon('month'));
     const dlg = el('div', { class: 'dlg ndlg' });
     dlg.append(el('div', { class: 'shead' }, hb('neisin', '나이스 입력'), el('span', { class: 'grow' }), el('button', { class: 'ib', type: 'button', onclick: close, 'aria-label': '닫기' }, icon('close'))),
       el('div', { class: 'mk nset' },
-        el('div', {}, el('span', { class: 'pl' }, '기간'), sIn, el('span', { class: 'mut' }, '~'), eIn),
+        el('div', {}, el('span', { class: 'pl' }, '기간'), sIn, el('span', { class: 'mut' }, '~'), eIn, monBtn),
         el('label', { class: 'rchk' }, el('span', { class: 'pl' }, '나이스에 입력한 기록도 보기'), doneCb),
         el('div', {}, el('span', { class: 'pl' }, '나이스에 이미 기록이 있으면'), modeSeg),
         ...(W && W.neisPwSet ? [el('div', {}, el('span', { class: 'pl' }, '나이스 비밀번호'), pwIn)] : [])),
@@ -4197,8 +4201,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
           }))) : null,
           el('div', { class: 'cgrid' }, keys.length ? keys.map(dayCard) : el('div', { class: 'mut' }, '날짜 없음')),
           el('div', { class: 'dlgf' }, el('span', { class: 'grow' }), c ? null : el('button', { class: 'ghost', type: 'button', onclick: () => { dir = 'prev'; quick(); } }, '이전'), el('button', { class: 'pri', type: 'button', disabled: !total() || total() > 400, onclick: async (e) => {
-            const btn = e.currentTarget, fb = btn.parentElement;
-            fb.querySelector('.cerr')?.remove();
+            const btn = e.currentTarget;
             const slots = [];
             Object.keys(dr.days).sort().forEach((k) => Object.keys(dr.days[k]).sort().forEach((t) => { if (dr.days[k][t]) slots.push(`${k}_${t}`); }));
             if (!slots.length || slots.length > 400) return;
@@ -4212,7 +4215,6 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
               S.qform = null; dir = 'prev'; list();
             } catch (er) {
               console.error(er); btn.disabled = false;
-              fb.prepend(el('span', { class: 'cerr' }, `저장하지 못했어요 (${(er && (er.code || er.message)) || '오류'})`));
             }
           } }, '저장'))), c ? () => { from === 'detail' ? detail(c) : list(); } : quick);
         keepPos.forEach(([q, pos]) => { const n = pos && host.querySelector(q); if (n) { n.scrollTop = pos[0]; n.scrollLeft = pos[1]; } });

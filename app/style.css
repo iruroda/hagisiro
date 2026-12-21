@@ -843,7 +843,6 @@ body.widget #main > .beltclip { background: none; border-radius: 0; }
 .tsel { display: inline-flex; align-items: center; gap: 3px; }
 .tsel select { padding: 5px 6px; }
 .cform .fld { width: 100%; }
-.cerr { color: #e5484d; font-size: var(--fs-sm); margin-right: auto; }
 
 /* 위젯 이동·크기 조절 중: 뒤쪽을 어둡게, 손잡이와 완료 버튼은 또렷하게 */
 #wedit { background: rgba(0,0,0,.55); box-shadow: inset 0 0 0 3px var(--accent), inset 0 0 0 6px #fff; }
