@@ -205,7 +205,7 @@ body.widget #main > :not(.cal) { background: var(--wbg); border-radius: 0 0 var(
 }
 
 /* ===== 출결: 일별 / 월별 ===== */
-.seg { display: inline-flex; background: var(--bg2); padding: 2px; border-radius: var(--r-md); }
+.seg { display: inline-flex; background: var(--line); padding: 2px; border-radius: var(--r-md); }
 .sg-b { padding: 3px 12px; border-radius: var(--r-sm); color: var(--mut); font-size: var(--fs-md); }
 .sg-b.on { background: var(--bg); color: var(--text); font-weight: 600; }
 .dv, .mv { display: flex; flex-direction: column; gap: 10px; }
