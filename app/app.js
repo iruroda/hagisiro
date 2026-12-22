@@ -807,7 +807,8 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     const snap = wantBelt(main);
     const ghost = !snap && S.lastKey != null && !needLogin() && !noAnim() && viewKey() !== S.lastKey && main.firstElementChild ? main.firstElementChild.cloneNode(true) : null; // 화면 종류가 바뀔 때도 기존 화면을 뒤에 남겨둬요
     /* 같은 화면(같은 날·주·달)을 다시 그릴 때는 스크롤된 모든 영역(표, 날짜 칸 목록 등)의 위치를 그대로 유지해요 */
-    const sigOf = (n, cnt) => { const k = n.nodeName + '.' + n.className; cnt[k] = (cnt[k] || 0) + 1; return k + '#' + cnt[k]; };
+    const sigOf = (n, cnt) => { const k = n.nodeName + '.' + String(n.className).split(' ')[0]; // 첫 이름만 (pg·atend·fits처럼 그린 뒤에 붙는 상태 이름이 달라도 같은 칸으로 봄)
+      cnt[k] = (cnt[k] || 0) + 1; return k + '#' + cnt[k]; };
     const keepScroll = new Map();
     if (S.lastKey != null && viewKey() === S.lastKey && scopeNum() === S.lastSc) {
       const cnt = {};
@@ -818,7 +819,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     if (needLogin()) main.append(loginView());
     else if (S.ready && S.view === 'consult' && !S.cloud) { S.view = 'cal'; main.append(calView()); } // 로그인 전에는 상담 탭이 없으므로 캘린더로
     else main.append(S.view === 'att' ? attView() : S.view === 'consult' ? consultView() : calView());
-    if (keepScroll.size) { const cnt = {}; main.querySelectorAll('*').forEach((n) => { const p = keepScroll.get(sigOf(n, cnt)); if (p) { n.scrollTop = p[0]; n.scrollLeft = p[1]; } }); }
+    if (keepScroll.size) { const cnt = {}, back = []; main.querySelectorAll('*').forEach((n) => { const p = keepScroll.get(sigOf(n, cnt)); if (p) back.push([n, p]); }); const put = () => back.forEach(([n, p]) => { n.scrollTop = p[0]; n.scrollLeft = p[1]; }); put(); requestAnimationFrame(put); } // 모바일 표 오른쪽 여백이 다음 프레임에 확정되므로 한 번 더 맞춤
     syncLoginWin();
     fitTop();
     if (isMobile()) {
