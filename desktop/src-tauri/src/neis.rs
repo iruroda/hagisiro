@@ -86,8 +86,15 @@ pub fn neis_run(app: AppHandle, plan: Value, opts: Value, script: Option<String>
         std::thread::sleep(Duration::from_millis(2000));
         wait_page(&w)?;
     }
-    let out = ask(&w, &format!("{}.run({}, {})", lib, plan, opts), 1800)?;
-    serde_json::from_str(&out).map_err(|e| format!("결과를 읽지 못했어요: {}", e))
+    // 스크립트가 메뉴를 눌러 화면을 옮기는 중이면 {again:true}를 돌려줘요. 그러면 새 화면이 뜰 때까지 기다렸다가 다시 불러요 (메뉴 찾아가기는 스크립트 쪽이라 위젯 재설치 없이 고칠 수 있어요)
+    for _ in 0..8 {
+        let out = ask(&w, &format!("{}.run({}, {})", lib, plan, opts), 1800)?;
+        let v: Value = serde_json::from_str(&out).map_err(|e| format!("결과를 읽지 못했어요: {}", e))?;
+        if v["again"] != true { return Ok(v); }
+        std::thread::sleep(Duration::from_millis(1500));
+        wait_page(&w)?;
+    }
+    Err("일일출결관리 화면을 찾지 못함".into())
 }
 
 // ---------- 나이스 로그인 비밀번호: 이 PC의 이 Windows 계정에서만 풀 수 있게 암호화(DPAPI)해서 저장해요. 웹 화면으로는 돌려주지 않아요 ----------
