@@ -230,7 +230,9 @@
     await until(() => loginBtn() || pwBox() || cells().length, 15000);
     if (!loginBtn() && !pwBox()) return 'already';
     window.__hgAlert = ''; window.alert = (m) => { window.__hgAlert = String(m || ' '); }; /* 나이스 알림창이 뜨면 스크립트가 멈추므로 내용만 받아 둔다 */
-    if (!pwBox()) { click(loginBtn()); if (!(await until(pwBox, 15000))) throw new Error('인증서 창이 열리지 않음'); }
+    /* 보안프로그램을 불러오는 동안에는 눌러도 반응이 없을 수 있어서, 인증서 창이 뜰 때까지 4초마다 다시 눌러요 (최대 40초) */
+    for (let i = 0; i < 10 && !pwBox(); i++) { const b = loginBtn(); if (b) click(b); await until(pwBox, 4000); }
+    if (!pwBox()) throw new Error('인증서 창이 열리지 않음');
     await sleep(500);
     const nm = String(name || '').replace(/\s/g, '');
     const rows = [...document.querySelectorAll('tr')].filter((r) => vis(r) && r.querySelector('td'));

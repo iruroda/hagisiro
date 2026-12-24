@@ -74,6 +74,18 @@ fn eval(ws: &mut cdp::Ws, id: u32, expr: &str, wait: bool) -> Result<String, Str
     Ok(r["result"]["result"]["value"].as_str().unwrap_or("").to_string())
 }
 
+/// 화면을 다 불러오고 로그인 버튼·인증서 창·출결 표 중 하나가 보일 때까지 기다려요 (최대 30초, 불러오는 중 오류는 무시)
+fn wait_page(ws: &mut cdp::Ws, next: &mut impl FnMut() -> u32) {
+    let probe = "document.readyState==='complete' && !!([...document.querySelectorAll('a,button')].some(b=>b.offsetParent&&/인증서\\s*로그인/.test(b.innerText||'')) || document.getElementById('certPassword') || document.querySelector('[role=gridcell]') || document.querySelector('input'))";
+    for _ in 0..60 {
+        let p = json!({ "expression": probe, "returnByValue": true }).to_string();
+        if let Ok(t) = ws.call(next(), "Runtime.evaluate", &p) {
+            if serde_json::from_str::<Value>(&t).map_or(false, |v| v["result"]["result"]["value"] == true) { return; }
+        }
+        std::thread::sleep(std::time::Duration::from_millis(500));
+    }
+}
+
 /// plan: [{date, items:[{no,name,kind,reason,slots}]}], opts: {overwrite, edu, name}
 #[tauri::command(async)]
 pub fn neis_run(plan: Value, opts: Value, script: Option<String>) -> Result<Value, String> {
@@ -84,11 +96,11 @@ pub fn neis_run(plan: Value, opts: Value, script: Option<String>) -> Result<Valu
     let js = script.filter(|t| t.contains("HagisiroNeis")).unwrap_or_else(|| FILL_JS.to_string());
     let mut id = 1;
     let mut next = || { id += 1; id };
-    eval(&mut ws, next(), &js, false)?;
+    wait_page(&mut ws, &mut next);
     // 로그인 화면이면 저장해 둔 이름·비밀번호로 인증서 로그인 (비밀번호는 여기서만 꺼내 쓰고 웹 화면으로 돌려주지 않아요)
     let name = opts["name"].as_str().unwrap_or("").to_string();
     let pw = pw::get().unwrap_or_default();
-    let st = eval(&mut ws, next(), &format!("(async()=>await window.HagisiroNeis.login({}, {}))()", json!(name), json!(pw)), true)?;
+    let st = eval(&mut ws, next(), &format!("{}\n;(async()=>await window.HagisiroNeis.login({}, {}))()", js, json!(name), json!(pw)), true)?;
     if st == "clicked" {
         let mut done = false;
         for _ in 0..60 {
@@ -100,10 +112,11 @@ pub fn neis_run(plan: Value, opts: Value, script: Option<String>) -> Result<Valu
             if v["login"] == false { done = true; break; }
         }
         if !done { return Err("나이스 로그인 시간 초과".into()); }
-        std::thread::sleep(std::time::Duration::from_millis(3000));
-        eval(&mut ws, next(), &js, false)?; // 로그인 뒤 새 화면에 스크립트를 다시 넣어요
+        std::thread::sleep(std::time::Duration::from_millis(2000));
+        wait_page(&mut ws, &mut next);
     }
-    let expr = format!("(async()=>JSON.stringify(await window.HagisiroNeis.run({}, {})))()", plan, opts);
+    // 스크립트 넣기와 실행을 한 번에 해요 (그 사이에 화면이 바뀌어 스크립트가 사라지는 일이 없게)
+    let expr = format!("{}\n;(async()=>JSON.stringify(await window.HagisiroNeis.run({}, {})))()", js, plan, opts);
     let out = eval(&mut ws, next(), &expr, true)?;
     serde_json::from_str(&out).map_err(|e| format!("결과를 읽지 못했어요: {}", e))
 }
