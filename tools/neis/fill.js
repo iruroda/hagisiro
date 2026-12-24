@@ -164,8 +164,36 @@
   }
 
   /* ---------- 실행 ---------- */
+  /* ---------- 일일출결관리 화면 찾아가기: 학급담임 메뉴 → 학적 › 출결관리 → 왼쪽 메뉴 출결관리 → 일일출결관리(담임용) ---------- */
+  const dateIn = () => { const i = document.querySelector('input[aria-label="일자"]'); return vis(i) ? i : null; };
+  const txt = (e) => (e.innerText || '').replace(/\s+/g, ' ').trim();
+  const navCat = (a) => { const li = a.closest('.cl-navigationbar-listitem-wrapper'); const up = li && li.parentElement && li.parentElement.closest('.cl-navigationbar-listitem-wrapper'); const f = up && up.querySelector(':scope > a'); return f ? txt(f) : ''; };
+  async function openDaily() {
+    if (dateIn()) return true;
+    const sideLeaf = () => [...document.querySelectorAll('.cl-sidenavigation a.cl-leaf')].find((a) => vis(a) && /^출결관리\s*3단계/.test(txt(a)));
+    const megaLeaf = () => [...document.querySelectorAll('a.cl-navigationbar-listitem')].find((a) => vis(a) && /^출결관리\s*2단계/.test(txt(a)) && navCat(a).startsWith('학적'));
+    const top = () => [...document.querySelectorAll('a,[role=menuitem]')].find((a) => vis(a) && /^학급담임/.test(txt(a)));
+    const tab = [...document.querySelectorAll('[role=tab]')].find((t) => vis(t) && txt(t).replace(/\s*×?$/, '') === '출결관리');
+    if (tab) { click(tab); if (await until(dateIn, 4000)) return true; }
+    if (!sideLeaf()) {
+      if (!megaLeaf()) { const t = top(); if (!t) throw new Error('학급담임 메뉴 없음'); click(t); await until(megaLeaf, 5000); }
+      const m = megaLeaf(); if (!m) throw new Error('학적 › 출결관리 메뉴 없음');
+      click(m); await until(sideLeaf, 8000);
+    }
+    const l = sideLeaf(); if (!l) throw new Error('왼쪽 출결관리 메뉴 없음');
+    click(l);
+    if (!(await until(dateIn, 15000))) {
+      const d = [...document.querySelectorAll('a,button,div')].find((e) => vis(e) && /^일일출결관리/.test(txt(e)) && e.children.length < 4);
+      if (d) { click(d); await until(dateIn, 8000); }
+    }
+    if (!dateIn()) throw new Error('일일출결관리 화면을 열지 못함');
+    await sleep(800);
+    return true;
+  }
+
   async function run(planArr, opt = {}) {
     const rep = { done: 0, same: 0, skipped: [], failed: [], mismatch: [] };
+    await openDaily();
     for (const day of planArr) {
       try { await goDate(day.date); } catch (e) { day.items.forEach((it) => rep.failed.push({ date: day.date, no: it.no, name: it.name, why: e.message })); continue; }
       const rows = readRows();
@@ -250,5 +278,5 @@
   }
   const loginState = () => JSON.stringify({ login: !!(loginBtn() || pwBox()), alert: window.__hgAlert || '', title: document.title, url: location.href });
 
-  window.HagisiroNeis = { run, login, loginState, readRows, plan, gridDate, goDate, eraseRow, selectKind, save, inquire };
+  window.HagisiroNeis = { run, openDaily, login, loginState, readRows, plan, gridDate, goDate, eraseRow, selectKind, save, inquire };
 })();

@@ -23,12 +23,13 @@ fn window(app: &AppHandle, edu: Option<&str>) -> Result<WebviewWindow, String> {
     if let Some(w) = app.get_webview_window("neis") { let _ = w.unminimize(); let _ = w.show(); let _ = w.set_focus(); return Ok(w); }
     let dir = app.path().app_local_data_dir().map_err(|e| e.to_string())?; // 위젯 창과 같은 저장소 (같은 엔진 설정이어야 창이 열려요)
     let url = neis_url(edu).parse::<tauri::Url>().map_err(|e| e.to_string())?;
-    WebviewWindowBuilder::new(app, "neis", WebviewUrl::External(url))
+    let mut b = WebviewWindowBuilder::new(app, "neis", WebviewUrl::External(url))
         .title("나이스")
         .inner_size(1280.0, 860.0)
         .center()
-        .data_directory(dir)
-        .build()
+        .data_directory(dir);
+    if let Some(i) = app.default_window_icon() { b = b.icon(i.clone()).map_err(|e| e.to_string())?; } // 작업 표시줄에 빈 아이콘이 뜨지 않게 위젯 아이콘을 붙여요
+    b.build()
         .map_err(|e| format!("나이스 창을 열지 못했어요: {}", e))
 }
 
