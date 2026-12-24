@@ -1,0 +1,16 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "neis",
+  "description": "나이스 창 안의 입력 스크립트가 결과만 돌려줄 수 있게 (다른 위젯 기능은 못 불러요)",
+  "windows": [
+    "neis"
+  ],
+  "remote": {
+    "urls": [
+      "https://*.neis.go.kr/*"
+    ]
+  },
+  "permissions": [
+    "allow-neis-back"
+  ]
+}
