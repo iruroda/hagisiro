@@ -147,6 +147,14 @@
     return clicks;
   }
   const expectMarks = (kind, slots) => [...new Set(slots.map(toIdx))].sort((a, b) => a - b);
+  /* 나이스 표시와 앱 기록이 같은지. 방학식처럼 교시가 적은 날은 나이스에 뒷 교시 칸이 없어서, 결석·조퇴가 종례까지 이어지면 나이스에 있는 교시까지만 비교한다 */
+  function sameMarks(kind, got, want) {
+    if (JSON.stringify(got) === JSON.stringify(want)) return true;
+    if (!/(결석|조퇴)$/.test(kind) || !got.includes(8) || !want.includes(8)) return false;
+    const L = Math.max(...got.filter((i) => i !== 8), 0);
+    if (L >= Math.max(...want.filter((i) => i !== 8), 0)) return false;
+    return JSON.stringify(got) === JSON.stringify(want.filter((i) => i <= L || i === 8));
+  }
 
   /* ---------- 저장 ---------- */
   async function save() {
@@ -207,7 +215,7 @@
           const nz = (v) => String(v || '').replace(/\s/g, '');
           const sameKind = !r.mg || nz(r.mg) === nz(it.kind);
           const sameReason = !('사유' in r.col) || nz(r.col['사유']) === nz(it.reason); /* 사유 열을 읽을 수 있을 때만 비교 */
-          const same = sameKind && sameReason && JSON.stringify(marks(r)) === JSON.stringify(want);
+          const same = sameKind && sameReason && sameMarks(it.kind, marks(r), want);
           if (same) { rep.same++; continue; }
           if (!opt.overwrite) { rep.skipped.push({ date: day.date, no: it.no, name: it.name, why: '나이스에 다른 값이 있음', neis: r.mg + ' ' + marks(r).map((i) => COLS[i]).join(',') }); continue; }
           if (opt.dryRun) { todo.push({ it, r }); continue; }
@@ -231,7 +239,7 @@
           /* 해제 직후 입력하면 일부 칸(조회 등)이 비어 있는 경우가 있다. 같은 클릭은 빈 칸만 채우므로 부족하면 한 번 더 누른다 */
           for (let t = 0; t < 2; t++) {
             await sleep(300);
-            if (want2.every((i) => curMarks().includes(i))) break;
+            if (want2.every((i) => curMarks().includes(i)) || sameMarks(it.kind, curMarks(), want2)) break;
             for (const c of clicks) { await selectKind(c.kind); click(readRows().find((x) => x.row === r.row).el[c.at]); await sleep(250); }
           }
           applied.push(it);
@@ -243,7 +251,7 @@
         const after = readRows();
         for (const it of applied) {
           const r = after.find((x) => String(x.no) === String(it.no));
-          if (r && JSON.stringify(marks(r)) === JSON.stringify(expectMarks(it.kind, it.slots))) rep.done++;
+          if (r && sameMarks(it.kind, marks(r), expectMarks(it.kind, it.slots))) rep.done++;
           else rep.mismatch.push({ date: day.date, no: it.no, name: it.name, neis: r ? r.mg + ' ' + marks(r).map((i) => COLS[i]).join(',') : '' });
         }
       }
