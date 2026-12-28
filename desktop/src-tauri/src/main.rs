@@ -244,6 +244,13 @@ fn reveal(app: &AppHandle) {
     let _ = w.set_always_on_top(true);
     let _ = w.set_focus();
     sync_tray(app);
+    // 맨 위로 올린 뒤 곧바로 원래 창 순서로 돌려놔요. 트레이에서 열면 윈도우가 포커스를 안 줘서 '다른 곳 누름'이 오지 않으면 계속 맨 위에 남았어요
+    let (h, w2) = (app.clone(), w.clone());
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(150));
+        let top = h.state::<Shared>().lock().unwrap().z() == "top";
+        let _ = w2.set_always_on_top(top);
+    });
 }
 /* 창이 지금 보이는 상태인가 (숨김·최소화면 false) */
 fn win_open(app: &AppHandle) -> bool {
