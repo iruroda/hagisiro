@@ -309,6 +309,7 @@ button, input, select, textarea { font-family: inherit; }
 .tb { width: 34px; height: 30px; border-radius: var(--r); display: grid; place-items: center; color: var(--text); }
 .tb:hover { background: var(--bg2); color: var(--accent); }
 .tb .ic svg { width: 18px; height: 18px; }
+.tb:disabled { opacity: .4; pointer-events: none; }
 .pal { position: fixed; z-index: 38; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 9px 11px; box-shadow: 0 8px 26px rgba(0,0,0,.25); }
 .sw { display: flex; flex-direction: column; gap: 7px; }
 .swr { display: flex; align-items: center; gap: 6px; }

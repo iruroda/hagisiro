@@ -1668,6 +1668,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
   }
 
   /* ---------- 아이콘 막대: ✓ 취소선 · 팔레트 · 반복 ---------- */
+  const filled = (t) => { const g = t.get(); return !!g && !!(g.rid || (g.text || '').trim()); }; // 내용이 있는 할 일인가
   function makeBar(ctx) {
     const bar = el('div', { class: 'tbar ' + (ctx.cls || '') });
     bar.addEventListener('mousedown', (e) => e.preventDefault()); // 막대를 눌러도 입력창 포커스 유지
@@ -1698,7 +1699,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
         if (!ctx.targets(true).length) return;
         openPalette(b, (patch) => { ctx.targets(true).forEach((t) => t.set(patch)); if (ctx.after) ctx.after(true); }, ctx.targets(true)[0].get());
       }),
-      btn('repeat', '반복', () => { const ts = ctx.targets().filter((t) => { const g = t.get(); return g && (g.rid || (g.text || '').trim()); }); if (ts.length) ctx.repeat(ts); }), // 빈 줄이면 아무 일도 없게 (D-day·알림과 같게)
+      btn('repeat', '반복', () => { const ts = ctx.targets().filter(filled); if (ts.length) ctx.repeat(ts); }),
       btn('dday', 'D-day', () => {
         const ts = ctx.targets();
         if (!ts.length) return;
@@ -1711,6 +1712,9 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
         if (!ts.length) return;
         openAlarmTime(ts[0].get().al || '', !!ts[0].get().ak, (v, keep) => { ts.forEach((t) => t.set({ al: v, ak: v && keep ? true : '' })); if (ctx.after) ctx.after(false); });
       }));
+    /* 내용이 없는 줄에는 반복·D-day·알림을 걸 수 없으니 버튼을 흐리게 막아요 */
+    bar.refresh = () => { const ok = ctx.targets().some(filled); bar.querySelectorAll('[aria-label="반복"],[aria-label="D-day"],[aria-label="알림"]').forEach((b) => { b.disabled = !ok; }); };
+    bar.refresh();
     return bar;
   }
   function placeBar(bar, x, y) {
@@ -2120,6 +2124,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
         openRepeat({ ds, ids: its.map((i) => i.id).filter(Boolean) });
       },
     });
+    ['input', 'focusin', 'click', 'keyup'].forEach((ev) => box.addEventListener(ev, () => bar.refresh()));
     if (opt.barHost) opt.barHost.append(bar);
     else if (cell) {
       document.body.append(bar);
