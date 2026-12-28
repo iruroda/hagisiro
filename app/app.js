@@ -2435,7 +2435,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       el('div', { class: 'seg' }, seg('day', '일별'), seg('week', '주별'), seg('month', '월별')),
       el('span', { class: 'grow' }),
       el('button', { class: 'ghost sm', disabled: none, onclick: openSettings }, icon('sliders'), '교시 설정'),
-      el('button', { class: 'ghost sm', disabled: none, onclick: () => openNeis(cls) }, icon('neisin'), '나이스 입력')));
+      el('button', { class: 'ghost sm', disabled: none || !(window.hagisiroWidget && window.hagisiroWidget.neisRun), onclick: () => openNeis(cls) }, icon('neisin'), '나이스 입력')));
 
     const q = el('input', { id: 'q', type: 'text', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'done', 'aria-label': '출결 입력', disabled: none });
     q.addEventListener('input', preview);

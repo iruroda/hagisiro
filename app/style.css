@@ -1157,6 +1157,7 @@ body.widget .ddbar.top { border: 0; border-bottom: 1px solid var(--line); border
 /* 학급이 없을 때: 틀은 그대로, 학급 추가를 뺀 나머지는 흐리게 비활성 */
 .att.off .seg, .att.off .qi, .att.off .mv, .att.off .wv, .att.off .dv, .att.off .dtw, .att.off .dhead, .att.off .mt { opacity: .4; pointer-events: none; }
 .att.off button:disabled, .att.off select:disabled { opacity: .4; pointer-events: none; }
+.abar .ghost:disabled { opacity: .4; pointer-events: none; } /* 위젯이 아닌 곳(모바일·웹)의 나이스 입력처럼 쓸 수 없는 버튼 */
 
 /* 위젯: 상단 헤더와 요일 줄 사이의 투명한 띠 제거 */
 body.widget #app { gap: 0; }
