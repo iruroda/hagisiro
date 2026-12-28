@@ -130,21 +130,15 @@
   const toIdx = (s) => (s >= 99 ? 8 : s);
   function plan(kind, slots) {
     const cat = kind.replace(/(결석|지각|조퇴|결과)$/, ''), type = kind.slice(cat.length);
-    const S = [...new Set(slots.map(toIdx))].sort((a, b) => a - b);
-    if (S.some((i) => i < 0 || i > 8)) return null;
-    if (S.length === 9) return [{ kind: cat + '결석', at: 1 }];
-    const runs = [];
-    S.forEach((i) => { const l = runs[runs.length - 1]; if (l && i === l[1] + 1) l[1] = i; else runs.push([i, i]); });
-    const clicks = [];
-    runs.forEach(([a, b]) => {
-      if (type === '결과') { for (let i = a; i <= b; i++) clicks.push({ kind: cat + '결과', at: i }); }
-      else if (a === 0) clicks.push({ kind: cat + '지각', at: b });
-      else if (b === 8) clicks.push({ kind: cat + '조퇴', at: a });
-      else for (let i = a; i <= b; i++) clicks.push({ kind: cat + '결과', at: i });
-    });
-    // 기록의 종류와 같은 클릭을 마지막에 (마감 칸에 그 종류가 남도록)
-    clicks.sort((x, y) => (x.kind === kind) - (y.kind === kind));
-    return clicks;
+    const S = [...new Set(slots.map(toIdx))].filter((i) => i >= 0 && i <= 8).sort((a, b) => a - b); /* 나이스 칸 밖의 교시는 빼고 넣을 수 있는 만큼만 */
+    if (!S.length) return null;
+    const P = S.filter((i) => i !== 0 && i !== 8); // 수업 교시만
+    /* 종류별로 한 번만 누르면 나이스가 나머지 칸을 채운다: 결석은 하루 전체, 지각은 조회부터, 조퇴는 종례까지.
+       앱과 나이스의 교시 수가 달라도(방학식 등) 결석이 지각+조퇴로 쪼개지지 않게 종류를 기준으로 누른다 */
+    if (type === '결석') return [{ kind, at: P.length ? P[0] : S[0] }];
+    if (type === '지각') return [{ kind, at: P.length ? P[P.length - 1] : 0 }];
+    if (type === '조퇴') return [{ kind, at: P.length ? P[0] : 8 }];
+    return S.map((i) => ({ kind: cat + '결과', at: i }));
   }
   const expectMarks = (kind, slots) => [...new Set(slots.map(toIdx))].sort((a, b) => a - b);
   /* 나이스 표시와 앱 기록이 같은지. 방학식처럼 교시가 적은 날은 나이스에 뒷 교시 칸이 없어서, 결석·조퇴가 종례까지 이어지면 나이스에 있는 교시까지만 비교한다 */

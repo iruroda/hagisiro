@@ -3678,8 +3678,10 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
           const a = S.att.find((x) => x.id === it.id); if (!a) return;
           tried.add(a.id);
           const b = bad[d.date + '|' + it.no];
-          if (b) { issue[a.id] = b; if (b === '미반영(기록 있음)') has++; else ng++; }
-          else { delete issue[a.id]; Data.put('att', { ...a, neis: Date.now() }); ok++; }
+          if (b) issue[a.id] = b; else delete issue[a.id];
+          if (b === '미반영(기록 있음)') has++;
+          else if (b && b !== '확인 필요(교시 상이)') ng++;
+          else { Data.put('att', { ...a, neis: Date.now() }); ok++; } // 교시가 달라도 넣을 수 있는 만큼 넣었으면 반영으로 쳐요 (줄에는 확인 필요로 남김)
         }));
         picked.clear(); draw();
         notice(NEIS_DONE(ok + has + ng, ok, has, ng));
