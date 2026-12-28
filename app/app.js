@@ -3596,6 +3596,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     document.addEventListener('pointerdown', off, true);
     document.body.append(w);
   }
+  const NEIS_DONE = (ok, ng) => (ok ? `나이스에 ${ok}건 반영했어요.` + (ng ? `\n${ng}건 미반영` : '') : `${ng}건 미반영`);
   function openNeis(cls) {
     const m = $('#modal');
     m.hidden = false; m.replaceChildren();
@@ -3668,15 +3669,17 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       busy = false; list.classList.remove('busy'); list.style.minHeight = '';
       if (rep) {
         const bad = {};
-        [...rep.skipped.map((x) => [x, x.neis ? `나이스 ${x.neis}` : x.why]), ...rep.failed.map((x) => [x, x.why]), ...rep.mismatch.map((x) => [x, `나이스 ${x.neis || '-'}`])].forEach(([x, t]) => { bad[x.date + '|' + x.no] = t; });
+        [...rep.skipped.map((x) => [x, x.why === '나이스에 다른 값이 있음' ? '미반영(기록 있음)' : '오류(교시 상이)']), ...rep.failed.map((x) => [x, x.why === '나이스에서 학생을 찾지 못함' ? '오류(학생 없음)' : x.why]), ...rep.mismatch.map((x) => [x, '오류(교시 상이)'])].forEach(([x, t]) => { bad[x.date + '|' + x.no] = t; });
+        let ok = 0, ng = 0;
         planArr.forEach((d) => d.items.forEach((it) => {
           const a = S.att.find((x) => x.id === it.id); if (!a) return;
-          if (bad[d.date + '|' + it.no]) issue[a.id] = bad[d.date + '|' + it.no];
-          else { delete issue[a.id]; Data.put('att', { ...a, neis: Date.now() }); }
+          if (bad[d.date + '|' + it.no]) { issue[a.id] = bad[d.date + '|' + it.no]; ng++; }
+          else { delete issue[a.id]; Data.put('att', { ...a, neis: Date.now() }); ok++; }
         }));
         picked.clear(); draw();
+        notice(NEIS_DONE(ok, ng));
       } else {
-        draw(); list.prepend(el('div', { class: 'nbl bad' }, err));
+        draw(); notice(err);
       }
     };
     go.addEventListener('click', run);
