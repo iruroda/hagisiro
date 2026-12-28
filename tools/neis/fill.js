@@ -193,7 +193,22 @@
     return true;
   }
 
+  /* 접속유지시간 안내('접속시간을 연장하시겠습니까?')가 뜨면 입력하는 동안에만 '연장'을 눌러 둔다. 입력이 끝나면 멈춰서, 자리를 비웠을 때 나이스의 자동 종료는 그대로 둔다 */
+  function keepAlive() {
+    const msg = [...document.querySelectorAll('*')].find((x) => vis(x) && x.children.length < 3 && /접속시간을\s*연장/.test(x.innerText || ''));
+    if (!msg) return false;
+    let box = msg;
+    for (let i = 0; i < 8 && box.parentElement; i++) { box = box.parentElement; if ([...box.querySelectorAll('a,button,[role=button]')].some((b) => vis(b) && (b.innerText || '').trim() === '연장')) break; }
+    const b = [...box.querySelectorAll('a,button,[role=button]')].find((x) => vis(x) && (x.innerText || '').trim() === '연장');
+    if (b) { click(b); return true; }
+    return false;
+  }
   async function run(planArr, opt = {}) {
+    keepAlive();
+    const keep = setInterval(() => { try { keepAlive(); } catch (e) { /* 무시 */ } }, 1000);
+    try { return await run1(planArr, opt); } finally { clearInterval(keep); }
+  }
+  async function run1(planArr, opt) {
     const rep = { done: 0, same: 0, skipped: [], failed: [], mismatch: [] };
     await openDaily();
     for (const day of planArr) {
@@ -281,5 +296,5 @@
   }
   const loginState = () => JSON.stringify({ login: !!(loginBtn() || pwBox()), alert: window.__hgAlert || '', title: document.title, url: location.href });
 
-  window.HagisiroNeis = { run, openDaily, login, loginState, readRows, plan, gridDate, goDate, eraseRow, selectKind, save, inquire };
+  window.HagisiroNeis = { run, openDaily, keepAlive, login, loginState, readRows, plan, gridDate, goDate, eraseRow, selectKind, save, inquire };
 })();
