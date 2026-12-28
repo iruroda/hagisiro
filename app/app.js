@@ -838,6 +838,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     }
     animateMain(main, snap, ghost);
     S.topSum = null;
+    slidePills(); // 토글 알약을 그린 즉시 붙여요 (다음 프레임까지 기다리면 선택 표시가 잠깐 사라졌다가 미끄러져 와서 두 번 움직이는 것처럼 보여요)
     if (keep) {
       const nq = $('#q');
       if (nq) { nq.value = keep.v; if (keep.f) { nq.focus(); try { nq.setSelectionRange(keep.s, keep.s); } catch (e) { /* noop */ } } preview(); }
@@ -1697,7 +1698,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
         if (!ctx.targets(true).length) return;
         openPalette(b, (patch) => { ctx.targets(true).forEach((t) => t.set(patch)); if (ctx.after) ctx.after(true); }, ctx.targets(true)[0].get());
       }),
-      btn('repeat', '반복', () => ctx.repeat(ctx.targets())),
+      btn('repeat', '반복', () => { const ts = ctx.targets().filter((t) => { const g = t.get(); return g && (g.rid || (g.text || '').trim()); }); if (ts.length) ctx.repeat(ts); }), // 빈 줄이면 아무 일도 없게 (D-day·알림과 같게)
       btn('dday', 'D-day', () => {
         const ts = ctx.targets();
         if (!ts.length) return;
