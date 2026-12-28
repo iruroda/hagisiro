@@ -3596,7 +3596,9 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     document.addEventListener('pointerdown', off, true);
     document.body.append(w);
   }
-  const NEIS_DONE = (ok, ng) => (ok ? `나이스에 ${ok}건 반영했어요.` + (ng ? `\n${ng}건 미반영` : '') : `${ng}건 미반영`);
+  /* 나이스 입력 결과 팝업 문구: 전체가 멈춘 오류는 세 가지로, 끝까지 간 경우는 건수로 */
+  const NEIS_ERR = (e) => (/인증서|로그인/.test(e) ? '나이스 로그인 실패\n나이스 설정을 확인해주세요.' : /메뉴|일일출결관리/.test(e) ? '나이스 정보 불일치' : '나이스 접속 실패');
+  const NEIS_DONE = (n, ok, has, ng) => `나이스 ${n}건 중 ${ok}건 반영` + ((has || ng) ? '\n' + [has ? `${has}건 미반영(기록 있음)` : '', ng ? `${ng}건 반영 실패` : ''].filter(Boolean).join('·') : '');
   function openNeis(cls) {
     const m = $('#modal');
     m.hidden = false; m.replaceChildren();
@@ -3614,9 +3616,10 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     const list = el('div', { class: 'srl nlist' });
     let overwrite = false, busy = false;
     const issue = {}; // 기록 id → 나이스에 못 넣은 이유 (붉게 남는 기록)
+    const tried = new Set(); // 이번에 입력을 시도한 기록: 반영됐어도 결과를 보이게 목록에 남겨요
     const go = el('button', { class: 'pri', type: 'button', disabled: true }, '입력');
     const picked = new Set();
-    const rows = () => S.att.filter((a) => a.classId === cls.id && a.date >= sIn.value && a.date <= eIn.value && (doneCb.checked || !a.neis || issue[a.id]))
+    const rows = () => S.att.filter((a) => a.classId === cls.id && a.date >= sIn.value && a.date <= eIn.value && (doneCb.checked || !a.neis || issue[a.id] || tried.has(a.id)))
       .sort((a, b) => a.date.localeCompare(b.date) || (a.no || 0) - (b.no || 0));
     const draw = () => {
       const rs = rows();
@@ -3669,17 +3672,19 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       busy = false; list.classList.remove('busy'); list.style.minHeight = '';
       if (rep) {
         const bad = {};
-        [...rep.skipped.map((x) => [x, x.why === '나이스에 다른 값이 있음' ? '미반영(기록 있음)' : '오류(교시 상이)']), ...rep.failed.map((x) => [x, x.why === '나이스에서 학생을 찾지 못함' ? '오류(학생 없음)' : x.why]), ...rep.mismatch.map((x) => [x, '오류(교시 상이)'])].forEach(([x, t]) => { bad[x.date + '|' + x.no] = t; });
-        let ok = 0, ng = 0;
+        [...rep.skipped.map((x) => [x, x.why === '나이스에 다른 값이 있음' ? '미반영(기록 있음)' : '오류(교시 상이)']), ...rep.failed.map((x) => [x, x.why === '나이스에서 학생을 찾지 못함' ? '오류(학생 없음)' : '오류(나이스 응답 없음)']), ...rep.mismatch.map((x) => [x, '오류(교시 상이)'])].forEach(([x, t]) => { bad[x.date + '|' + x.no] = t; });
+        let ok = 0, has = 0, ng = 0;
         planArr.forEach((d) => d.items.forEach((it) => {
           const a = S.att.find((x) => x.id === it.id); if (!a) return;
-          if (bad[d.date + '|' + it.no]) { issue[a.id] = bad[d.date + '|' + it.no]; ng++; }
+          tried.add(a.id);
+          const b = bad[d.date + '|' + it.no];
+          if (b) { issue[a.id] = b; if (b === '미반영(기록 있음)') has++; else ng++; }
           else { delete issue[a.id]; Data.put('att', { ...a, neis: Date.now() }); ok++; }
         }));
         picked.clear(); draw();
-        notice(NEIS_DONE(ok, ng));
+        notice(NEIS_DONE(ok + has + ng, ok, has, ng));
       } else {
-        draw(); notice(err);
+        draw(); console.error(err); notice(NEIS_ERR(err));
       }
     };
     go.addEventListener('click', run);
