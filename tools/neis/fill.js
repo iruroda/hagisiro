@@ -264,7 +264,8 @@
     await sleep(500);
     const nm = String(name || '').replace(/\s/g, '');
     const rows = [...document.querySelectorAll('tr')].filter((r) => vis(r) && r.querySelector('td'));
-    const row = rows.find((r) => nm && r.innerText.replace(/\s/g, '').includes(nm));
+    /* 이름이 든 인증서를 고르고, 없으면 이미 선택된 줄이나 하나뿐인 줄을 써요 */
+    const row = rows.find((r) => nm && r.innerText.replace(/\s/g, '').includes(nm)) || rows.find((r) => /selected/.test(r.className)) || (rows.length === 1 ? rows[0] : null);
     if (!row) throw new Error('인증서 없음: ' + name);
     click(row.querySelector('td') || row); await sleep(300);
     const p = pwBox(); p.focus();

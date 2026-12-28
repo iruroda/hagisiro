@@ -3551,7 +3551,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
   const NEIS_EDU = [['B10', '서울', 'sen'], ['C10', '부산', 'pen'], ['D10', '대구', 'dge'], ['E10', '인천', 'ice'], ['F10', '광주', 'gen'], ['G10', '대전', 'dje'], ['H10', '울산', 'use'], ['I10', '세종', 'sje'], ['J10', '경기', 'goe'],
     ['K10', '강원', 'gwe'], ['M10', '충북', 'cbe'], ['N10', '충남', 'cne'], ['P10', '전북', 'jbe'], ['Q10', '전남', 'jne'], ['R10', '경북', 'gbe'], ['S10', '경남', 'gne'], ['T10', '제주', 'jje']];
   const neisEdu = () => NEIS_EDU.find((e) => e[0] === (PF.neisEdu || (PF.school && PF.school.edu))) || null;
-  function openNeisSet() {
+  function openNeisSet(onSaved) {
     const W = window.hagisiroWidget;
     let edu = (neisEdu() || [''])[0];
     const PW_MASK = '••••••••';
@@ -3581,7 +3581,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       if (ok.disabled) return;
       PF.neisEdu = edu; PF.neisName = nmIn.value.trim(); savePf();
       if (pwIn.value !== PW_MASK && W && W.neisPwSet) { try { await W.neisPwSet(pwIn.value); } catch (e) { console.error(e); return; } }
-      done();
+      done(); if (onSaved) onSaved();
     });
     w = el('div', { class: 'askw' }, el('div', { class: 'back', onclick: done }),
       el('div', { class: 'dlg askd nsdlg' },
@@ -3601,6 +3601,9 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     m.hidden = false; m.replaceChildren();
     const close = () => { m.hidden = true; m.replaceChildren(); };
     const W = window.hagisiroWidget, bridge = W && W.neisRun;
+    let pwHas = false; // 나이스 설정(교육청·이름·비밀번호)을 이 PC에 저장해야 입력할 수 있어요
+    const setOk = () => !!neisEdu() && !!PF.neisName && pwHas;
+    const chkSet = () => { if (W && W.neisPwHas) W.neisPwHas().then((h) => { pwHas = !!h; sync(); }).catch(() => {}); };
     const sd = parseYmd(S.sel || ymd(new Date())), mon = new Date(sd.getFullYear(), sd.getMonth(), sd.getDate() - ((sd.getDay() + 6) % 7)), fri = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 4);
     const sIn = el('input', { type: 'date', value: ymd(mon), 'aria-label': '시작일' });
     const eIn = el('input', { type: 'date', value: ymd(fri), 'aria-label': '종료일' });
@@ -3632,7 +3635,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       allCb.checked = !!rs.length && rs.every((a) => picked.has(a.id)); allCb.disabled = busy || !rs.length;
       cnt.textContent = `${rs.length}건 중 ${picked.size}건 선택`;
       go.textContent = `입력 (${picked.size}건)`;
-      go.disabled = busy || !bridge || !picked.size;
+      go.disabled = busy || !bridge || !picked.size || !setOk();
     };
     allCb.addEventListener('change', () => { const rs = rows(); picked.clear(); if (allCb.checked) rs.forEach((a) => picked.add(a.id)); draw(); });
     [sIn, eIn].forEach((i) => i.addEventListener('change', draw)); doneCb.addEventListener('change', draw);
@@ -3640,7 +3643,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     const setMode = (v) => { overwrite = v; modeSeg.replaceChildren(...segBtns()); slidePills(); };
     const modeSeg = el('div', { class: 'seg' }, ...segBtns());
     /* 나이스 로그인 비밀번호: 이 PC에서만 풀리게 암호화해 저장하고, 저장된 값은 화면으로 돌려주지 않아요 (저장돼 있으면 점으로만 보임) */
-    const setBtn = el('button', { class: 'ghost', type: 'button', onclick: () => openNeisSet() }, icon('sliders'), '나이스 설정');
+    const setBtn = el('button', { class: 'ghost', type: 'button', onclick: () => openNeisSet(chkSet) }, icon('sliders'), '나이스 설정');
 
     /* 선택한 기록 → 위젯에 넘길 계획 (교시 값: 0 조회, 1~7 교시, 99 종례) */
     const buildPlan = () => {
@@ -3692,7 +3695,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       list,
       el('div', { class: 'dlgf' }, setBtn, el('span', { class: 'grow' }), go));
     m.append(el('div', { class: 'back', onclick: close }), dlg);
-    draw(); slidePills();
+    draw(); slidePills(); chkSet();
   }
 
   /* ---------- 명단 편집 ---------- */
