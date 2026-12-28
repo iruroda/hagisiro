@@ -223,7 +223,7 @@
         if (!empty(r)) {
           const nz = (v) => String(v || '').replace(/\s/g, '');
           const sameKind = !r.mg || nz(r.mg) === nz(it.kind);
-          const sameReason = !('사유' in r.col) || nz(r.col['사유']) === nz(it.reason); /* 사유 열을 읽을 수 있을 때만 비교 */
+          const sameReason = '사유' in r.col ? nz(r.col['사유']) === nz(it.reason) : !opt.overwrite; /* 사유 열을 못 읽으면: 덮어쓰기는 다시 넣어 사유까지 맞추고, 건너뛰기는 같은 값으로 본다 */
           const same = sameKind && sameReason && sameMarks(it.kind, marks(r), want);
           if (same) { rep.same++; continue; }
           if (!opt.overwrite) { rep.skipped.push({ date: day.date, no: it.no, name: it.name, why: '나이스에 다른 값이 있음', neis: r.mg + ' ' + marks(r).map((i) => COLS[i]).join(',') }); continue; }
