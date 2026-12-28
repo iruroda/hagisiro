@@ -323,7 +323,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     put(col, obj) {
       const arr = S[col];
       const i = arr.findIndex((x) => x.id === obj.id);
-      if (col === 'att' && i >= 0 && obj.neis && obj.neis === arr[i].neis) { // 나이스에 넣은 뒤 내용이 바뀌면 '나이스 반영' 표시를 지워 나이스 입력 목록에 다시 뜨게
+      if (col === 'att' && i >= 0 && obj.neis) { // 나이스에 넣은 뒤 내용이 바뀌면 '나이스 반영' 표시를 지워 나이스 입력 목록에 다시 뜨게 (화면에 남은 옛 기록으로 고쳐도 지워지게 지금 값과 비교)
         const k = (r) => JSON.stringify([r.studentId, r.date, r.cat, r.type, r.from, r.to, r.slots || null, (r.reason || '').trim()]);
         if (k(obj) !== k(arr[i])) { obj = { ...obj }; delete obj.neis; }
       }
