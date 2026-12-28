@@ -3672,7 +3672,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       busy = false; list.classList.remove('busy'); list.style.minHeight = '';
       if (rep) {
         const bad = {};
-        [...rep.skipped.map((x) => [x, x.why === '나이스에 다른 값이 있음' ? '미반영(기록 있음)' : '오류(교시 상이)']), ...rep.failed.map((x) => [x, x.why === '나이스에서 학생을 찾지 못함' ? '오류(학생 없음)' : '오류(나이스 응답 없음)']), ...rep.mismatch.map((x) => [x, '오류(교시 상이)'])].forEach(([x, t]) => { bad[x.date + '|' + x.no] = t; });
+        [...rep.skipped.map((x) => [x, x.why === '나이스에 다른 값이 있음' ? '미반영(기록 있음)' : '확인 필요(교시 상이)']), ...rep.failed.map((x) => [x, x.code === 'student' || x.why === '나이스에서 학생을 찾지 못함' ? '실패(학생 없음)' : x.code === 'date' ? '실패(날짜 없음)' : '실패(저장 실패)']), ...rep.mismatch.map((x) => [x, '확인 필요(교시 상이)'])].forEach(([x, t]) => { bad[x.date + '|' + x.no] = t; });
         let ok = 0, has = 0, ng = 0;
         planArr.forEach((d) => d.items.forEach((it) => {
           const a = S.att.find((x) => x.id === it.id); if (!a) return;

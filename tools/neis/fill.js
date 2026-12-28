@@ -4,7 +4,7 @@
  *
  * plan  = [{ date: '2026-12-14', items: [{ no, name, kind: '질병지각', reason: '', slots: [0,1,2,99] }] }]
  *         slots: 앱의 교시 값 (0 조회, 1~7 교시, 99 종례)
- * 반환   = { done, same, skipped: [{date,no,name,why,neis}], failed: [...], mismatch: [...] }
+ * 반환   = { done, same, skipped: [{date,no,name,why,neis}], failed: [{..., code: 'student'|'date'|'save'}], mismatch: [...] }
  *
  * 규칙: 출결마감은 절대 누르지 않는다. 날짜를 옮기기 전에 반드시 저장한다(나이스는 저장 안 하고 날짜를 옮기면 지워짐).
  * 나이스에서 칸을 누르면 기존 값에 합쳐지므로, 기존 값이 있는 학생은 건너뛰거나(overwrite=false) 지우고 다시 입력(overwrite=true)한다. */
@@ -203,12 +203,12 @@
     const rep = { done: 0, same: 0, skipped: [], failed: [], mismatch: [] };
     await openDaily();
     for (const day of planArr) {
-      try { await goDate(day.date); } catch (e) { day.items.forEach((it) => rep.failed.push({ date: day.date, no: it.no, name: it.name, why: e.message })); continue; }
+      try { await goDate(day.date); } catch (e) { day.items.forEach((it) => rep.failed.push({ date: day.date, no: it.no, name: it.name, why: e.message, code: 'date' })); continue; }
       const rows = readRows();
       const todo = [];
       for (const it of day.items) {
         const r = rows.find((x) => String(x.no) === String(it.no));
-        if (!r || (it.name && r.name && r.name.replace(/\s/g, '') !== it.name.replace(/\s/g, ''))) { rep.failed.push({ date: day.date, no: it.no, name: it.name, why: '나이스에서 학생을 찾지 못함' }); continue; }
+        if (!r || (it.name && r.name && r.name.replace(/\s/g, '') !== it.name.replace(/\s/g, ''))) { rep.failed.push({ date: day.date, no: it.no, name: it.name, why: '나이스에서 학생을 찾지 못함', code: 'student' }); continue; }
         const want = expectMarks(it.kind, it.slots);
         if (!plan(it.kind, it.slots)) { rep.skipped.push({ date: day.date, no: it.no, name: it.name, why: '나이스에 없는 교시', neis: '' }); continue; }
         if (!empty(r)) {
@@ -219,7 +219,7 @@
           if (same) { rep.same++; continue; }
           if (!opt.overwrite) { rep.skipped.push({ date: day.date, no: it.no, name: it.name, why: '나이스에 다른 값이 있음', neis: r.mg + ' ' + marks(r).map((i) => COLS[i]).join(',') }); continue; }
           if (opt.dryRun) { todo.push({ it, r }); continue; }
-          try { await eraseRow(r); } catch (e) { rep.failed.push({ date: day.date, no: it.no, name: it.name, why: e.message }); continue; }
+          try { await eraseRow(r); } catch (e) { rep.failed.push({ date: day.date, no: it.no, name: it.name, why: e.message, code: 'save' }); continue; }
         }
         todo.push({ it, r });
       }
@@ -243,11 +243,11 @@
             for (const c of clicks) { await selectKind(c.kind); click(readRows().find((x) => x.row === r.row).el[c.at]); await sleep(250); }
           }
           applied.push(it);
-        } catch (e) { rep.failed.push({ date: day.date, no: it.no, name: it.name, why: e.message }); }
+        } catch (e) { rep.failed.push({ date: day.date, no: it.no, name: it.name, why: e.message, code: 'save' }); }
       }
       try { await setReason(''); } catch (e) { /* 무시 */ }
       if (applied.length) {
-        try { await save(); await inquire(); } catch (e) { applied.forEach((it) => rep.failed.push({ date: day.date, no: it.no, name: it.name, why: e.message })); continue; }
+        try { await save(); await inquire(); } catch (e) { applied.forEach((it) => rep.failed.push({ date: day.date, no: it.no, name: it.name, why: e.message, code: 'save' })); continue; }
         const after = readRows();
         for (const it of applied) {
           const r = after.find((x) => String(x.no) === String(it.no));
