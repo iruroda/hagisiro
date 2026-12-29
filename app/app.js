@@ -3621,7 +3621,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     const allCb = el('input', { type: 'checkbox', 'aria-label': '전체 선택' });
     const cnt = el('span', { class: 'mut' });
     const list = el('div', { class: 'srl nlist' });
-    const skipCb = el('input', { type: 'checkbox', checked: !!PF.neisSkip, 'aria-label': '나이스에 이미 기록이 있으면 건너뛰기', onchange: () => { PF.neisSkip = skipCb.checked; savePf(); } }); // 끄면 덮어쓰기
+    const overCb = el('input', { type: 'checkbox', checked: !!PF.neisOverwrite, 'aria-label': '나이스에 이미 기록이 있으면 덮어쓰기', onchange: () => { PF.neisOverwrite = overCb.checked; savePf(); } }); // 기본은 꺼짐(건너뛰기)
     let busy = false;
     const issue = {}; // 기록 id → 나이스에 못 넣은 이유 (붉게 남는 기록)
     const tried = new Set(); // 이번에 입력을 시도한 기록: 반영됐어도 결과를 보이게 목록에 남겨요
@@ -3671,7 +3671,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       let rep = null, err = '';
       try {
         const script = await fetch('../tools/neis/fill.js', { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : null)).catch(() => null);
-        rep = await W.neisRun(planArr.map((d) => ({ date: d.date, items: d.items.map(({ no, name, kind, reason, slots }) => ({ no, name, kind, reason, slots })) })), { overwrite: !skipCb.checked, edu: (neisEdu() || [])[2] || '', name: PF.neisName || '' }, script);
+        rep = await W.neisRun(planArr.map((d) => ({ date: d.date, items: d.items.map(({ no, name, kind, reason, slots }) => ({ no, name, kind, reason, slots })) })), { overwrite: overCb.checked, edu: (neisEdu() || [])[2] || '', name: PF.neisName || '' }, script);
       } catch (e) { err = String((e && e.message) || e); }
       busy = false; list.classList.remove('busy'); list.style.minHeight = '';
       if (rep) {
@@ -3703,7 +3703,8 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       el('div', { class: 'mk nset' },
         el('div', {}, el('span', {}, '기간'), sIn, el('span', { class: 'mut' }, '~'), eIn, monBtn),
         el('label', { class: 'rchk' }, doneCb, el('span', {}, '나이스에 반영한 기록도 보기')),
-        el('label', { class: 'rchk' }, skipCb, el('span', {}, '나이스에 이미 기록이 있으면 건너뛰기'))),
+        el('label', { class: 'rchk' }, overCb, el('span', {}, '나이스에 이미 기록이 있으면 덮어쓰기'))),
+      el('div', { class: 'nsep' }),
       el('div', { class: 'nhead' }, el('label', { class: 'rchk' }, allCb, el('span', {}, '전체 선택')), cnt),
       list,
       el('div', { class: 'dlgf' }, setBtn, el('span', { class: 'grow' }), go));
