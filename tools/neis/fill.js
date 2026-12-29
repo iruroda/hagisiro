@@ -29,10 +29,17 @@
   const btn = (text) => [...document.querySelectorAll('button,[role=button],a')].find((x) => vis(x) && x.innerText && x.innerText.trim() === text);
 
   /* ---------- 읽기 ---------- */
-  function gridDate() {
-    const m = document.body.innerText.match(/\d+학년 \d+반 (\d{4})\.(\d{2})\.(\d{2})\./);
-    return m ? `${m[1]}-${m[2]}-${m[3]}` : null;
+  /* 화면에 보이는 표 제목들('3학년 7반 2026.12.21.(월)')의 날짜. 다른 탭 등에 옛 제목이 남아 있을 수 있어 전부 모은다 */
+  function gridDates() {
+    const out = [];
+    document.querySelectorAll('*').forEach((e) => {
+      if (e.children.length > 2 || !vis(e)) return;
+      const m = (e.innerText || '').match(/\d+학년 \d+반 (\d{4})\.(\d{2})\.(\d{2})\./);
+      if (m) out.push(`${m[1]}-${m[2]}-${m[3]}`);
+    });
+    return [...new Set(out)];
   }
+  const gridDate = () => gridDates()[0] || null;
   function readRows() {
     const rows = {};
     cells().forEach((c) => {
@@ -63,19 +70,24 @@
     const input = document.querySelector('input[aria-label="일자"]');
     if (!input) throw new Error('일자 칸 없음');
     const fmt = () => input.value.replace(/\.$/, '').replace(/\./g, '-');
-    if (fmt() === ds && gridDate() === ds) return;
+    if (fmt() === ds && gridDates().includes(ds)) return;
     const minus = document.querySelector('[aria-label="일자빼기"]'), plus = document.querySelector('[aria-label="일자더하기"]');
     if (!minus || !plus) throw new Error('− + 버튼 없음');
     const diff = dayNum(ds) - dayNum(fmt());
     if (Math.abs(diff) > 400) throw new Error('날짜 차이가 너무 큼');
-    let guard = Math.abs(diff) + 3;
-    while (fmt() !== ds && guard-- > 0) { click(diff < 0 ? minus : plus); await sleep(60); }
+    /* 한 번 누르고 일자 칸이 바뀔 때까지 기다린다 (빨리 연달아 누르면 나이스가 늦게 반영해 지나쳐 버린다). 지나치면 반대로 돌아온다 */
+    let guard = Math.abs(diff) * 2 + 6;
+    while (fmt() !== ds && guard-- > 0) {
+      const before = fmt();
+      click(dayNum(ds) < dayNum(before) ? minus : plus);
+      await until(() => fmt() !== before, 2500, 50);
+    }
     if (fmt() !== ds) throw new Error('날짜 이동 실패: ' + input.value);
     for (let t = 0; ; t++) {
       const b = btn('조회'); if (!b) throw new Error('조회 버튼 없음');
       click(b);
-      if (await until(() => gridDate() === ds && readRows().length > 0, 4000)) break;
-      if (t >= 3) throw new Error('조회 날짜 불일치: ' + gridDate());
+      if (await until(() => gridDates().includes(ds) && readRows().length > 0, 6000)) break;
+      if (t >= 3) throw new Error('조회 날짜 불일치: ' + gridDates().join(','));
     }
     await sleep(400);
   }
