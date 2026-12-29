@@ -3651,7 +3651,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     allCb.addEventListener('change', () => { const rs = rows(); picked.clear(); if (allCb.checked) rs.forEach((a) => picked.add(a.id)); draw(); });
     [sIn, eIn].forEach((i) => i.addEventListener('change', draw)); doneCb.addEventListener('change', () => { PF.neisShowDone = doneCb.checked; savePf(); draw(); });
     /* 나이스 로그인 비밀번호: 이 PC에서만 풀리게 암호화해 저장하고, 저장된 값은 화면으로 돌려주지 않아요 (저장돼 있으면 점으로만 보임) */
-    const setBtn = el('button', { class: 'ghost', type: 'button', onclick: () => openNeisSet(chkSet) }, icon('key'), '나이스 설정');
+    const setBtn = el('button', { class: 'ghost sm', type: 'button', onclick: () => openNeisSet(chkSet) }, icon('key'), '나이스 설정');
 
     /* 선택한 기록 → 위젯에 넘길 계획 (교시 값: 0 조회, 1~7 교시, 99 종례) */
     const buildPlan = () => {
@@ -3701,13 +3701,13 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     const dlg = el('div', { class: 'dlg ndlg' });
     dlg.append(el('div', { class: 'shead' }, hb('neisin', '나이스 반영'), el('span', { class: 'grow' }), el('button', { class: 'ib', type: 'button', onclick: close, 'aria-label': '닫기' }, icon('close'))),
       el('div', { class: 'mk nset' },
-        el('div', {}, el('span', {}, '기간'), sIn, el('span', { class: 'mut' }, '~'), eIn, monBtn),
+        el('div', {}, el('span', {}, '기간'), sIn, el('span', { class: 'mut' }, '~'), eIn, monBtn, el('span', { class: 'grow' }), setBtn),
         el('label', { class: 'rchk' }, doneCb, el('span', {}, '나이스에 반영한 기록도 보기')),
         el('label', { class: 'rchk' }, overCb, el('span', {}, '나이스에 이미 기록이 있으면 덮어쓰기'))),
       el('div', { class: 'nsep' }),
       el('div', { class: 'nhead' }, el('label', { class: 'rchk' }, allCb, el('span', {}, '전체 선택')), cnt),
       list,
-      el('div', { class: 'dlgf' }, setBtn, el('span', { class: 'grow' }), go));
+      el('div', { class: 'dlgf' }, el('span', { class: 'grow' }), go));
     m.append(el('div', { class: 'back', onclick: close }), dlg);
     draw(); slidePills(); chkSet();
   }

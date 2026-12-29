@@ -88,7 +88,12 @@ input[type=text]:focus, .nsdlg input[type=password]:focus, textarea:focus, selec
 .pfr.tg input { width: 16px; height: 16px; accent-color: var(--accent); flex: none; }
 .pfr.tg small { display: block; font-size: var(--fs-xs); color: var(--mut); }
 .pc2 { display: flex; align-items: center; gap: 8px; }
-.pfdlg select { font-family: var(--font); font-size: var(--fs-md); padding: 3px 6px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+/* 드롭다운 닫힌 모양: 브라우저 기본 화살표 대신 연도·월 목록(.ttf)과 같은 꺾쇠 (목록 자체는 initSelects가 앱 목록으로 띄움) */
+select { -webkit-appearance: none; appearance: none; line-height: 1.4; background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2010%206%27%3E%3Cpath%20d%3D%27M1.2%201.1l3.8%203.8%203.8-3.8%27%20fill%3D%27none%27%20stroke%3D%27%238b9098%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; background-size: 9px 6px; padding-right: 30px; cursor: pointer; }
+:root[data-theme="dark"] select { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2010%206%27%3E%3Cpath%20d%3D%27M1.2%201.1l3.8%203.8%203.8-3.8%27%20fill%3D%27none%27%20stroke%3D%27%239097a0%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27/%3E%3C/svg%3E"); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) select { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2010%206%27%3E%3Cpath%20d%3D%27M1.2%201.1l3.8%203.8%203.8-3.8%27%20fill%3D%27none%27%20stroke%3D%27%239097a0%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27/%3E%3C/svg%3E"); } }
+select:disabled { cursor: default; }
+.pfdlg select { font-family: var(--font); font-size: var(--fs-md); padding: 3px 26px 3px 6px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--bg); color: var(--text); }
 .ab { font-size: var(--fs-xs); border-radius: var(--r-pill); padding: 0 7px; line-height: 15px; }
 
 .tl { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
@@ -211,7 +216,7 @@ body.widget #main > :not(.cal) { background: var(--wbg); border-radius: 0 0 var(
 .dv, .mv { display: flex; flex-direction: column; gap: 10px; }
 .dhead { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .dttl { font-size: var(--fs-xl); min-width: 112px; text-align: center; }
-.cnt { font-size: var(--fs-sm); padding: 3px 8px; }
+.cnt { font-size: var(--fs-sm); padding: 3px 28px 3px 8px; background-position: right 9px center; }
 .cnt.ovr { border-color: var(--accent); color: var(--accent); font-weight: 600; }
 .msum .hint { opacity: .75; font-size: var(--fs-sm); }
 .mt th.go, .mt td.go { cursor: pointer; }
@@ -222,7 +227,7 @@ body.widget #main > :not(.cal) { background: var(--wbg); border-radius: 0 0 var(
 .dt .c2 { min-width: 76px; }
 .dt .kc { min-width: 0; width: 1%; padding: 0 4px; text-align: left; } /* 종류 칸은 드롭다운 폭에 딱 맞게 */
 .dt .rc { min-width: 160px; padding: 0 4px; }
-.dt select { font-size: var(--fs-sm); padding: 2px 4px; border-radius: var(--r); max-width: 100%; }
+.dt select { font-size: var(--fs-sm); padding: 2px 24px 2px 4px; background-position: right 7px center; border-radius: var(--r); max-width: 100%; }
 .dt .slc, .dt th.sl-h { min-width: 42px; width: 42px; }
 .dt .sl { color: var(--tc); font-weight: 700; font-size: var(--fs-xl); background: color-mix(in srgb, var(--tc) 11%, transparent); }
 .dt th.rs-h, .dt td.rs { min-width: 76px; text-align: left; padding: 0 6px; }
@@ -949,7 +954,7 @@ html:has(body.widget) { scrollbar-gutter: auto; overflow: hidden; }
 .cadd .tsel { display: flex; min-width: 0; gap: 2px; }
 .cadd .tsel select { height: 34px; }
 .cadd .cplus { width: 34px; height: 34px; }
-.cadd .tsel select { flex: 1; min-width: 0; font-size: var(--fs-md); box-sizing: border-box; appearance: none; -webkit-appearance: none; text-align: center; text-align-last: center; padding: 0; font-variant-numeric: tabular-nums; cursor: pointer; }
+.cadd .tsel select { flex: 1; min-width: 0; font-size: var(--fs-md); box-sizing: border-box; appearance: none; -webkit-appearance: none; text-align: center; text-align-last: center; padding: 0; background-image: none; font-variant-numeric: tabular-nums; cursor: pointer; }
 
 /* 날짜 카드: 테두리 없이 안쪽을 색칠해서 구분 (출결·급식 칩과 같은 방식) */
 .cdc { border: 0; background: var(--bg2); }
