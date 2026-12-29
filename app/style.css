@@ -1512,7 +1512,8 @@ html, body { overscroll-behavior-y: none; } /* 폰에서 아래로 끌 때(이�
 .ndlg { width: min(560px, 94vw); }
 .ndlg .nset { flex-direction: column; align-items: stretch; gap: 8px; padding-top: 4px; }
 .ndlg .nset > div { display: flex; align-items: center; gap: 8px; }
-.ndlg .nset .pl { flex: none; width: 168px; }
+.ndlg .nset { padding-left: 8px; } /* 체크박스를 아래 목록 체크박스와 같은 줄에 맞춤 */
+.ndlg input[type=checkbox] { accent-color: var(--accent); } /* 전체 선택·위쪽 체크박스도 목록과 같은 색 */
 .ndlg .mopts { flex-wrap: wrap; }
 .ndlg .mopts input[type=date] { width: auto; }
 .ndlg input[type=password] { width: 140px; }

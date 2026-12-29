@@ -3613,14 +3613,15 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     let pwHas = false; // 나이스 설정(교육청·이름·비밀번호)을 이 PC에 저장해야 입력할 수 있어요
     const setOk = () => !!neisEdu() && !!PF.neisName && pwHas;
     const chkSet = () => { if (W && W.neisPwHas) W.neisPwHas().then((h) => { pwHas = !!h; sync(); }).catch(() => {}); };
-    const sd = parseYmd(S.sel || ymd(new Date())), mon = new Date(sd.getFullYear(), sd.getMonth(), sd.getDate() - ((sd.getDay() + 6) % 7)), fri = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 4);
-    const sIn = el('input', { type: 'date', value: ymd(mon), 'aria-label': '시작일' });
-    const eIn = el('input', { type: 'date', value: ymd(fri), 'aria-label': '종료일' });
+    const today = ymd(new Date()); // 기본 기간은 오늘 하루
+    const sIn = el('input', { type: 'date', value: today, 'aria-label': '시작일' });
+    const eIn = el('input', { type: 'date', value: today, 'aria-label': '종료일' });
     const doneCb = el('input', { type: 'checkbox', 'aria-label': '나이스에 반영한 기록도 보기' });
     const allCb = el('input', { type: 'checkbox', 'aria-label': '전체 선택' });
     const cnt = el('span', { class: 'mut' });
     const list = el('div', { class: 'srl nlist' });
-    let overwrite = false, busy = false;
+    const skipCb = el('input', { type: 'checkbox', checked: true, 'aria-label': '나이스에 이미 기록이 있으면 건너뛰기' }); // 끄면 덮어쓰기
+    let busy = false;
     const issue = {}; // 기록 id → 나이스에 못 넣은 이유 (붉게 남는 기록)
     const tried = new Set(); // 이번에 입력을 시도한 기록: 반영됐어도 결과를 보이게 목록에 남겨요
     const go = el('button', { class: 'pri', type: 'button', disabled: true }, '반영');
@@ -3648,9 +3649,6 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     };
     allCb.addEventListener('change', () => { const rs = rows(); picked.clear(); if (allCb.checked) rs.forEach((a) => picked.add(a.id)); draw(); });
     [sIn, eIn].forEach((i) => i.addEventListener('change', draw)); doneCb.addEventListener('change', draw);
-    const segBtns = () => [el('button', { type: 'button', class: overwrite ? '' : 'on', onclick: () => setMode(false) }, '건너뛰기'), el('button', { type: 'button', class: overwrite ? 'on' : '', onclick: () => setMode(true) }, '덮어쓰기')];
-    const setMode = (v) => { overwrite = v; modeSeg.replaceChildren(...segBtns()); slidePills(); };
-    const modeSeg = el('div', { class: 'seg' }, ...segBtns());
     /* 나이스 로그인 비밀번호: 이 PC에서만 풀리게 암호화해 저장하고, 저장된 값은 화면으로 돌려주지 않아요 (저장돼 있으면 점으로만 보임) */
     const setBtn = el('button', { class: 'ghost', type: 'button', onclick: () => openNeisSet(chkSet) }, icon('sliders'), '나이스 설정');
 
@@ -3672,7 +3670,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       let rep = null, err = '';
       try {
         const script = await fetch('../tools/neis/fill.js', { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : null)).catch(() => null);
-        rep = await W.neisRun(planArr.map((d) => ({ date: d.date, items: d.items.map(({ no, name, kind, reason, slots }) => ({ no, name, kind, reason, slots })) })), { overwrite, edu: (neisEdu() || [])[2] || '', name: PF.neisName || '' }, script);
+        rep = await W.neisRun(planArr.map((d) => ({ date: d.date, items: d.items.map(({ no, name, kind, reason, slots }) => ({ no, name, kind, reason, slots })) })), { overwrite: !skipCb.checked, edu: (neisEdu() || [])[2] || '', name: PF.neisName || '' }, script);
       } catch (e) { err = String((e && e.message) || e); }
       busy = false; list.classList.remove('busy'); list.style.minHeight = '';
       if (rep) {
@@ -3702,10 +3700,9 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     const dlg = el('div', { class: 'dlg ndlg' });
     dlg.append(el('div', { class: 'shead' }, hb('neisin', '나이스 반영'), el('span', { class: 'grow' }), el('button', { class: 'ib', type: 'button', onclick: close, 'aria-label': '닫기' }, icon('close'))),
       el('div', { class: 'mk nset' },
-        el('div', {}, el('span', { class: 'pl' }, '기간'), sIn, el('span', { class: 'mut' }, '~'), eIn, monBtn),
-        el('label', { class: 'rchk' }, el('span', { class: 'pl' }, '나이스에 반영한 기록도 보기'), doneCb),
-        el('div', {}, el('span', { class: 'pl' }, '나이스에 이미 기록이 있으면'), modeSeg),
-),
+        el('div', {}, el('span', {}, '기간'), sIn, el('span', { class: 'mut' }, '~'), eIn, monBtn),
+        el('label', { class: 'rchk' }, doneCb, el('span', {}, '나이스에 반영한 기록도 보기')),
+        el('label', { class: 'rchk' }, skipCb, el('span', {}, '나이스에 이미 기록이 있으면 건너뛰기'))),
       el('div', { class: 'nhead' }, el('label', { class: 'rchk' }, allCb, el('span', {}, '전체 선택')), cnt),
       list,
       el('div', { class: 'dlgf' }, setBtn, el('span', { class: 'grow' }), go));
