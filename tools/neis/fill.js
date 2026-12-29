@@ -24,18 +24,14 @@
     for (;;) { const v = fn(); if (v) return v; if (Date.now() > end) return null; await sleep(step); }
   }
   const cells = () => [...document.querySelectorAll('[role=gridcell]')];
+  /* 보이는 글자에 re가 있을 때만 그 글자를 가진 작은 요소를 찾는다 (없을 때 화면의 모든 요소를 도는 일을 피함: 기다리는 동안 자주 불림) */
+  const findText = (re, kids = 0) => (re.test(document.body.innerText) ? [...document.querySelectorAll('*')].find((x) => x.children.length <= kids && vis(x) && re.test(x.innerText || '')) || null : null);
   const btn = (text) => [...document.querySelectorAll('button,[role=button],a')].find((x) => vis(x) && x.innerText && x.innerText.trim() === text);
 
   /* ---------- 읽기 ---------- */
-  /* 화면에 보이는 표 제목들('3학년 7반 2026.12.21.(월)')의 날짜. 다른 탭 등에 옛 제목이 남아 있을 수 있어 전부 모은다 */
+  /* 화면에 보이는 표 제목들('3학년 7반 2026.12.21.(월)')의 날짜. 다른 탭 등에 옛 제목이 남아 있을 수 있어 전부 모은다 (보이는 글자 전체에서 한 번에 찾음: 요소를 하나씩 도는 것보다 훨씬 가볍다) */
   function gridDates() {
-    const out = [];
-    document.querySelectorAll('*').forEach((e) => {
-      if (e.children.length > 2 || !vis(e)) return;
-      const m = (e.innerText || '').match(/\d+학년 \d+반 (\d{4})\.(\d{2})\.(\d{2})\./);
-      if (m) out.push(`${m[1]}-${m[2]}-${m[3]}`);
-    });
-    return [...new Set(out)];
+    return [...new Set([...document.body.innerText.matchAll(/\d+학년 \d+반 (\d{4})\.(\d{2})\.(\d{2})\./g)].map((m) => `${m[1]}-${m[2]}-${m[3]}`))];
   }
   const gridDate = () => gridDates()[0] || null;
   /* 표 읽기: 머리줄의 열 이름 순서대로 각 줄의 칸을 맞춘다 (칸의 aria-label에는 열 이름이 없어서 쓰지 않음).
@@ -128,7 +124,7 @@
     await sleep(150);
     if (inp.value !== (text || '')) throw new Error('사유 입력 실패');
   }
-  const markPopup = () => [...document.querySelectorAll('*')].find((x) => vis(x) && x.children.length === 0 && x.innerText === '출결마감구분');
+  const markPopup = () => findText(/^출결마감구분$/m) && [...document.querySelectorAll('*')].find((x) => x.children.length === 0 && vis(x) && x.innerText === '출결마감구분');
   /* 기존 값 해제: 출결구분을 '출석'으로 두고 표시된 칸을 다시 누르면 칸별로 해제된다('깨끗이'는 실제 마우스 입력이 필요해 쓰지 않는다).
      마감 칸의 종류 이름은 남지만, 이어서 새 종류를 입력하면 바뀐다. 호출한 쪽이 반드시 새 값을 입력해야 한다 */
   async function eraseRow(r) {
@@ -176,11 +172,11 @@
   async function save() {
     const b = btn('저장'); if (!b) throw new Error('저장 버튼 없음');
     click(b);
-    const dlg = await until(() => [...document.querySelectorAll('*')].find((x) => vis(x) && x.children.length === 0 && /저장하시겠습니까/.test(x.innerText || '')), 4000);
+    const dlg = await until(() => findText(/저장하시겠습니까/), 4000);
     if (!dlg) throw new Error('저장 확인창 없음');
     const ok = () => [...document.querySelectorAll('button,[role=button]')].find((x) => vis(x) && x.innerText.trim() === '확인');
     click(await until(ok, 2000)); await sleep(500);
-    const res = await until(() => [...document.querySelectorAll('*')].find((x) => vis(x) && x.children.length === 0 && /저장했습니다|존재합니다|오류|실패/.test(x.innerText || '')), 6000);
+    const res = await until(() => findText(/저장했습니다|존재합니다|오류|실패/), 6000);
     const text = res ? res.innerText.trim() : '';
     const ok2 = await until(ok, 2000); if (ok2) click(ok2);
     await sleep(400);
@@ -217,7 +213,7 @@
 
   /* 접속유지시간 안내('접속시간을 연장하시겠습니까?')가 뜨면 입력하는 동안에만 '연장'을 눌러 둔다. 입력이 끝나면 멈춰서, 자리를 비웠을 때 나이스의 자동 종료는 그대로 둔다 */
   function keepAlive() {
-    const msg = [...document.querySelectorAll('*')].find((x) => vis(x) && x.children.length < 3 && /접속시간을\s*연장/.test(x.innerText || ''));
+    const msg = findText(/접속시간을\s*연장/, 2); // 안내가 없으면 바로 끝 (1초마다 불리므로 가볍게)
     if (!msg) return false;
     let box = msg;
     for (let i = 0; i < 8 && box.parentElement; i++) { box = box.parentElement; if ([...box.querySelectorAll('a,button,[role=button]')].some((b) => vis(b) && (b.innerText || '').trim() === '연장')) break; }
@@ -316,7 +312,6 @@
     click(ok);
     return 'clicked';
   }
-  const loginState = () => JSON.stringify({ login: !!(loginBtn() || pwBox()), alert: window.__hgAlert || '', title: document.title, url: location.href });
 
-  window.HagisiroNeis = { run, openDaily, keepAlive, login, loginState, readRows, plan, gridDate, goDate, eraseRow, selectKind, save, inquire };
+  window.HagisiroNeis = { run, openDaily, keepAlive, login, readRows, plan, gridDate, goDate, eraseRow, selectKind, save, inquire };
 })();

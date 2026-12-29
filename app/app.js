@@ -2125,7 +2125,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
         openRepeat({ ds, ids: its.map((i) => i.id).filter(Boolean) });
       },
     });
-    ['input', 'focusin', 'click', 'keyup'].forEach((ev) => box.addEventListener(ev, () => bar.refresh()));
+    ['input', 'focusin', 'click'].forEach((ev) => box.addEventListener(ev, () => bar.refresh())); // 글자·줄 이동·선택이 바뀔 때만
     if (opt.barHost) opt.barHost.append(bar);
     else if (cell) {
       document.body.append(bar);

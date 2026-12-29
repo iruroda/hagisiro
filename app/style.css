@@ -342,7 +342,6 @@ button, input, select, textarea { font-family: inherit; }
 .rper label { display: flex; align-items: center; gap: 6px; }
 .rtargets { flex-wrap: wrap; }
 .rchip { display: inline-block; max-width: 100%; padding: 1px 8px; border-radius: var(--r-xs); font-size: var(--fs-sm); color: var(--tfg, var(--text)); overflow-wrap: anywhere; }
-.rrow { display: flex; gap: 6px; align-items: center; }
 .rinfo { flex: 1; min-width: 0; }
 
 /* 모든 아이콘 공통: 면으로 채우는 부분(점)은 선 없이 */
@@ -1142,7 +1141,6 @@ body.widget .ddbar.top { border: 0; border-bottom: 1px solid var(--line); border
 .proxd .cform { padding-right: 0; }
 .proxd .pfr .pl { min-width: 64px; }
 .proxd .pc2 input { width: 100%; box-sizing: border-box; }
-.proxd .cerr { min-height: 18px; font-size: var(--fs-sm); color: var(--sun); padding: 2px 2px 0; }
 
 /* 업로드 안내 팝업: 불릿 대신 각 기능 아이콘 */
 .fmtpop span { display: flex; align-items: center; gap: 6px; }
@@ -1224,13 +1222,7 @@ body.widget .ddbar:not(.top) { border-top: 0; }
 
 /* 할 일 검색: 처음엔 검색창만, 결과가 있으면 그 양만큼 (최대 300px) 부드럽게 늘어남 */
 .srl.sr { height: 0; margin-top: -10px; transition: height .3s cubic-bezier(.3, .7, .3, 1), margin-top .3s cubic-bezier(.3, .7, .3, 1); }
-/* 반복 관리: 구분선은 항목 '사이'에만 */
-.rrow { border-bottom: 0; }
-.rrow + .rrow { border-top: 1px solid var(--line); }
-.rbody:has(.rrow) { gap: 0; }
-.rbody > .abar + .rrow { margin-top: 4px; }
 .rbody > .abar { position: sticky; top: 0; z-index: 3; background: var(--bg-s); box-shadow: 0 6px 0 var(--bg-s); } /* 추가 버튼·정렬은 제목줄처럼 스크롤돼도 고정 */
-.rrow { padding: 6px 0; }
 /* 입력 중인 할 일: 배경색은 줄 전체가 아니라 입력한 글자 뒤에만 */
 .ed .td input { flex: none; max-width: 100%; }
 /* D-day 줄: 글자색·배경색 모두 셀과 같이 (배경은 할 일 글자 뒤에만) */
@@ -1529,15 +1521,8 @@ html, body { overscroll-behavior-y: none; } /* 폰에서 아래로 끌 때(이�
 .nk { color: var(--tc); font-weight: 600; }
 .nlist .srow.bad, .nlist .srow.bad .sd, .nlist .srow.bad .nk { color: var(--sun); }
 .nlist.busy { display: flex; align-items: center; justify-content: center; }
-.nbl.bad { color: var(--sun); padding: 6px 8px; font-size: var(--fs-sm); }
 .nhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; font-size: var(--fs-md); }
-.nbrief { padding: 10px 2px; display: flex; flex-direction: column; gap: 6px; max-height: min(52vh, 420px); overflow: auto; }
-.nbsum { font-size: var(--fs-md); font-weight: 700; }
-.nbt { margin-top: 8px; font-size: var(--fs-sm); font-weight: 700; }
-.nbl { font-size: var(--fs-sm); }
-.nbsum.bad, .nbt.bad { color: var(--danger, #d33); }
 .ndlg .dlgf { flex-wrap: wrap; align-items: center; }
-.ndlg .dlgf .mut { font-size: var(--fs-sm); }
 
 /* 목록 통일: 반복 관리 목록은 알림·D-day 관리와 같은 평평한 행, 학교 검색 결과도 같은 행 */
 .rbody:has(> .srl) { overflow: visible; }
