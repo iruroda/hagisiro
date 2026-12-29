@@ -2435,7 +2435,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       el('div', { class: 'seg' }, seg('day', '일별'), seg('week', '주별'), seg('month', '월별')),
       el('span', { class: 'grow' }),
       el('button', { class: 'ghost sm', disabled: none, onclick: openSettings }, icon('sliders'), '교시 설정'),
-      el('button', { class: 'ghost sm', disabled: none || !(window.hagisiroWidget && window.hagisiroWidget.neisRun), onclick: () => openNeis(cls) }, icon('neisin'), '나이스 입력')));
+      el('button', { class: 'ghost sm', disabled: none || !(window.hagisiroWidget && window.hagisiroWidget.neisRun), onclick: () => openNeis(cls) }, icon('neisin'), '나이스 반영')));
 
     const q = el('input', { id: 'q', type: 'text', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'done', 'aria-label': '출결 입력', disabled: none });
     q.addEventListener('input', preview);
@@ -3616,14 +3616,14 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     const sd = parseYmd(S.sel || ymd(new Date())), mon = new Date(sd.getFullYear(), sd.getMonth(), sd.getDate() - ((sd.getDay() + 6) % 7)), fri = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 4);
     const sIn = el('input', { type: 'date', value: ymd(mon), 'aria-label': '시작일' });
     const eIn = el('input', { type: 'date', value: ymd(fri), 'aria-label': '종료일' });
-    const doneCb = el('input', { type: 'checkbox', 'aria-label': '나이스에 입력한 기록도 보기' });
+    const doneCb = el('input', { type: 'checkbox', 'aria-label': '나이스에 반영한 기록도 보기' });
     const allCb = el('input', { type: 'checkbox', 'aria-label': '전체 선택' });
     const cnt = el('span', { class: 'mut' });
     const list = el('div', { class: 'srl nlist' });
     let overwrite = false, busy = false;
     const issue = {}; // 기록 id → 나이스에 못 넣은 이유 (붉게 남는 기록)
     const tried = new Set(); // 이번에 입력을 시도한 기록: 반영됐어도 결과를 보이게 목록에 남겨요
-    const go = el('button', { class: 'pri', type: 'button', disabled: true }, '입력');
+    const go = el('button', { class: 'pri', type: 'button', disabled: true }, '반영');
     const picked = new Set();
     const rows = () => S.att.filter((a) => a.classId === cls.id && a.date >= sIn.value && a.date <= eIn.value && (doneCb.checked || !a.neis || issue[a.id] || tried.has(a.id)))
       .sort((a, b) => a.date.localeCompare(b.date) || (a.no || 0) - (b.no || 0));
@@ -3644,7 +3644,6 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       const rs = rows();
       allCb.checked = !!rs.length && rs.every((a) => picked.has(a.id)); allCb.disabled = busy || !rs.length;
       cnt.textContent = `${rs.length}건 중 ${picked.size}건 선택`;
-      go.textContent = `입력 (${picked.size}건)`;
       go.disabled = busy || !bridge || !picked.size || !setOk();
     };
     allCb.addEventListener('change', () => { const rs = rows(); picked.clear(); if (allCb.checked) rs.forEach((a) => picked.add(a.id)); draw(); });
@@ -3701,10 +3700,10 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       sIn.value = ymd(new Date(y, mo, 1)); eIn.value = ymd(new Date(y, mo + 1, 0)); draw();
     }, parseYmd(sIn.value)) }, icon('month'));
     const dlg = el('div', { class: 'dlg ndlg' });
-    dlg.append(el('div', { class: 'shead' }, hb('neisin', '나이스 입력'), el('span', { class: 'grow' }), el('button', { class: 'ib', type: 'button', onclick: close, 'aria-label': '닫기' }, icon('close'))),
+    dlg.append(el('div', { class: 'shead' }, hb('neisin', '나이스 반영'), el('span', { class: 'grow' }), el('button', { class: 'ib', type: 'button', onclick: close, 'aria-label': '닫기' }, icon('close'))),
       el('div', { class: 'mk nset' },
         el('div', {}, el('span', { class: 'pl' }, '기간'), sIn, el('span', { class: 'mut' }, '~'), eIn, monBtn),
-        el('label', { class: 'rchk' }, el('span', { class: 'pl' }, '나이스에 입력한 기록도 보기'), doneCb),
+        el('label', { class: 'rchk' }, el('span', { class: 'pl' }, '나이스에 반영한 기록도 보기'), doneCb),
         el('div', {}, el('span', { class: 'pl' }, '나이스에 이미 기록이 있으면'), modeSeg),
 ),
       el('div', { class: 'nhead' }, el('label', { class: 'rchk' }, allCb, el('span', {}, '전체 선택')), cnt),
