@@ -24,8 +24,6 @@
     for (;;) { const v = fn(); if (v) return v; if (Date.now() > end) return null; await sleep(step); }
   }
   const cells = () => [...document.querySelectorAll('[role=gridcell]')];
-  const labelOf = (c) => (c.getAttribute('aria-label') || '');
-  const valOf = (c) => labelOf(c).replace(/^\d+행 \S+\s*/, '').replace(/\s*(읽기전용|편집창)\s*$/, '').trim();
   const btn = (text) => [...document.querySelectorAll('button,[role=button],a')].find((x) => vis(x) && x.innerText && x.innerText.trim() === text);
 
   /* ---------- 읽기 ---------- */
@@ -40,21 +38,33 @@
     return [...new Set(out)];
   }
   const gridDate = () => gridDates()[0] || null;
+  /* 표 읽기: 머리줄의 열 이름 순서대로 각 줄의 칸을 맞춘다 (칸의 aria-label에는 열 이름이 없어서 쓰지 않음).
+     값은 칸에 보이는 글자이고, 비어 있는 교시 칸에 흐리게 보이는 '미마감'은 빈 칸으로 본다 */
+  const grid = () => { const gs = [...document.querySelectorAll('[role=grid]')].filter((g) => vis(g) && g.querySelector('[role=gridcell]')); return gs.find((g) => /일일출결/.test(g.getAttribute('aria-label') || '')) || gs[0] || null; };
+  const cellVal = (c) => { const t = (c.innerText || '').replace(/\s+/g, ' ').trim(); return t === '미마감' ? '' : t; };
   function readRows() {
-    const rows = {};
-    cells().forEach((c) => {
-      const m = labelOf(c).match(/^(\d+)행 (\S+)/);
-      if (!m) return;
-      const r = (rows[m[1]] = rows[m[1]] || { row: +m[1], cells: Array(9).fill('') , el: {}, col: {} });
-      const k = m[2];
-      r.col[k] = valOf(c); /* 그 밖의 열(사유 등)도 이름으로 보관 */
-      if (k === '번호') r.no = c.innerText.trim();
-      else if (k === '성명') r.name = c.innerText.trim();
-      else if (k === '마감') { r.mg = valOf(c); r.el.mg = c; }
-      else { const i = COLS.indexOf(k); if (i >= 0) { r.cells[i] = valOf(c); r.el[i] = c; } }
+    const g = grid(); if (!g) return [];
+    const hdr = [...g.querySelectorAll('[role=columnheader]')].map((h) => (h.innerText || '').trim());
+    const out = [];
+    g.querySelectorAll('[role=row]').forEach((rw) => {
+      let cs = [...rw.querySelectorAll('[role=gridcell]')];
+      if (!cs.length) return;
+      if (cs.length > hdr.length) { const x = cs.findIndex((c) => !(c.getAttribute('aria-label') || '').trim()); if (x >= 0) cs.splice(x, 1); } /* 머리줄이 없는 아이콘 칸(aria-label 없음)은 뺀다 */
+      const r = { row: out.length + 1, cells: Array(9).fill(''), el: {}, col: {} };
+      cs.forEach((c, n) => {
+        const k = hdr[n]; if (!k) return;
+        const v = cellVal(c);
+        r.col[k] = v; /* 그 밖의 열(사유 등)도 이름으로 보관 */
+        if (k === '번호') r.no = v;
+        else if (k === '성명') r.name = v;
+        else if (k === '마감') { r.mg = v; r.el.mg = c; }
+        else { const i = COLS.indexOf(k); if (i >= 0) { r.cells[i] = v; r.el[i] = c; } }
+      });
+      out.push(r);
     });
-    return Object.values(rows);
+    return out;
   }
+
   const marks = (r) => r.cells.map((v, i) => (v ? i : -1)).filter((i) => i >= 0);
   const empty = (r) => !r.mg && !marks(r).length;
 
