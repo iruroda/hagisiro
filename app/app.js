@@ -3697,14 +3697,19 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     };
     go.addEventListener('click', run);
 
-    const monBtn = el('button', { type: 'button', class: 'ib', 'aria-label': '월 선택', title: '월 선택', onclick: () => editTtl(monBtn, false, (y, mo) => {
-      sIn.value = ymd(new Date(y, mo, 1)); eIn.value = ymd(new Date(y, mo + 1, 0)); draw();
-    }, parseYmd(sIn.value)) }, icon('month'));
+    /* 월 선택: 옆 날짜 칸과 같은 윈도우 기본 선택 창(연도 넘기고 바둑판에서 달 고르기)을 띄워요. 고른 달의 1일~말일이 기간이 돼요 */
+    const setMonth = (y, mo) => { sIn.value = ymd(new Date(y, mo, 1)); eIn.value = ymd(new Date(y, mo + 1, 0)); draw(); };
+    const monIn = el('input', { type: 'month', class: 'monin', tabindex: -1, 'aria-hidden': 'true', onchange: () => { const m = /^(\d{4})-(\d{2})$/.exec(monIn.value); if (m) setMonth(+m[1], +m[2] - 1); } });
+    const monBtn = el('button', { type: 'button', class: 'ib', 'aria-label': '월 선택', title: '월 선택', onclick: () => {
+      monIn.value = (sIn.value || ymd(new Date())).slice(0, 7);
+      try { monIn.showPicker(); } catch (e) { editTtl(monBtn, false, setMonth, parseYmd(sIn.value)); } // 기본 창을 못 띄우는 환경이면 앱 목록으로
+    } }, icon('month'));
+    const monW = el('span', { class: 'monw' }, monBtn, monIn);
     const dlg = el('div', { class: 'dlg ndlg' });
     dlg.append(el('div', { class: 'shead' }, hb('neisin', '나이스 반영'), el('span', { class: 'grow' }), el('button', { class: 'ib', type: 'button', onclick: close, 'aria-label': '닫기' }, icon('close'))),
       el('div', { class: 'mk nset' },
         el('div', {}, setBtn), // 나이스 설정을 먼저 해야 반영할 수 있어서 맨 위 (급식의 '학교 편집'처럼 버튼 여백 그대로, 줄맞춤 보정 없음)
-        el('div', {}, el('span', {}, '기간'), sIn, el('span', { class: 'mut' }, '~'), eIn, monBtn),
+        el('div', {}, el('span', {}, '기간'), sIn, el('span', { class: 'mut' }, '~'), eIn, monW),
         el('label', { class: 'rchk' }, doneCb, el('span', {}, '나이스에 반영한 기록도 보기')),
         el('label', { class: 'rchk' }, overCb, el('span', {}, '나이스에 이미 기록이 있으면 덮어쓰기'))),
       el('div', { class: 'nsep' }),

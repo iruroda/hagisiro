@@ -1512,6 +1512,8 @@ html, body { overscroll-behavior-y: none; } /* 폰에서 아래로 끌 때(이�
 .ndlg .nset { padding-left: 8px; } /* 체크박스를 아래 목록 체크박스와 같은 줄에 맞춤 */
 .ndlg input[type=checkbox] { accent-color: var(--accent); } /* 전체 선택·위쪽 체크박스도 목록과 같은 색 */
 .ndlg.noset .nset > :not(:first-child), .ndlg.noset .nsep, .ndlg.noset .nhead, .ndlg.noset .nlist { opacity: .4; pointer-events: none; } /* 나이스 설정 전: 설정 버튼만 쓸 수 있게 */
+.ndlg .monw { position: relative; display: inline-flex; }
+.ndlg .monin { position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; } /* 월 선택 기본 창이 버튼 아래에 뜨게 하는 보이지 않는 칸 */
 .ndlg .nsep { height: 0; border-top: 1px solid var(--line); margin: 6px 0 0; flex: none; } /* 고르는 칸과 목록 사이 구분선 (상담 입력 화면 .cdiv와 같은 선) */
 .ndlg .mopts { flex-wrap: wrap; }
 .ndlg .mopts input[type=date] { width: auto; }
