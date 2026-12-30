@@ -3606,14 +3606,15 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
   /* 나이스 입력 결과 팝업 문구: 전체가 멈춘 오류는 세 가지로, 끝까지 간 경우는 건수로 */
   const NEIS_ERR = (e) => (/인증서|로그인/.test(e) ? '나이스 로그인 실패\n나이스 설정을 확인해주세요.' : /메뉴|일일출결관리/.test(e) ? '나이스 정보 불일치' : '나이스 접속 실패');
   const NEIS_DONE = (n, ok, has, ng) => `나이스 ${n}건 중 ${ok}건 반영` + ((has || ng) ? '\n' + [has ? `${has}건 미반영(기록 있음)` : '', ng ? `${ng}건 반영 실패` : ''].filter(Boolean).join('·') : '');
+  let NEIS_PW = null; // 이 PC에 나이스 비밀번호가 저장돼 있는지 (팝업을 열 때마다 깜빡이지 않게 기억)
   function openNeis(cls) {
     const m = $('#modal');
     m.hidden = false; m.replaceChildren();
     const close = () => { m.hidden = true; m.replaceChildren(); };
     const W = window.hagisiroWidget, bridge = W && W.neisRun;
-    let pwHas = false; // 나이스 설정(교육청·이름·비밀번호)을 이 PC에 저장해야 입력할 수 있어요
+    let pwHas = NEIS_PW; // 나이스 설정(교육청·이름·비밀번호)을 이 PC에 저장해야 반영할 수 있어요 (null: 아직 확인 전)
     const setOk = () => !!neisEdu() && !!PF.neisName && pwHas;
-    const chkSet = () => { if (W && W.neisPwHas) W.neisPwHas().then((h) => { pwHas = !!h; sync(); }).catch(() => {}); };
+    const chkSet = () => { if (W && W.neisPwHas) W.neisPwHas().then((h) => { pwHas = NEIS_PW = !!h; sync(); }).catch(() => {}); };
     const today = ymd(new Date()); // 기본 기간은 오늘 하루
     const sIn = el('input', { type: 'date', value: today, 'aria-label': '시작일' });
     const eIn = el('input', { type: 'date', value: today, 'aria-label': '종료일' });
@@ -3647,6 +3648,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       allCb.checked = !!rs.length && rs.every((a) => picked.has(a.id)); allCb.disabled = busy || !rs.length;
       cnt.textContent = `${rs.length}건 중 ${picked.size}건 선택`;
       go.disabled = busy || !bridge || !picked.size || !setOk();
+      dlg.classList.toggle('noset', !!bridge && pwHas !== null && !setOk()); // 설정 전에는 나이스 설정 버튼만 쓰게 아래를 흐리게 막아요 (출결의 학급 없음처럼)
     };
     allCb.addEventListener('change', () => { const rs = rows(); picked.clear(); if (allCb.checked) rs.forEach((a) => picked.add(a.id)); draw(); });
     [sIn, eIn].forEach((i) => i.addEventListener('change', draw)); doneCb.addEventListener('change', () => { PF.neisShowDone = doneCb.checked; savePf(); draw(); });
