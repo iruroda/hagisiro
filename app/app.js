@@ -3573,7 +3573,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       eduF.append(dd);
       const on = dd.querySelector('.on'); if (on) dd.scrollTop = Math.max(0, on.offsetTop - 70);
     });
-    const nmIn = el('input', { type: 'text', maxlength: 20, autocomplete: 'off', spellcheck: 'false', value: PF.neisName || '', 'aria-label': '이름' });
+    const nmIn = el('input', { type: 'text', maxlength: 20, autocomplete: 'off', spellcheck: 'false', value: PF.neisName || '', 'aria-label': '인증서 이름' });
     const pwIn = el('input', { type: 'password', autocomplete: 'off', 'aria-label': '인증서 비밀번호' });
     if (W && W.neisPwHas) W.neisPwHas().then((h) => { if (h && !pwIn.value) { pwIn.value = PW_MASK; chk(); } }).catch(() => {});
     pwIn.addEventListener('focus', () => { if (pwIn.value === PW_MASK) pwIn.select(); });
@@ -3595,7 +3595,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
         el('div', { class: 'shead' }, hb('key', '나이스 설정')),
         el('div', { class: 'mk nset' },
           el('div', {}, el('span', { class: 'pl' }, '교육청'), eduF),
-          el('div', {}, el('span', { class: 'pl' }, '이름'), nmIn),
+          el('div', {}, el('span', { class: 'pl' }, '인증서 이름'), nmIn),
           el('div', {}, el('span', { class: 'pl' }, '인증서 비밀번호'), pwIn)),
         el('div', { class: 'dlgf' }, el('span', { class: 'grow' }), el('button', { class: 'ghost', type: 'button', onclick: done }, '취소'), ok)));
     showEdu(); chk();
@@ -3618,7 +3618,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     const today = ymd(new Date()); // 기본 기간은 오늘 하루
     const sIn = el('input', { type: 'date', value: today, 'aria-label': '시작일' });
     const eIn = el('input', { type: 'date', value: today, 'aria-label': '종료일' });
-    const hideCb = el('input', { type: 'checkbox', checked: !!PF.neisHideDone, 'aria-label': '나이스 반영 기록 숨기기' }); // 기본 꺼짐(반영한 기록도 흐리게 보임), 바꾸면 기억
+    const hideCb = el('input', { type: 'checkbox', checked: !!PF.neisHideDone, 'aria-label': '반영 완료 기록 숨기기' }); // 기본 꺼짐(반영한 기록도 흐리게 보임), 바꾸면 기억
     const allCb = el('input', { type: 'checkbox', 'aria-label': '전체 선택' });
     const cnt = el('span', { class: 'mut' });
     const list = el('div', { class: 'srl nlist' });
@@ -3639,7 +3639,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
         return el('label', { class: 'srow nsel' + (a.neis && !stt ? ' ok' : '') }, cb,
           el('span', { class: 'sd' }, `${parseYmd(a.date).getMonth() + 1}.${parseYmd(a.date).getDate()}.(${DOW[parseYmd(a.date).getDay()]})`),
           el('span', { class: 'st' }, `${st ? st.no : a.no} ${st ? st.name : a.name} · `, el('span', { class: 'nk t-' + a.type }, `${kindLabel(a)} ${recLabel(a)}`), a.reason ? el('span', { class: 'mut' }, ` · ${a.reason}`) : null),
-          stt ? el('span', { class: 'small ' + (/^실패/.test(stt) ? 'nfail' : /^확인/.test(stt) ? 'ninfo' : 'nhas') }, stt) : (a.neis ? el('span', { class: 'mut small' }, '나이스 반영') : null));
+          stt ? el('span', { class: 'small ' + (/^실패/.test(stt) ? 'nfail' : /^확인/.test(stt) ? 'ninfo' : 'nhas') }, stt) : (a.neis ? el('span', { class: 'mut small' }, '반영 완료') : null));
       }) : [el('div', { class: 'mut small sempty' }, '기록 없음')]));
       sync();
     };
@@ -3669,7 +3669,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     const run = async () => {
       const planArr = buildPlan();
       busy = true; list.style.minHeight = list.offsetHeight + 'px'; list.classList.add('busy');
-      list.replaceChildren(el('div', { class: 'ldg', role: 'status', 'aria-label': '나이스에 입력하는 중' }, SLIME(40))); sync();
+      list.replaceChildren(el('div', { class: 'ldg', role: 'status', 'aria-label': '나이스에 반영하는 중' }, SLIME(40))); sync();
       let rep = null, err = '';
       try {
         const script = await fetch('../tools/neis/fill.js', { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : null)).catch(() => null);
@@ -3713,7 +3713,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
         el('div', {}, el('span', {}, '기간'), sIn, el('span', { class: 'mut' }, '~'), eIn, monW),
         el('label', { class: 'rchk' }, overCb, el('span', {}, '나이스에 이미 기록이 있으면 덮어쓰기'))),
       el('div', { class: 'nsep' }),
-      el('div', { class: 'nhead' }, el('label', { class: 'rchk' }, allCb, el('span', {}, '전체 선택')), cnt, el('span', { class: 'grow' }), el('label', { class: 'rchk' }, hideCb, el('span', {}, '나이스 반영 기록 숨기기'))),
+      el('div', { class: 'nhead' }, el('label', { class: 'rchk' }, allCb, el('span', {}, '전체 선택')), cnt, el('span', { class: 'grow' }), el('label', { class: 'rchk' }, hideCb, el('span', {}, '반영 완료 기록 숨기기'))),
       list,
       el('div', { class: 'dlgf' }, el('span', { class: 'grow' }), go));
     m.append(el('div', { class: 'back', onclick: close }), dlg);
