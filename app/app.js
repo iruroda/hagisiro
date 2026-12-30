@@ -3624,7 +3624,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     const list = el('div', { class: 'srl nlist' });
     const overCb = el('input', { type: 'checkbox', checked: !!PF.neisOverwrite, 'aria-label': '나이스에 이미 기록이 있으면 덮어쓰기', onchange: () => { PF.neisOverwrite = overCb.checked; savePf(); } }); // 기본은 꺼짐(건너뛰기)
     let busy = false;
-    const issue = {}; // 기록 id → 나이스에 못 넣은 이유 (붉게 남는 기록)
+    const issue = {}; // 기록 id → 줄 오른쪽에 남길 결과 (실패는 빨강, 미반영·확인 필요는 파랑)
     const go = el('button', { class: 'pri', type: 'button', disabled: true }, '반영');
     const picked = new Set();
     const rows = () => S.att.filter((a) => a.classId === cls.id && a.date >= sIn.value && a.date <= eIn.value && (!hideCb.checked || !a.neis || issue[a.id]))
@@ -3635,10 +3635,10 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       list.replaceChildren(...(rs.length ? rs.map((a) => {
         const st = cls.students.find((x) => x.id === a.studentId);
         const cb = el('input', { type: 'checkbox', checked: picked.has(a.id), 'aria-label': '선택', onchange: () => { if (cb.checked) picked.add(a.id); else picked.delete(a.id); sync(); } });
-        return el('label', { class: 'srow nsel' + (a.neis && !issue[a.id] ? ' ok' : '') + (issue[a.id] ? ' bad' : '') }, cb,
+        return el('label', { class: 'srow nsel' + (a.neis && !issue[a.id] ? ' ok' : '') }, cb,
           el('span', { class: 'sd' }, `${parseYmd(a.date).getMonth() + 1}.${parseYmd(a.date).getDate()}.(${DOW[parseYmd(a.date).getDay()]})`),
           el('span', { class: 'st' }, `${st ? st.no : a.no} ${st ? st.name : a.name} · `, el('span', { class: 'nk t-' + a.type }, `${kindLabel(a)} ${recLabel(a)}`), a.reason ? el('span', { class: 'mut' }, ` · ${a.reason}`) : null),
-          issue[a.id] ? el('span', { class: 'small' }, issue[a.id]) : (a.neis ? el('span', { class: 'mut small' }, '나이스 반영') : null));
+          issue[a.id] ? el('span', { class: 'small ' + (/^실패/.test(issue[a.id]) ? 'nfail' : 'ninfo') }, issue[a.id]) : (a.neis ? el('span', { class: 'mut small' }, '나이스 반영') : null));
       }) : [el('div', { class: 'mut small sempty' }, '출결 없음')]));
       sync();
     };

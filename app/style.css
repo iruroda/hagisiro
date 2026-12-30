@@ -1522,7 +1522,7 @@ html, body { overscroll-behavior-y: none; } /* 폰에서 아래로 끌 때(이�
 .nlist .srow input { accent-color: var(--accent); flex: none; }
 .nlist .srow.ok { opacity: .55; }
 .nk { color: var(--tc); font-weight: 600; }
-.nlist .srow.bad, .nlist .srow.bad .sd, .nlist .srow.bad .nk, .nlist .srow.bad .mut { color: var(--sun); }
+.nlist .nfail { color: var(--sun); } .nlist .ninfo { color: var(--sat); } /* 줄 오른쪽 결과만 색: 실패 빨강, 미반영·확인 필요 파랑 */
 .nlist.busy { display: flex; align-items: center; justify-content: center; }
 .nhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; font-size: var(--fs-md); }
 .ndlg .dlgf { flex-wrap: wrap; align-items: center; }
