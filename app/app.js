@@ -3701,7 +3701,8 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     const dlg = el('div', { class: 'dlg ndlg' });
     dlg.append(el('div', { class: 'shead' }, hb('neisin', '나이스 반영'), el('span', { class: 'grow' }), el('button', { class: 'ib', type: 'button', onclick: close, 'aria-label': '닫기' }, icon('close'))),
       el('div', { class: 'mk nset' },
-        el('div', {}, el('span', {}, '기간'), sIn, el('span', { class: 'mut' }, '~'), eIn, monBtn, el('span', { class: 'grow' }), setBtn),
+        el('div', {}, setBtn), // 나이스 설정을 먼저 해야 반영할 수 있어서 맨 위 (급식의 '학교 편집'처럼 버튼 여백 그대로, 줄맞춤 보정 없음)
+        el('div', {}, el('span', {}, '기간'), sIn, el('span', { class: 'mut' }, '~'), eIn, monBtn),
         el('label', { class: 'rchk' }, doneCb, el('span', {}, '나이스에 반영한 기록도 보기')),
         el('label', { class: 'rchk' }, overCb, el('span', {}, '나이스에 이미 기록이 있으면 덮어쓰기'))),
       el('div', { class: 'nsep' }),
