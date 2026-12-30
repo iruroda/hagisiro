@@ -326,7 +326,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       const i = arr.findIndex((x) => x.id === obj.id);
       if (col === 'att' && i >= 0 && obj.neis) { // 나이스에 넣은 뒤 내용이 바뀌면 '나이스 반영' 표시를 지워 나이스 입력 목록에 다시 뜨게 (화면에 남은 옛 기록으로 고쳐도 지워지게 지금 값과 비교)
         const k = (r) => JSON.stringify([r.studentId, r.date, r.cat, r.type, r.from, r.to, r.slots || null, (r.reason || '').trim()]);
-        if (k(obj) !== k(arr[i])) { obj = { ...obj }; delete obj.neis; }
+        if (k(obj) !== k(arr[i])) { obj = { ...obj }; delete obj.neis; delete obj.neisChk; }
       }
       if (i >= 0) arr[i] = obj; else arr.push(obj);
       if (S.cloud) S.cloud.save(col, obj).then(saveOk, cloudErr); else this.saveLocal();
@@ -3627,18 +3627,20 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     const issue = {}; // 기록 id → 줄 오른쪽에 남길 결과 (실패는 빨강, 미반영·확인 필요는 파랑)
     const go = el('button', { class: 'pri', type: 'button', disabled: true }, '반영');
     const picked = new Set();
-    const rows = () => S.att.filter((a) => a.classId === cls.id && a.date >= sIn.value && a.date <= eIn.value && (!hideCb.checked || !a.neis || issue[a.id]))
+    const rows = () => S.att.filter((a) => a.classId === cls.id && a.date >= sIn.value && a.date <= eIn.value && (!hideCb.checked || !a.neis || a.neisChk || issue[a.id]))
       .sort((a, b) => a.date.localeCompare(b.date) || (a.no || 0) - (b.no || 0));
+    const stOf = (a) => issue[a.id] || (a.neis && a.neisChk ? '확인 필요(교시 불일치)' : ''); // 줄 오른쪽 결과 (확인 필요는 기록에 남겨 다시 열어도 보임)
     const draw = () => {
       const rs = rows();
       [...picked].forEach((id) => { if (!rs.some((a) => a.id === id)) picked.delete(id); });
       list.replaceChildren(...(rs.length ? rs.map((a) => {
         const st = cls.students.find((x) => x.id === a.studentId);
         const cb = el('input', { type: 'checkbox', checked: picked.has(a.id), 'aria-label': '선택', onchange: () => { if (cb.checked) picked.add(a.id); else picked.delete(a.id); sync(); } });
-        return el('label', { class: 'srow nsel' + (a.neis && !issue[a.id] ? ' ok' : '') }, cb,
+        const stt = stOf(a);
+        return el('label', { class: 'srow nsel' + (a.neis && !stt ? ' ok' : '') }, cb,
           el('span', { class: 'sd' }, `${parseYmd(a.date).getMonth() + 1}.${parseYmd(a.date).getDate()}.(${DOW[parseYmd(a.date).getDay()]})`),
           el('span', { class: 'st' }, `${st ? st.no : a.no} ${st ? st.name : a.name} · `, el('span', { class: 'nk t-' + a.type }, `${kindLabel(a)} ${recLabel(a)}`), a.reason ? el('span', { class: 'mut' }, ` · ${a.reason}`) : null),
-          issue[a.id] ? el('span', { class: 'small ' + (/^실패/.test(issue[a.id]) ? 'nfail' : 'ninfo') }, issue[a.id]) : (a.neis ? el('span', { class: 'mut small' }, '나이스 반영') : null));
+          stt ? el('span', { class: 'small ' + (/^실패/.test(stt) ? 'nfail' : 'ninfo') }, stt) : (a.neis ? el('span', { class: 'mut small' }, '나이스 반영') : null));
       }) : [el('div', { class: 'mut small sempty' }, '출결 없음')]));
       sync();
     };
@@ -3685,7 +3687,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
           if (b) issue[a.id] = b; else delete issue[a.id];
           if (b === '미반영(기록 있음)') has++;
           else if (b && b !== '확인 필요(교시 불일치)') ng++;
-          else { Data.put('att', { ...a, neis: Date.now() }); ok++; } // 교시가 달라도 넣을 수 있는 만큼 넣었으면 반영으로 쳐요 (줄에는 확인 필요로 남김)
+          else { const o = { ...a, neis: Date.now() }; if (b) o.neisChk = 1; else delete o.neisChk; Data.put('att', o); ok++; } // 교시가 달라도 넣을 수 있는 만큼 넣었으면 반영으로 쳐요 (줄에는 확인 필요로 계속 남김: 다시 열어도 같게)
         }));
         picked.clear(); draw();
         notice(NEIS_DONE(ok + has + ng, ok, has, ng));
