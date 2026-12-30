@@ -3640,7 +3640,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
           el('span', { class: 'sd' }, `${parseYmd(a.date).getMonth() + 1}.${parseYmd(a.date).getDate()}.(${DOW[parseYmd(a.date).getDay()]})`),
           el('span', { class: 'st' }, `${st ? st.no : a.no} ${st ? st.name : a.name} · `, el('span', { class: 'nk t-' + a.type }, `${kindLabel(a)} ${recLabel(a)}`), a.reason ? el('span', { class: 'mut' }, ` · ${a.reason}`) : null),
           stt ? el('span', { class: 'small ' + (/^실패/.test(stt) ? 'nfail' : /^확인/.test(stt) ? 'ninfo' : 'nhas') }, stt) : (a.neis ? el('span', { class: 'mut small' }, '나이스 반영') : null));
-      }) : [el('div', { class: 'mut small sempty' }, '출결 없음')]));
+      }) : [el('div', { class: 'mut small sempty' }, '기록 없음')]));
       sync();
     };
     const sync = () => {
