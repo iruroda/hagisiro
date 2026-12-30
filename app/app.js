@@ -2381,7 +2381,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     }
     function showList() {
       const list = S.repeats.slice().sort((a, b) => ord === 'old' ? (a.created || 0) - (b.created || 0) : ord === 'az' ? kcmp(a.text, b.text) : ord === 'za' ? kcmp(b.text, a.text) : (b.created || 0) - (a.created || 0));
-      bar = sortBar([['new', '최신순'], ['old', '오래된순'], ['az', '오름차순'], ['za', '내림차순']], ord, (v) => { ord = v; show(); },
+      bar = sortBar([['new', '최신순'], ['old', '오래된 순'], ['az', '오름차순'], ['za', '내림차순']], ord, (v) => { ord = v; show(); },
         el('button', { class: 'ghost sm', type: 'button', onclick: () => { editing = null; showForm(); } }, icon('plus'), '반복 추가'));
       dlg.insertBefore(bar, body);
       const rl = el('div', { class: 'srl' });
@@ -3604,7 +3604,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     document.body.append(w);
   }
   /* 나이스 입력 결과 팝업 문구: 전체가 멈춘 오류는 세 가지로, 끝까지 간 경우는 건수로 */
-  const NEIS_ERR = (e) => (/인증서|로그인/.test(e) ? '나이스 로그인 실패\n나이스 설정을 확인해주세요.' : /메뉴|일일출결관리/.test(e) ? '나이스 정보 불일치' : '나이스 접속 실패');
+  const NEIS_ERR = (e) => (/인증서|로그인/.test(e) ? '나이스 로그인 실패\n나이스 설정을 확인해 주세요.' : /메뉴|일일출결관리/.test(e) ? '나이스 정보 불일치' : '나이스 접속 실패');
   const NEIS_DONE = (n, ok, has, ng) => `나이스 ${n}건 중 ${ok}건 반영` + ((has || ng) ? '\n' + [has ? `${has}건 미반영(기록 있음)` : '', ng ? `${ng}건 반영 실패` : ''].filter(Boolean).join('·') : '');
   let NEIS_PW = null; // 이 PC에 나이스 비밀번호가 저장돼 있는지 (팝업을 열 때마다 깜빡이지 않게 기억)
   function openNeis(cls) {
