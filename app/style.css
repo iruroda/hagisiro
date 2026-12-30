@@ -769,7 +769,7 @@ body.widget #top { padding-left: 8px; }
 .fld.rtext, .rform .fld { width: 100%; }
 .qrow .fld { flex: 1; }
 .fld .sqi { width: 100%; }
-.rchk input, .mk input, .rchk input { position: relative; top: -1px; } /* 체크박스가 글씨 줄 가운데보다 1.5px 아래로 보여서(캡처 측정: 상자 중심 135, 글씨 중심 133.5) 1px(화면 150%에서 1.5px) 올림 */
+.rchk input, .mk input, .nlist .srow input { position: relative; top: -1px; } /* 체크박스가 글씨 줄 가운데보다 1.5px 아래로 보여서(캡처 측정: 상자 중심 135, 글씨 중심 133.5) 1px(화면 150%에서 1.5px) 올림 */
 
 /* 상담 만들기 폼 입력칸 */
 .cform input[type=text], .cform input[type=date], .cform input[type=time], .cform input[type=datetime-local], .cform select { font: inherit; font-size: var(--fs-md); color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r); padding: 5px 8px; }
@@ -1522,7 +1522,7 @@ html, body { overscroll-behavior-y: none; } /* 폰에서 아래로 끌 때(이�
 .nlist .srow input { accent-color: var(--accent); flex: none; }
 .nlist .srow.ok { opacity: .55; }
 .nk { color: var(--tc); font-weight: 600; }
-.nlist .srow.bad, .nlist .srow.bad .sd, .nlist .srow.bad .nk { color: var(--sun); }
+.nlist .srow.bad, .nlist .srow.bad .sd, .nlist .srow.bad .nk, .nlist .srow.bad .mut { color: var(--sun); }
 .nlist.busy { display: flex; align-items: center; justify-content: center; }
 .nhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; font-size: var(--fs-md); }
 .ndlg .dlgf { flex-wrap: wrap; align-items: center; }
