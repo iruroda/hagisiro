@@ -9,8 +9,10 @@
 <link rel="stylesheet" href="book.css">
 </head>
 <body>
-<main id="bk"><p class="mut">불러오는 중…</p></main>
+<main id="bk"><div class="ldg" role="status" aria-label="불러오는 중"></div></main>
 <div id="bm" hidden></div>
+<script src="slime.js"></script>
+<script>document.querySelector("#bk .ldg").append(SLIME(40))</script>
 <script src="config.js"></script>
 <script type="module" src="book.js"></script>
 </body>

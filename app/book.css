@@ -48,3 +48,4 @@ button:disabled { opacity: .4; cursor: default; }
 .dcard { margin-top: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
 .dcard .day { margin: 0; }
 .dcard .chips { margin-top: 8px; }
+.ldg { position: fixed; inset: 0; display: grid; place-items: center; } /* 불러오는 중: 앱과 같은 슬라임을 창 정가운데 */

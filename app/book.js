@@ -58,7 +58,7 @@ const ready = () => /^\d{5}$/.test(f.sid.value) && f.name.value.trim() && /^\d{4
 (async () => {
   try {
     const s = await getDoc(doc(db, 'consults', cid));
-    if (!s.exists()) { msg('상담표 없음'); return; }
+    if (!s.exists()) { msg('테이블 없음'); return; }
     C = s.data();
   } catch (e) { msg('불러오기 실패'); return; }
   const mine0 = loadMine();
