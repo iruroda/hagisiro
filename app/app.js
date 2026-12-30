@@ -3618,17 +3618,16 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
     const today = ymd(new Date()); // 기본 기간은 오늘 하루
     const sIn = el('input', { type: 'date', value: today, 'aria-label': '시작일' });
     const eIn = el('input', { type: 'date', value: today, 'aria-label': '종료일' });
-    const doneCb = el('input', { type: 'checkbox', checked: !!PF.neisShowDone, 'aria-label': '나이스에 반영한 기록도 보기' }); // 두 체크박스는 기본 꺼짐, 바꾸면 기억
+    const hideCb = el('input', { type: 'checkbox', checked: !!PF.neisHideDone, 'aria-label': '반영한 기록 숨기기' }); // 기본 꺼짐(반영한 기록도 흐리게 보임), 바꾸면 기억
     const allCb = el('input', { type: 'checkbox', 'aria-label': '전체 선택' });
     const cnt = el('span', { class: 'mut' });
     const list = el('div', { class: 'srl nlist' });
     const overCb = el('input', { type: 'checkbox', checked: !!PF.neisOverwrite, 'aria-label': '나이스에 이미 기록이 있으면 덮어쓰기', onchange: () => { PF.neisOverwrite = overCb.checked; savePf(); } }); // 기본은 꺼짐(건너뛰기)
     let busy = false;
     const issue = {}; // 기록 id → 나이스에 못 넣은 이유 (붉게 남는 기록)
-    const tried = new Set(); // 이번에 입력을 시도한 기록: 반영됐어도 결과를 보이게 목록에 남겨요
     const go = el('button', { class: 'pri', type: 'button', disabled: true }, '반영');
     const picked = new Set();
-    const rows = () => S.att.filter((a) => a.classId === cls.id && a.date >= sIn.value && a.date <= eIn.value && (doneCb.checked || !a.neis || issue[a.id] || tried.has(a.id)))
+    const rows = () => S.att.filter((a) => a.classId === cls.id && a.date >= sIn.value && a.date <= eIn.value && (!hideCb.checked || !a.neis || issue[a.id]))
       .sort((a, b) => a.date.localeCompare(b.date) || (a.no || 0) - (b.no || 0));
     const draw = () => {
       const rs = rows();
@@ -3651,7 +3650,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       dlg.classList.toggle('noset', !!bridge && pwHas !== null && !setOk()); // 설정 전에는 나이스 설정 버튼만 쓰게 아래를 흐리게 막아요 (출결의 학급 없음처럼)
     };
     allCb.addEventListener('change', () => { const rs = rows(); picked.clear(); if (allCb.checked) rs.forEach((a) => picked.add(a.id)); draw(); });
-    [sIn, eIn].forEach((i) => i.addEventListener('change', draw)); doneCb.addEventListener('change', () => { PF.neisShowDone = doneCb.checked; savePf(); draw(); });
+    [sIn, eIn].forEach((i) => i.addEventListener('change', draw)); hideCb.addEventListener('change', () => { PF.neisHideDone = hideCb.checked; savePf(); draw(); });
     /* 나이스 로그인 비밀번호: 이 PC에서만 풀리게 암호화해 저장하고, 저장된 값은 화면으로 돌려주지 않아요 (저장돼 있으면 점으로만 보임) */
     const setBtn = el('button', { class: 'ghost sm', type: 'button', onclick: () => openNeisSet(chkSet) }, icon('key'), '나이스 설정');
 
@@ -3682,7 +3681,6 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
         let ok = 0, has = 0, ng = 0;
         planArr.forEach((d) => d.items.forEach((it) => {
           const a = S.att.find((x) => x.id === it.id); if (!a) return;
-          tried.add(a.id);
           const b = bad[d.date + '|' + it.no];
           if (b) issue[a.id] = b; else delete issue[a.id];
           if (b === '미반영(기록 있음)') has++;
@@ -3710,10 +3708,9 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       el('div', { class: 'mk nset' },
         el('div', {}, setBtn), // 나이스 설정을 먼저 해야 반영할 수 있어서 맨 위 (급식의 '학교 편집'처럼 버튼 여백 그대로, 줄맞춤 보정 없음)
         el('div', {}, el('span', {}, '기간'), sIn, el('span', { class: 'mut' }, '~'), eIn, monW),
-        el('label', { class: 'rchk' }, doneCb, el('span', {}, '나이스에 반영한 기록도 보기')),
         el('label', { class: 'rchk' }, overCb, el('span', {}, '나이스에 이미 기록이 있으면 덮어쓰기'))),
       el('div', { class: 'nsep' }),
-      el('div', { class: 'nhead' }, el('label', { class: 'rchk' }, allCb, el('span', {}, '전체 선택')), cnt),
+      el('div', { class: 'nhead' }, el('label', { class: 'rchk' }, allCb, el('span', {}, '전체 선택')), cnt, el('span', { class: 'grow' }), el('label', { class: 'rchk' }, hideCb, el('span', {}, '반영한 기록 숨기기'))),
       list,
       el('div', { class: 'dlgf' }, el('span', { class: 'grow' }), go));
     m.append(el('div', { class: 'back', onclick: close }), dlg);
