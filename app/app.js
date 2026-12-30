@@ -3677,14 +3677,14 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       busy = false; list.classList.remove('busy'); list.style.minHeight = '';
       if (rep) {
         const bad = {};
-        [...rep.skipped.map((x) => [x, x.why === '나이스에 다른 값이 있음' ? '미반영(기록 있음)' : '확인 필요(교시 상이)']), ...rep.failed.map((x) => [x, x.code === 'student' || x.why === '나이스에서 학생을 찾지 못함' ? '실패(학생 없음)' : x.code === 'date' ? '실패(날짜 없음)' : '실패(저장 실패)']), ...rep.mismatch.map((x) => [x, '확인 필요(교시 상이)'])].forEach(([x, t]) => { bad[x.date + '|' + x.no] = t; });
+        [...rep.skipped.map((x) => [x, x.why === '나이스에 다른 값이 있음' ? '미반영(기록 있음)' : '확인 필요(교시 불일치)']), ...rep.failed.map((x) => [x, x.code === 'student' || x.why === '나이스에서 학생을 찾지 못함' ? '실패(학생 없음)' : x.code === 'date' ? '실패(날짜 없음)' : '실패(저장 실패)']), ...rep.mismatch.map((x) => [x, '확인 필요(교시 불일치)'])].forEach(([x, t]) => { bad[x.date + '|' + x.no] = t; });
         let ok = 0, has = 0, ng = 0;
         planArr.forEach((d) => d.items.forEach((it) => {
           const a = S.att.find((x) => x.id === it.id); if (!a) return;
           const b = bad[d.date + '|' + it.no];
           if (b) issue[a.id] = b; else delete issue[a.id];
           if (b === '미반영(기록 있음)') has++;
-          else if (b && b !== '확인 필요(교시 상이)') ng++;
+          else if (b && b !== '확인 필요(교시 불일치)') ng++;
           else { Data.put('att', { ...a, neis: Date.now() }); ok++; } // 교시가 달라도 넣을 수 있는 만큼 넣었으면 반영으로 쳐요 (줄에는 확인 필요로 남김)
         }));
         picked.clear(); draw();
