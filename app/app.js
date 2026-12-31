@@ -2468,7 +2468,7 @@ const canHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover)
       const ds = dsOf(d); const w = new Date(S.y, S.m, d).getDay();
       head.append(el('th', { class: 'd go' + (w === 0 || w === 6 ? ' we' : '') + (w === 0 || holName(ds, new Date(S.y, S.m, d)) ? ' sun' : w === 6 ? ' sat' : '') + (ds === todayS ? ' tdy' : ''), 'data-d': ds }, el('div', {}, d), el('div', { class: 'dw' }, DOW[w])));
     }
-    TYPES.forEach((t) => head.append(el('th', { class: 'sum t-' + t }, SHORT[t])));
+    TYPES.forEach((t) => head.append(el('th', { class: 'sum t-' + t, 'aria-label': t }, el('div', {}, t[0]), el('div', {}, t[1])))); // 머리줄이 날짜·요일 두 줄이라 종류도 두 줄로 (결/석)
     const tbody = el('tbody');
     cls.students.slice().sort((a, b) => a.no - b.no).forEach((s) => {
       const tr = el('tr', { 'data-sid': s.id }, el('td', { class: 'c1' }, s.no), el('td', { class: 'c2' }, s.name));

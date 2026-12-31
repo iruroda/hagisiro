@@ -669,6 +669,7 @@ body.widget .cal.hasdd .cell { border-radius: 0 !important; }
 .mt thead th.c1, .mt thead th.c2 { z-index: 6; }
 .mt thead th, .mt thead th.c1, .mt thead th.c2 { background: var(--bg2-s); }
 .mt tbody .c1, .mt tbody .c2 { background: var(--bg-s); }
+.mt .sum { background: color-mix(in srgb, var(--teal) 9%, var(--bg)); } .mt thead th.sum { background: color-mix(in srgb, var(--teal) 16%, var(--bg2-s)); line-height: 1; } /* 통계 칸: 주말(회색)·오늘(보라)과 구별되게 청록 연하게 */
 
 /* 출결 표 틀: 테두리·모서리는 고정, 스크롤바는 틀 바깥으로 간격을 두고 위아래 끝까지 */
 .dv > .mwrap, .progwrap > .mwrap, .wv > .mwrap, .mv > .mwrap { position: relative; padding-right: var(--gx, 0px); } /* 표가 비워둔 스크롤바 자리까지 그려지는 화면에서, 끝까지 밀면 표가 그 자리 앞에서 끝나게 */
